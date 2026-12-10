@@ -20,7 +20,7 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 | Tiến độ tổng thể | **0%** — đếm task, không phải phần trăm effort |
 | Đang thực hiện/review | Không có task nghiệp vụ |
 | Blockers | Approval; task cụ thể; auth dependencies chưa duyệt/cài; shared interfaces chưa xác nhận; business implementations chưa có |
-| Branch chung/commit/PR | Phase 3: đang chuẩn bị Git tại project root; chỉ cập nhật đã push sau khi xác minh remote |
+| Branch chung/commit/PR | main tại origin; initial commit 17fbd2920519d8be1a05bef63a4c17cb8596f60b đã push, 4 feature branches đã tạo/push; chi tiết §9 |
 | Cập nhật gần nhất | 10/12/2026 — khởi tạo tracker, chưa bàn giao nghiệp vụ |
 
 **Gate A (không tính task):** Vũ phê duyệt thiết kế/phân công/interfaces cần dùng. Mọi task dưới đây hiện BLOCKED bởi A. Approval không tự cấp quyền code. Sau gate A, task đủ kỹ thuật có thể READY; chỉ chuyển IN_PROGRESS khi được giao cụ thể. Cài dependencies, cấp account, seed và Git operations cần quyền riêng theo AGENTS.
@@ -181,7 +181,7 @@ Khi task đạt DONE, owner ghi source/tests/ref, đề nghị review/merge; sau
 | Trước task | Đọc AGENTS → DESIGN → TASK_ASSIGNMENT → PROGRESS mới nhất trên branch chung; đối chiếu branch cá nhân. Xác định owner/module/branch/Task ID, approval, I/M, shared owner và source thực. Chưa sẵn sàng: báo blocker, không làm thay dependency. Đủ điều kiện + được giao: cập nhật IN_PROGRESS trước code. |
 | Sau task | So contract/AGENTS; chạy tests phù hợp; ghi kết quả thật (lệnh, ngày, môi trường DB test/mock/manual, pass/fail, giới hạn); cập nhật status/checkbox, handover/shared tracker, blocker phụ thuộc và summary/tổng thể. Dừng hoặc chỉ tiếp task đã giao. |
 | Quyền cập nhật | Mỗi người cập nhật task của mình; không tự đánh DONE/MERGED task người khác. Consumer có thể đề nghị đổi readiness, owner xác minh và cập nhật row của mình. Dũng điều phối summary/merge progress, không tự tuyên bố task feature xong. |
-| Git/branch | Đồng bộ PROGRESS branch chung trước sửa; Git setup Phase 3 đang được thực hiện theo quyền Vũ cấp; trạng thái đã xác minh xem §9, không giả task nghiệp vụ đã merge. Thay đổi chỉ ở branch cá nhân chưa là bàn giao chung. Không tự init/commit/push/merge. |
+| Git/branch | Đồng bộ PROGRESS branch chung trước sửa; Git setup Phase 3 đã tạo/push main và 4 feature branches; xem §9. Việc tạo nhánh không có nghĩa task nghiệp vụ đã merge. Thay đổi chỉ ở branch cá nhân chưa là bàn giao chung. Không tự init/commit/push/merge. |
 | Conflict | Chỉ sửa row/section của mình và bàn giao liên quan, không rewrite toàn file sau mỗi task. Giữ cập nhật hợp lệ của mọi người, owner cùng Dũng đối chiếu commit/tests rồi tính lại summary, không chọn một phía làm mất tiến độ. |
 | Tính số | Chỉ 32 rows §4; kiểm tra ID unique, status/checkbox đồng nhất, counts theo owner và tổng. Thêm/tách task phải được thống nhất, cập nhật denominator và dependency, không tự làm đẹp %. |
 
@@ -192,3 +192,21 @@ Chỉ ghi mốc bàn giao quan trọng, không log mỗi thay đổi nhỏ. Hi�
 | Ngày | Thành viên / task | Nội dung | File/interface bàn giao | Kiểm tra | Branch / commit / PR | Người nhận | Còn tồn tại |
 |---|---|---|---|---|---|---|---|
 | 10/12/2026 | Khởi tạo tài liệu theo yêu cầu Vũ / không Task ID nghiệp vụ | Thiết lập tracker 32 tasks, 0% | PROGRESS.md và references; chưa bàn giao business source | Kiểm tra tài liệu, không business tests | Chưa có / — / — | Vũ review; cả nhóm sau approval | A; I chưa xác nhận; implementations chưa có |
+
+## 9. Git repository — Phase 3
+
+| Hạng mục | Kết quả đã xác minh |
+|---|---|
+| Repository | https://github.com/sel1mm/order-management.git |
+| Project root | D:\FULearning\Fall26\SDN302_B5\project |
+| Remote trước init | git ls-remote thành công, không refs/commits; không nested .git trong FE/BE |
+| Branch chung | main; không code trực tiếp, feature PR cần review trước merge |
+| Initial commit | 17fbd2920519d8be1a05bef63a4c17cb8596f60b — chore: initialize full-stack project and team documentation |
+| Initial push | origin/main đã nhận; git ls-remote --heads xác nhận |
+| Feature branches | feature/user-orders (Vũ), feature/products (Thắng), feature/auth (Thiết), feature/admin-orders (Dũng); local/remote đã tạo, upstream tương ứng |
+| Baseline | Cả5 branches đã xác minh cùng initial commit sau initial push. Commit docs cập nhật kết quả này tiếp tục được fast-forward vào cả4 feature branches trước bàn giao; exact final refs trong Git và báo cáo ngoài project, tránh self-referential hash trong commit |
+| Verification | Node22.11.0/npm10.9.0; BE npm test9/9 pass; FE build pass với VITE_API_BASE_URL=http://localhost:5000/api; npm ls --depth=0 FE/BE hợp lệ; lockfiles khớp manifests |
+| Safety | 40 files ban đầu được kiểm tra/stage; không node_modules/dist/env local/dump; .npmrc và .env.example không secret; test URI giả phục vụ sanitize không phải credential thật |
+| Business status | Không đổi:0/32, BLOCKED BY APPROVAL; không implementation hoặc task IN_PROGRESS/DONE/MERGED |
+
+Git workflow clone/switch/sync/PROGRESS/commit/push/PR xem README §8. Trước task dùng git fetch origin và git show origin/main:PROGRESS.md, đối chiếu source/branch nhận. Dũng điều phối integration, không tự ghi DONE task của người khác. Git quyền Phase 3 không phải quyền triển khai; chưa áp dụng branch protection tự động hoặc tạo PR bằng task này.
