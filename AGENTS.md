@@ -1,0 +1,68 @@
+# AGENTS — Quy định phát triển
+
+## 1. Approval gate và phạm vi
+
+- Bài tập nhóm 4 người, một cửa hàng, USER/ADMIN; ưu tiên KISS, dễ đọc, bảo trì và giải thích. Không tự mở rộng scope.
+- Trước mỗi task bắt buộc đọc theo thứ tự: **AGENTS.md → [DESIGN.md](DESIGN.md) → [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md) → [PROGRESS.md](PROGRESS.md) mới nhất trên branch chung (đối chiếu branch hiện tại) → source liên quan**. Setup xem [README.md](README.md).
+- Thiết kế và phân công đang chờ Vũ phê duyệt cuối cùng. Hiện chỉ chỉnh tài liệu, **không code nghiệp vụ, cài dependency, seed hoặc tạo tài khoản**.
+- Sau approval vẫn phải có yêu cầu triển khai cụ thể; chỉ làm phần được giao, không tự làm module của thành viên khác hoặc giao agent khác khi chưa được phép.
+- Không tự đổi API, schema, auth, giá, lifecycle, UI tokens hoặc refactor toàn project. Khi source khác DESIGN phải báo rõ, không sửa thiết kế để hợp thức hóa code chưa duyệt.
+
+## 2. Stack và môi trường
+
+- Node **22.11.0**, npm **10.9.0** (BE yêu cầu chính xác); hai package FE/BE độc lập, dùng npm, giữ lockfiles và engine-strict.
+- FE: React/ReactDOM **18.3.1**, Axios **1.22.0**, React Router DOM **7.18.7**, Vite **6.4.6**, plugin-react **4.7.0**; JavaScript/CSS thuần.
+- BE: Express **5.3.0**, Mongoose **9.13.4**, cors **2.8.6**, dotenv **18.0.10**; nodemon **3.1.11** mặc định, không nodemon.json.
+- Dùng `npm ci` tại FE/BE; không tự install/upgrade/override hoặc `audit fix --force`. Auth dependencies và tooling mới chỉ cài sau Vũ xác nhận và giao task.
+- Không TypeScript, Next/Nest, Redux/Zustand, UI framework, Repository, DI container hoặc generic base classes.
+
+## 3. Coding conventions
+
+- ESM, extension nội bộ rõ `.js`/`.jsx`, 2 spaces, single quotes JS, semicolons, UTF-8, final newline.
+- Components/pages PascalCase `.jsx`; biến/hàm camelCase; folders lowercase. Feature files: `productApi.js`, `productRoutes.js`, `productController.js`, `productService.js`, `productModel.js`; Model `Product`.
+- Components/Axios instance default export; hàm nghiệp vụ named export. Không barrel lồng nhiều cấp.
+- Dùng async/await, không nuốt lỗi hoặc giả success. Comment giải thích rule/lý do. Reuse code hiện có trước khi tạo mới; không format toàn repo trong task nhỏ.
+
+## 4. Kiến trúc
+
+- FE pages điều phối state/events/API/loading/error; components nhận props/callbacks phù hợp. Tất cả HTTP trong `api/`, một `axiosClient.js`, không FE services trùng api.
+- API functions trả `response.data.data`; DELETE204 trả void. Context chỉ Auth/Cart theo DESIGN; custom hooks chỉ khi có logic tái sử dụng thực. Effect fetch có cleanup/AbortController.
+- BE **Route → Middleware → Controller → Service → Mongoose Model → MongoDB**. Route không business/query, Controller không query DB; Service không req/res; Model không HTTP.
+- Validator kiểm tra shape/types/allowlist; Service xử lý DB-dependent rules; schema constraints hỗ trợ nhưng không thay validation.
+- Express5 async rejection đến một `errorHandler.js`; chỉ allowlist thông báo an toàn, không expose raw errors/stack/URI.
+
+## 5. API và security
+
+- Contract theo DESIGN §4–8: success `{success:true,data:...}`, error `{success:false,message:...}`; list data array,204 không body. Không tự thêm errors/meta/code trên wire.
+- Backend kiểm tra auth/role/owner:401 token thiếu/sai,403 role sai,404 đơn không tồn tại/khác chủ,409 business conflict. ProtectedRoute chỉ UX.
+- Không tin role/userId/giá từ FE; allowlist input, không mass assignment hoặc NoSQL operators. Tiền VND và quantity dùng safe integers; Backend tính giá/snapshot.
+- Order mutations atomic CAS với ID, owner khi USER, status PENDING, version client; tăng version trong cùng update. Edit lookup ownership/state/version trước định giá nhưng vẫn CAS khi ghi.
+- Không hard delete lịch sử/cascade Orders; Product soft delete. Không thêm Category collection, STAFF hoặc transition ngoài scope.
+- Một cơ chế auth cleanup chung:401 chỉ clear nếu request thuộc phiên hiện tại; không auto retry mutation. Bootstrap network/5xx giữ token, hiện Retry, không render protected content khi identity chưa xác minh.
+- Không plaintext password, default ADMIN credentials hoặc register ADMIN. Không log token/password/hash/Authorization; `.env` và secrets không commit, VITE_* là public.
+- Không ghi/xóa DB, seed hoặc cấp account ngoài task. Test có ghi chỉ dùng DB test riêng có guard, không dev/thật.
+
+## 6. UI và UX
+
+- Theo DESIGN §10–11, phân biệt thông số kế thừa mẫu và tokens mới. Không tự đổi palette/font/framework.
+- Native controls/shared classes trước wrapper components; CSS riêng colocate và prefix feature. Shared tokens/global/common chỉ sửa qua owner trong TASK_ASSIGNMENT.
+- USER/ADMIN cùng status labels/palette; semantic form/table, labels, focus-visible, keyboard, table-scroll mobile; destructive actions cần confirm.
+- Loading/error/empty tách biệt; giữ draft khi lỗi, disable action đang submit. Chỉ clear cart sau create thành công; timeout POST báo chưa rõ kết quả và hướng xem MyOrders trước retry.
+
+## 7. Collaboration, Git và testing
+
+- Ownership, branches, dependencies và thứ tự merge chỉ nằm trong [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Chốt interface trước; không đồng thời ghi shared file mà chưa phối hợp, không tạo Service/Model V2 hoặc Axios thứ hai.
+- [PROGRESS.md](PROGRESS.md) là nguồn tiến độ thực tế duy nhất. Trước task xác định owner/branch/Task ID, kiểm tra interface và implementation dependencies, shared ownership và source thật; READY không tự cấp quyền code. Chỉ khi được giao và đủ điều kiện mới cập nhật IN_PROGRESS trước thực hiện; thiếu điều kiện thì báo blocker, không làm thay module khác.
+- Sau mỗi task ghi tests thật, status/checkbox, shared handover, blockers và counts tại PROGRESS. DONE cần DoD; MERGED cần merge thật có ref; không tự đánh hoàn thành task người khác. Đồng bộ file trước sửa, chỉ chỉnh rows liên quan, giữ cập nhật của mọi người khi conflict; Dũng điều phối tích hợp progress. Không coi branch cá nhân là đã bàn giao chung.
+- Một người điều phối package.json/lockfile sau dependency approval. Không ghi đè thay đổi người khác hoặc xóa lockfile để resolve conflict.
+- Repository https://github.com/sel1mm/order-management.git; `main` là branch tích hợp, không code trực tiếp. Branch cá nhân theo TASK_ASSIGNMENT; fetch và đọc `origin/main:PROGRESS.md`, đồng bộ main trước task, kiểm tra source/dependencies thật. Git setup Phase 3 được Vũ cho phép, không cấp quyền code nghiệp vụ. Quy trình clone/switch/sync/commit/push/PR xem README §8.
+- Branch `feature/<module>` / `fix/<issue>`, PR vào main, không tự merge khi chưa review; PR nhỏ, ít nhất một reviewer; commits `feat(orders): ...`, `fix(auth): ...`, `test: ...`, `docs: ...`. Không tự init/commit/push/merge khi chưa yêu cầu.
+- Baseline sau implementation: BE `npm test`, FE `npm run build`; feature/role/ownership/CAS/browser/E2E tests theo DESIGN §12. Build pass không đồng nghĩa nghiệp vụ pass.
+- Không bỏ validation/tests để pass; không báo đã test nếu chưa chạy. Phân biệt mock, manual, HTTP integration, DB thật và E2E; công khai giới hạn/phần chưa kiểm tra.
+
+## 8. Definition of Done và AI Agent
+
+- Chỉ sửa đúng files/scope được giao, đọc trước khi sửa; không tự quyết nghiệp vụ chưa rõ, không tự làm task tiếp theo.
+- Hoàn thành khi contract/architecture/style/UI/validation/quyền đúng, tests phù hợp và regression không hỏng; có owner review nếu shared file.
+- Báo file tạo/sửa/xóa, kết quả kiểm tra thật và phần chưa kiểm tra; không commit secret/generated files.
+- Trong phase tài liệu này, dừng sau bàn giao để Vũ review phần việc và thiết kế. **Approval tài liệu không phải quyền tự động bắt đầu implementation.**

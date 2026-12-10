@@ -1,0 +1,25 @@
+{
+  "name": "project-be",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Skeleton Express API, không bao gồm nghiệp vụ.",
+  "engines": {
+    "node": "22.11.0",
+    "npm": "10.9.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "cors": "2.8.6",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "mongoose": "9.13.4"
+  },
+  "devDependencies": {
+    "nodemon": "3.1.11"
+  }
+}
