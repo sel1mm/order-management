@@ -1,8 +1,8 @@
 # DESIGN — Hệ thống đặt món tại một cửa hàng
 
-**Trạng thái: Final Draft — Chờ Vũ phê duyệt cuối cùng · Phiên bản 0.2 · 10/12/2026**
+**Trạng thái: APPROVED bởi Vũ · Phiên bản 0.2 · 10/12/2026**
 
-> Kiến trúc, stack và phạm vi được giữ nguyên theo review. Các mặc định auth, giá, lưu trữ và giới hạn dưới đây là phương án chuẩn bị cho lần phê duyệt cuối cùng (§15), không mặc nhiên coi Vũ đã chấp nhận trade-off. Nghiệp vụ chưa triển khai. Phân công và shared ownership chỉ tham chiếu [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md); setup hiện tại xem [README.md](README.md). Phê duyệt tài liệu không tự động cho phép code: cần task triển khai cụ thể.
+> Kiến trúc, stack và phạm vi được giữ nguyên theo review. Vũ đã phê duyệt toàn bộ thiết kế, scope, schema, API Contract, UI Design System, business rules và mặc định/trade-offs (§15) ngày 10/12/2026. Các từ “đề xuất/dự kiến” trong mô tả là phương án thiết kế đã duyệt, không phải implementation hiện hữu. Nghiệp vụ chưa triển khai. Phân công và shared ownership chỉ tham chiếu [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md); setup hiện tại xem [README.md](README.md). Phê duyệt tài liệu không tự động cho phép code: cần task triển khai cụ thể.
 
 ## 1. Tổng quan, yêu cầu và phạm vi
 
@@ -47,14 +47,14 @@ Không triển khai các mục ngoài phạm vi nếu chưa có yêu cầu và p
 
 ### 1.4. Assumptions và yêu cầu phi chức năng
 
-**Giả định cần duyệt:** mọi đơn gắn tài khoản USER; nhận tại quầy bằng tên tài khoản + ID đơn, không số bàn; thanh toán/nhận món xử lý ngoài hệ thống; mọi món định giá VND nguyên dương; không tự hủy PENDING theo thời gian.
+**Giả định đã duyệt:** mọi đơn gắn tài khoản USER; nhận tại quầy bằng tên tài khoản + ID đơn, không số bàn; thanh toán/nhận món xử lý ngoài hệ thống; mọi món định giá VND nguyên dương; không tự hủy PENDING theo thời gian.
 
 - Dễ demo, đọc và truy vết hơn tối ưu quy mô; không caching/server queues/repository.
 - API bắt buộc validation, ownership, role và update có điều kiện; không chỉ bảo vệ UI.
 - Màn hình dùng được ở 360px và desktop; keyboard/label/focus, trạng thái không chỉ thể hiện bằng màu.
 - Mục tiêu demo local: danh sách vài chục món, vài trăm đơn. Thử nghiệm thời gian phản hồi và ghi lại máy/dataset; không cam kết SLA chưa đo.
 - Browser network lỗi không được làm mất giỏ hoặc báo tạo đơn thành công giả. Dữ liệu quan trọng chỉ được cập nhật từ response thành công.
-- Không sửa stack/dependency hiện tại; dependency mới ở §13 chỉ là đề xuất, chưa cài.
+- Không sửa stack/dependency hiện tại; bcryptjs/jsonwebtoken ở §13 đã được duyệt sử dụng, chưa cài.
 
 ## 2. Vai trò, use cases và phân quyền
 
@@ -201,13 +201,13 @@ BE/test/                            # node:test hiện có + tests nghiệp vụ
 
 Route gọi middleware/controller; middleware có thể gọi authService để đọc identity, không gọi controller. Validator kiểm tra kiểu/shape/allowlist; Service kiểm tra DB/ownership/trạng thái/giá. Service truy cập Model trực tiếp; Model không import Service/HTTP. Một orderService dùng Product/User/Order khi cần, không gọi productController hoặc HTTP localhost. Constants/utils không import ngược layers. Không thêm Category files.
 
-## 4. Database design — Proposed, chưa tạo schema
+## 4. Database design — Approved, chưa tạo schema
 
 ### 4.1. Quy tắc chung
 
 MongoDB ObjectId lưu reference; JSON API serialize thành chuỗi hex24. timestamps `createdAt/updatedAt` UTC ISO8601. Tiền Mongoose Number nhưng **Number.isSafeInteger**, không Decimal128/float; mọi phép nhân/cộng phải safe integer. Không tin ép kiểu tự động của Mongoose thay validation API. Strings trim theo field, không chấp nhận object có `$` thay scalar. Không trả passwordHash hay `__v` nội bộ trực tiếp.
 
-Quy ước bảng: R=bắt buộc; O=tùy chọn. `—` không có default, phải được cấp. Các giới hạn là đề xuất demo cần duyệt cùng contract.
+Quy ước bảng: R=bắt buộc; O=tùy chọn. `—` không có default, phải được cấp. Các giới hạn demo đã được Vũ duyệt cùng contract.
 
 ### 4.2. users
 
@@ -293,11 +293,11 @@ erDiagram
 
 EMBEDDED_ITEMS chỉ là subdocument, không collection. User name/email ADMIN hiển thị bằng projection populate theo userId; không cần snapshot PII vì không có user edit/delete ở scope. Item snapshot là bắt buộc vì Product có thể thay đổi.
 
-## 5. Authentication / authorization — Proposed, pending approval
+## 5. Authentication / authorization — Approved, chưa triển khai
 
-### 5.1. Phương án mặc định để phê duyệt cuối cùng
+### 5.1. Phương án mặc định đã được phê duyệt
 
-**JWT Bearer HS256, hết hạn cố định 2 giờ, sessionStorage; không refresh token hoặc session collection.** Dùng bcryptjs hash password (cost dự kiến 12, đo trên máy demo) và jsonwebtoken sign/verify, chỉ cài khi Vũ xác nhận và giao task. Token trong sessionStorage có thể bị đánh cắp bởi XSS; logout client không revoke JWT đã cấp, token bị sao chép còn hiệu lực đến exp. Đây là giới hạn demo phải được chấp thuận, không mô tả là auth production hoàn chỉnh.
+**JWT Bearer HS256, hết hạn cố định 2 giờ, sessionStorage; không refresh token hoặc session collection.** Dùng bcryptjs hash password (cost dự kiến 12, đo trên máy demo) và jsonwebtoken sign/verify, Dũng kiểm tra và cài trong INT-01 sau prompt triển khai chung. Token trong sessionStorage có thể bị đánh cắp bởi XSS; logout client không revoke JWT đã cấp, token bị sao chép còn hiệu lực đến exp. Đây là giới hạn demo đã được Vũ chấp nhận, không mô tả là auth production hoàn chỉnh.
 
 - JWT claims: `sub=userId`, `iat`, `exp`; issuer/audience cố định từ config, verify allowlist HS256, không chỉ decode. Secret BE env đủ entropy (ít nhất 32 random bytes), không FE/commit/log.
 - Middleware verify token rồi authService đọc User để xác nhận tồn tại/role hiện tại. Actor `{id,role}` do server tạo, không role/userId trong body hoặc tin claims role từ client.
@@ -359,7 +359,7 @@ Cancel tương tự set CANCELLED; ADMIN filter `{_id,status:'PENDING',__v:versi
 
 Nếu matched 0: query chẩn đoán **có ownership filter** để trả 404 nếu không tồn tại/khác chủ; nếu tồn tại nhưng status/version khác 409. Không trả thông tin đơn người khác. Actor sai role 403 xảy ra trước lookup. Lần cancel/confirm lặp lại version cũ trả 409, không 200 giả; frontend refetch. ADMIN không được bỏ version dù đang PENDING.
 
-Product admin PATCH đề xuất last-write-wins cho demo, chờ xác nhận giới hạn tại §15 (không CAS Product); rủi ro hai admin sửa cùng món được nêu rõ, không nhầm với CAS đơn bắt buộc.
+Product admin PATCH dùng last-write-wins cho demo, giới hạn đã được Vũ chấp nhận tại §15 (không CAS Product); rủi ro hai admin sửa cùng món được nêu rõ, không nhầm với CAS đơn bắt buộc.
 
 ### 6.4. Delete và dữ liệu lịch sử
 
@@ -392,7 +392,7 @@ Product admin PATCH đề xuất last-write-wins cho demo, chờ xác nhận gi�
 
 Disable nút submit khi loading; không auto retry POST. Nếu timeout mất response, **không chắc đơn chưa tạo**: giữ giỏ, hiện “Chưa xác định kết quả, kiểm tra Đơn của tôi trước khi gửi lại”, link MyOrders. Không cam kết exactly-once/idempotency key trong scope; đây là risk demo được test/giải thích.
 
-## 7. API Contract — Proposed, 16 endpoint
+## 7. API Contract — Approved, 16 endpoint
 
 ### 7.1. Quy ước chung áp dụng cho TẤT CẢ endpoint
 
@@ -642,7 +642,7 @@ Nguồn: `D:\FULearning\Fall26\SDN302_B5\Review_React_JsonServer\Resourse`, tr�
 | Cải tiến | Mobile table scroll, controls có focus/hover/disabled chuẩn, container border-box, heading explicit, keyboard/touch, state tách page/action |
 | Bổ sung mới (không gán cho mẫu) | Primary button dùng accent có sẵn, success/warning/status palette, card menu, nav, radius 4px, breakpoint640px, tokens tập trung |
 
-## 11. UI Design System tối giản — Proposed
+## 11. UI Design System tối giản — Approved
 
 ### 11.1. Tokens dự kiến `FE/src/styles/variables.css` (chưa tạo)
 
@@ -753,9 +753,9 @@ Definition of Done cho mỗi module: đúng API/role/rules/UI, tests phù hợp 
 
 ## 13. Dependency và tooling
 
-- Sau phê duyệt auth, đề xuất pin bcryptjs **3.0.3**, jsonwebtoken **9.0.2**; cần kiểm tra engines/advisories và chạy thử trên Node 22.11.0 trước cài chính thức. Hiện chưa có trong package.json.
+- Vũ đã duyệt sử dụng bcryptjs và jsonwebtoken. Các versions từng đề xuất **3.0.3** / **9.0.2** không thay thế kiểm tra hiện tại: Dũng kiểm tra phiên bản, compatibility/engines và security advisories trong INT-01 trước khi pin/cài trên Node 22.11.0. Hiện chưa có trong package.json; không thêm dependency khác.
 - Ưu tiên node:test/fetch của BE, FE build và browser checklist; chưa thêm test framework FE.
-- EditorConfig, ESLint 9 và Prettier 3 là tùy chọn để Vũ xác nhận riêng. Chưa cài hoặc tạo config/scripts; không format toàn project.
+- Chưa bổ sung ESLint, Prettier hoặc framework testing mới theo quyết định Vũ; EditorConfig cũng chưa được giao. Không tạo config/scripts hoặc format toàn project.
 - Không thay versions stack hiện tại hoặc cài dependency qua task tài liệu. Một người điều phối manifests/lockfiles theo [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md).
 
 ## 14. Ownership và triển khai nhóm
@@ -764,9 +764,9 @@ Nguồn phân công duy nhất: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md), gồm 
 
 ## 15. Phê duyệt cuối cùng và giới hạn
 
-Stack, kiến trúc và scope được giữ nguyên; không cần quyết định lại. Vũ cần review **gói mặc định** sau cùng phân công trong TASK_ASSIGNMENT trước khi giao task code:
+Stack, kiến trúc và scope được giữ nguyên; không cần quyết định lại. Vũ đã phê duyệt **gói mặc định** sau cùng phân công/interfaces trong TASK_ASSIGNMENT ngày 10/12/2026:
 
-| Nhóm quyết định | Mặc định chuẩn bị cho phê duyệt | Giới hạn cần chấp nhận |
+| Nhóm quyết định | Mặc định đã phê duyệt | Giới hạn cần chấp nhận |
 |---|---|---|
 | Authentication | JWT Bearer 2 giờ, sessionStorage, bcryptjs/jsonwebtoken; CLI tạo ADMIN, không default password | XSS có thể lấy token; logout chỉ local, không revoke token đã cấp; không refresh token/session collection |
 | Nhận món | Tại quầy, full ID đơn + tên khách | Không số bàn hoặc hệ thống mã đơn khác |
@@ -776,8 +776,8 @@ Stack, kiến trúc và scope được giữ nguyên; không cần quyết đị
 | Môi trường | UI tiếng Việt, code/API tiếng Anh; MongoDB local riêng, test DB riêng | Kết nối DB hợp lệ bắt buộc khi triển khai nghiệp vụ; skeleton hiện tại vẫn cho phép thiếu URI |
 | Test và giới hạn demo | BE node:test, FE build, browser; dataset nhỏ; không tự retry POST | Timeout create chưa xác định kết quả, cần kiểm tra MyOrders trước retry; Product admin edits last-write-wins; không pagination |
 
-Các quyết định trên chưa đồng nghĩa Vũ đã chấp nhận trade-off. Nếu không đồng ý, phải điều chỉnh thiết kế trước code, không tự đổi implementation rồi sửa tài liệu cho khớp.
+Vũ đã chấp nhận các trade-offs trên. Thay đổi thiết kế tiếp theo cần Vũ phê duyệt trước; không tự đổi implementation rồi sửa tài liệu cho khớp.
 
-**Phê duyệt riêng:** phân công và interfaces trong TASK_ASSIGNMENT; dependency auth trước cài; EditorConfig/ESLint/Prettier nếu muốn dùng. Không cần thêm tooling để bắt đầu module sau khi được giao task.
+**Quyền triển khai:** phân công/interfaces và hai auth libraries đã duyệt; cài do Dũng thực hiện trong INT-01 sau kiểm tra. Chờ prompt triển khai chung trước khi bắt đầu task READY thuộc module; commit/push feature branch và chuẩn bị PR được phép, Vũ phê duyệt merge main.
 
-**Trạng thái source:** chỉ skeleton/health, chưa auth, Product, Cart hoặc Order. Test matrix §12 là kế hoạch, không phải kết quả pass. Chỉ bắt đầu implementation khi Vũ xác nhận thiết kế, review phần việc và giao task cụ thể.
+**Trạng thái source:** chỉ skeleton/health, chưa auth, Product, Cart hoặc Order. Test matrix §12 là kế hoạch, không phải kết quả pass. Chỉ bắt đầu task READY sau prompt triển khai chung; readiness và blockers implementation xem PROGRESS.

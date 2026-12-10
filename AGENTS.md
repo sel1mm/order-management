@@ -4,8 +4,8 @@
 
 - Bài tập nhóm 4 người, một cửa hàng, USER/ADMIN; ưu tiên KISS, dễ đọc, bảo trì và giải thích. Không tự mở rộng scope.
 - Trước mỗi task bắt buộc đọc theo thứ tự: **AGENTS.md → [DESIGN.md](DESIGN.md) → [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md) → [PROGRESS.md](PROGRESS.md) mới nhất trên branch chung (đối chiếu branch hiện tại) → source liên quan**. Setup xem [README.md](README.md).
-- Thiết kế và phân công đang chờ Vũ phê duyệt cuối cùng. Hiện chỉ chỉnh tài liệu, **không code nghiệp vụ, cài dependency, seed hoặc tạo tài khoản**.
-- Sau approval vẫn phải có yêu cầu triển khai cụ thể; chỉ làm phần được giao, không tự làm module của thành viên khác hoặc giao agent khác khi chưa được phép.
+- Vũ đã phê duyệt thiết kế, scope, schema, API, UI, rules/trade-offs và phân công/interfaces ngày 10/12/2026. Gate approval đã gỡ; implementation chưa tồn tại. Nhiệm vụ cập nhật approval này chỉ tài liệu/Git, **không code nghiệp vụ, cài dependency, seed hoặc tạo tài khoản**.
+- Sau khi nhận prompt triển khai chung, mỗi thành viên được thực hiện task READY thuộc module của mình, kiểm tra lại dependencies/source rồi cập nhật IN_PROGRESS; được commit/push lên đúng feature branch và chuẩn bị PR. Vũ giữ quyền phê duyệt merge vào main và mọi thay đổi thiết kế. Không tự merge PR hoặc làm module/shared files của người khác. Không giao agent khác khi chưa được phép.
 - Không tự đổi API, schema, auth, giá, lifecycle, UI tokens hoặc refactor toàn project. Khi source khác DESIGN phải báo rõ, không sửa thiết kế để hợp thức hóa code chưa duyệt.
 
 ## 2. Stack và môi trường
@@ -13,7 +13,7 @@
 - Node **22.11.0**, npm **10.9.0** (BE yêu cầu chính xác); hai package FE/BE độc lập, dùng npm, giữ lockfiles và engine-strict.
 - FE: React/ReactDOM **18.3.1**, Axios **1.22.0**, React Router DOM **7.18.7**, Vite **6.4.6**, plugin-react **4.7.0**; JavaScript/CSS thuần.
 - BE: Express **5.3.0**, Mongoose **9.13.4**, cors **2.8.6**, dotenv **18.0.10**; nodemon **3.1.11** mặc định, không nodemon.json.
-- Dùng `npm ci` tại FE/BE; không tự install/upgrade/override hoặc `audit fix --force`. Auth dependencies và tooling mới chỉ cài sau Vũ xác nhận và giao task.
+- Dùng `npm ci` tại FE/BE; không tự install/upgrade/override hoặc `audit fix --force`. Vũ đã duyệt bcryptjs/jsonwebtoken; chỉ Dũng bổ sung trong INT-01 sau kiểm tra phiên bản, compatibility và security advisories khi nhận prompt triển khai. Không thêm dependency khác; chưa bổ sung ESLint, Prettier hoặc framework testing mới.
 - Không TypeScript, Next/Nest, Redux/Zustand, UI framework, Repository, DI container hoặc generic base classes.
 
 ## 3. Coding conventions
@@ -56,7 +56,7 @@
 - Sau mỗi task ghi tests thật, status/checkbox, shared handover, blockers và counts tại PROGRESS. DONE cần DoD; MERGED cần merge thật có ref; không tự đánh hoàn thành task người khác. Đồng bộ file trước sửa, chỉ chỉnh rows liên quan, giữ cập nhật của mọi người khi conflict; Dũng điều phối tích hợp progress. Không coi branch cá nhân là đã bàn giao chung.
 - Một người điều phối package.json/lockfile sau dependency approval. Không ghi đè thay đổi người khác hoặc xóa lockfile để resolve conflict.
 - Repository https://github.com/sel1mm/order-management.git; `main` là branch tích hợp, không code trực tiếp. Branch cá nhân theo TASK_ASSIGNMENT; fetch và đọc `origin/main:PROGRESS.md`, đồng bộ main trước task, kiểm tra source/dependencies thật. Git setup Phase 3 được Vũ cho phép, không cấp quyền code nghiệp vụ. Quy trình clone/switch/sync/commit/push/PR xem README §8.
-- Branch `feature/<module>` / `fix/<issue>`, PR vào main, không tự merge khi chưa review; PR nhỏ, ít nhất một reviewer; commits `feat(orders): ...`, `fix(auth): ...`, `test: ...`, `docs: ...`. Không tự init/commit/push/merge khi chưa yêu cầu.
+- Branch `feature/<module>` / `fix/<issue>`, PR vào main, không tự merge khi chưa review; PR nhỏ, ít nhất một reviewer; commits `feat(orders): ...`, `fix(auth): ...`, `test: ...`, `docs: ...`. Được commit/push phần việc đã giao trên đúng feature branch và chuẩn bị PR; Vũ phê duyệt merge main, không tự merge.
 - Baseline sau implementation: BE `npm test`, FE `npm run build`; feature/role/ownership/CAS/browser/E2E tests theo DESIGN §12. Build pass không đồng nghĩa nghiệp vụ pass.
 - Không bỏ validation/tests để pass; không báo đã test nếu chưa chạy. Phân biệt mock, manual, HTTP integration, DB thật và E2E; công khai giới hạn/phần chưa kiểm tra.
 
@@ -65,4 +65,4 @@
 - Chỉ sửa đúng files/scope được giao, đọc trước khi sửa; không tự quyết nghiệp vụ chưa rõ, không tự làm task tiếp theo.
 - Hoàn thành khi contract/architecture/style/UI/validation/quyền đúng, tests phù hợp và regression không hỏng; có owner review nếu shared file.
 - Báo file tạo/sửa/xóa, kết quả kiểm tra thật và phần chưa kiểm tra; không commit secret/generated files.
-- Trong phase tài liệu này, dừng sau bàn giao để Vũ review phần việc và thiết kế. **Approval tài liệu không phải quyền tự động bắt đầu implementation.**
+- Thiết kế/interfaces đã duyệt; sau nhiệm vụ approval docs/Git phải dừng, chờ prompt triển khai chung. READY là readiness kỹ thuật, không phải task đã triển khai.

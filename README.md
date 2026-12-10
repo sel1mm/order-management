@@ -2,7 +2,7 @@
 
 Bài tập nhóm xây dựng website để khách xem menu, đặt và theo dõi đơn tại quầy; quản trị viên quản lý món và xác nhận/từ chối đơn. Mục tiêu là đáp ứng đúng đề bài, code dễ đọc, bảo trì và trình bày khi bảo vệ, không xây sản phẩm production.
 
-**Hiện trạng:** skeleton FE/BE đã khởi tạo; thiết kế và phân công đang chờ Vũ phê duyệt cuối cùng. **Auth, Product, Cart và Order chưa triển khai.** Các tính năng dưới đây là phạm vi thiết kế, không phải chức năng đang hoạt động.
+**Hiện trạng:** skeleton FE/BE đã khởi tạo; thiết kế, trade-offs, phân công và interfaces đã được Vũ phê duyệt ngày 10/12/2026. **Auth, Product, Cart và Order chưa triển khai.** Các tính năng dưới đây là phạm vi thiết kế, không phải chức năng đang hoạt động.
 
 ## 1. Chức năng chính theo thiết kế
 
@@ -30,7 +30,7 @@ Versions đối chiếu package.json hiện tại, không tự nâng dependency:
 | Nodemon (BE dev) | **3.1.11** |
 | MongoDB | Local; không phải npm dependency, không pin server trong package.json |
 
-MongoDB local từng được probe chỉ đọc ở bản **8.3.2** trong kiểm tra nền tảng, không phải yêu cầu bắt buộc phiên bản server hoặc kết quả kiểm tra lại hiện tại. JavaScript ESM/CSS thuần, hai package độc lập, không root package/workspaces. Auth libraries bcryptjs/jsonwebtoken mới là mặc định chuẩn bị cho approval, chưa có trong manifests.
+MongoDB local từng được probe chỉ đọc ở bản **8.3.2** trong kiểm tra nền tảng, không phải yêu cầu bắt buộc phiên bản server hoặc kết quả kiểm tra lại hiện tại. JavaScript ESM/CSS thuần, hai package độc lập, không root package/workspaces. Auth libraries bcryptjs/jsonwebtoken đã được duyệt sử dụng nhưng chưa có trong manifests; Dũng kiểm tra versions/compatibility/advisories trước khi bổ sung ở INT-01. Không thêm dependency khác, ESLint/Prettier hoặc framework testing mới.
 
 ## 3. Thành viên
 
@@ -41,7 +41,7 @@ MongoDB local từng được probe chỉ đọc ở bản **8.3.2** trong kiể
 | Thiết | Authentication & Application Foundation | `feature/auth` |
 | Dũng | Admin Order Management & Integration | `feature/admin-orders` |
 
-Nguồn phân công/file ownership/interfaces/acceptance: **[TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md)**, chờ Vũ phê duyệt. Thứ tự tích hợp **Thiết + Thắng → Vũ → Dũng → cả nhóm kiểm thử**; được phát triển song song theo contract.
+Nguồn phân công/file ownership/interfaces/acceptance: **[TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md)**, đã được Vũ phê duyệt. Thứ tự tích hợp **Thiết + Thắng → Vũ → Dũng → cả nhóm kiểm thử**; được phát triển song song theo contract.
 
 ## 4. Cấu trúc project và tài liệu
 
@@ -68,7 +68,7 @@ PROJECT_ROOT/
 - [AGENTS.md](AGENTS.md): bắt buộc đọc trước task, coding/security/testing/collaboration.
 - [DESIGN.md](DESIGN.md): scope, database, business, API Contract, pages, UI và acceptance.
 - [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md): phạm vi mỗi người, shared owners, thứ tự merge và phần việc Vũ.
-- [PROGRESS.md](PROGRESS.md): nguồn theo dõi tiến độ thực tế duy nhất, Task IDs, dependencies, readiness và trạng thái bàn giao giữa các thành viên. Hiện 0% nghiệp vụ, BLOCKED BY APPROVAL; không coi interface dự thảo là implementation đã có.
+- [PROGRESS.md](PROGRESS.md): nguồn theo dõi tiến độ thực tế duy nhất, Task IDs, dependencies, readiness và trạng thái bàn giao giữa các thành viên. Hiện 0/32 nghiệp vụ; approval gate đã gỡ, 6 READY/26 BLOCKED theo implementation dependencies; không coi interface đã duyệt là implementation đã có.
 - Cây file nghiệp vụ trong tài liệu là **dự kiến**, chỉ tạo khi thực hiện task đã giao.
 
 ## 5. Prerequisites
@@ -189,7 +189,7 @@ Kiểm tra nền tảng trước đây ghi nhận9 tests BE pass, FE build/brows
 
 ## 8. Git workflow nhóm
 
-Repository: **https://github.com/sel1mm/order-management.git**. `main` là branch tích hợp chung, không code trực tiếp trên main. Bốn branches theo bảng thành viên §3; không tự sửa module/shared files của owner khác. Git setup Phase 3 được Vũ cho phép, không phải approval nghiệp vụ.
+Repository: **https://github.com/sel1mm/order-management.git**. `main` là branch tích hợp chung, không code trực tiếp trên main. Bốn branches theo bảng thành viên §3; không tự sửa module/shared files của owner khác. Thiết kế/interfaces đã duyệt; Sau khi nhận prompt triển khai chung, mỗi thành viên được thực hiện task READY thuộc module của mình, kiểm tra lại dependencies/source rồi cập nhật IN_PROGRESS; được commit/push lên đúng feature branch và chuẩn bị PR. Vũ giữ quyền phê duyệt merge vào main và mọi thay đổi thiết kế. Không tự merge PR hoặc làm module/shared files của người khác.
 
 ```powershell
 git clone https://github.com/sel1mm/order-management.git
@@ -221,8 +221,8 @@ git commit -m "feat(orders): describe completed task"
 git push
 ```
 
-Các dấu `<...>` là placeholder, thay bằng file/branch thật; không copy nguyên. Tạo Pull Request từ feature branch vào main trên GitHub, ghi Task ID, tests, limitations và shared-owner review. Không tự merge PR khi chưa review; Dũng điều phối integration theo quyền team giao. Sau merge thật mới ghi MERGED có ref và đồng bộ main. Quyền push không có nghĩa quyền tự mở scope hoặc tự giao task.
+Các dấu `<...>` là placeholder, thay bằng file/branch thật; không copy nguyên. Tạo Pull Request từ feature branch vào main trên GitHub, ghi Task ID, tests, limitations và shared-owner review. Vũ giữ quyền phê duyệt merge vào main; không tự merge PR. Dũng điều phối integration, không thay quyền duyệt của trưởng nhóm. Sau merge thật mới ghi MERGED có ref và đồng bộ main. Quyền push không có nghĩa quyền tự mở scope hoặc tự giao task.
 
 ## 9. Trước khi bắt đầu code
 
-Vũ cần review DESIGN (mặc định và trade-offs), TASK_ASSIGNMENT đặc biệt phần việc của Vũ, xác nhận dependency/tooling nếu cần, rồi giao task cụ thể. Không tự chuyển từ phê duyệt tài liệu sang code hoặc tự commit/push/merge.
+Sau khi nhận prompt triển khai chung, mỗi thành viên được thực hiện task READY thuộc module của mình, kiểm tra lại dependencies/source rồi cập nhật IN_PROGRESS; được commit/push lên đúng feature branch và chuẩn bị PR. Vũ giữ quyền phê duyệt merge vào main và mọi thay đổi thiết kế. Không tự merge PR hoặc làm module/shared files của người khác. Nhiệm vụ approval hiện tại chỉ docs/readiness/Git; dừng chờ prompt triển khai chung.

@@ -1,8 +1,8 @@
 # TASK ASSIGNMENT — Phân công nhóm 4 người
 
-**Final Draft — Chờ Vũ phê duyệt cuối cùng · 10/12/2026**
+**APPROVED bởi Vũ — phân công và interface contracts · 10/12/2026**
 
-Đây là **nguồn phân công duy nhất**, trở thành phân công chính thức sau khi Vũ phê duyệt. Tiến độ thực tế chỉ theo dõi tại [PROGRESS.md](PROGRESS.md); các danh sách ở đây là deliverables và acceptance, không phải trạng thái hoàn thành. Phê duyệt tài liệu không tự động giao quyền code: mỗi người/AI Agent cần task triển khai cụ thể, chỉ sửa đúng phạm vi được giao.
+Đây là **nguồn phân công duy nhất**, đã được Vũ phê duyệt chính thức ngày 10/12/2026. Tiến độ thực tế chỉ theo dõi tại [PROGRESS.md](PROGRESS.md); các danh sách ở đây là deliverables và acceptance, không phải trạng thái hoàn thành. Sau khi nhận prompt triển khai chung, mỗi thành viên được thực hiện task READY thuộc module của mình, kiểm tra lại dependencies/source rồi cập nhật IN_PROGRESS; được commit/push lên đúng feature branch và chuẩn bị PR. Vũ giữ quyền phê duyệt merge vào main và mọi thay đổi thiết kế. Không tự merge PR hoặc làm module/shared files của người khác.
 
 Contract hệ thống: [DESIGN.md](DESIGN.md). Quy tắc làm việc: [AGENTS.md](AGENTS.md). Setup skeleton: [README.md](README.md). Đường dẫn trong tài liệu đều tính từ project root.
 
@@ -313,7 +313,7 @@ Tiến độ và readiness xem [PROGRESS.md](PROGRESS.md).
 
 ### 6.1. Foundation interfaces phải chốt trước code
 
-Không tạo endpoint/stub nghiệp vụ khi chưa được giao task. Signatures dưới đây là interface chuẩn bị cho approval; không thay wire contract DESIGN:
+Không tạo endpoint/stub nghiệp vụ khi chưa được giao task. Signatures dưới đây đã được Vũ phê duyệt; không thay wire contract DESIGN và không có nghĩa implementation đã tồn tại:
 
 | Interface | Signatures / cam kết | Owner |
 |---|---|---|
@@ -349,8 +349,8 @@ Conflict: người đang sửa dừng và liên hệ owner chính; hai người 
 
 **Thứ tự tích hợp: Thiết + Thắng → Vũ → Dũng → cả nhóm kiểm thử tích hợp.** Đây là thứ tự merge các khối phụ thuộc, không cấm phát triển song song theo interfaces/API Contract đã thống nhất. Dũng có thể chuẩn bị constants/errors và ADMIN UI trước; phần integration chung được merge theo lượt phối hợp.
 
-1. **Gate:** Vũ review phần việc, thiết kế/trade-offs và phân công; sau đó giao task cụ thể.
-2. **Foundation:** chốt bảng interfaces, error allowlist, DTO, tokens và test DB guard. Dũng điều phối dependency auth sau approval; không tự tạo toàn bộ cây file rỗng.
+1. **Gate đã gỡ:** Vũ duyệt thiết kế/trade-offs, phân công và interfaces; chờ prompt triển khai chung trước task READY.
+2. **Foundation:** triển khai theo interfaces/DTO/tokens/test DB rules đã duyệt, phối hợp chi tiết nội bộ với owner. Dũng kiểm tra versions/compatibility/advisories rồi bổ sung chỉ bcryptjs/jsonwebtoken trong INT-01; không tự tạo toàn bộ cây file rỗng.
 3. **Song song:** Thiết Auth/User; Thắng Product/CSS; Vũ Cart/Order core; Dũng constants/errors/ADMIN UI theo DTO. Fixtures chỉ cho test/dev đã ghi rõ, không báo backend hoàn thành.
 4. **Merge nền:** Auth/actor/errors và Product; Order Model/service/API/Detail base của Vũ; providers/CSS imports/routes do Dũng tích hợp theo lượt.
 5. **ADMIN:** Dũng thêm functions vào file chung sau Vũ merge và xác nhận không còn đang chỉnh. Giữ một orderService, không thêm tầng repository. Nếu cần tách UI actions nhỏ, phải có lợi thực và Vũ đồng ý, không duplicate business logic.
@@ -375,3 +375,5 @@ Mỗi module cần API/UI đúng DESIGN, tests thực tế phù hợp, loading/e
 - Không test ghi DB dev/thật, không bỏ validation để pass, không generated files/secrets trong PR.
 - README phản ánh setup đã hoạt động; không tuyên bố hoàn thành nếu còn mock hoặc thiếu test.
 - Vũ review/nhận bàn giao; không tự chuyển scope hoặc bắt đầu task kế tiếp.
+
+Quyền làm việc sau approval: Sau khi nhận prompt triển khai chung, mỗi thành viên được thực hiện task READY thuộc module của mình, kiểm tra lại dependencies/source rồi cập nhật IN_PROGRESS; được commit/push lên đúng feature branch và chuẩn bị PR. Vũ giữ quyền phê duyệt merge vào main và mọi thay đổi thiết kế. Không tự merge PR hoặc làm module/shared files của người khác. Chưa bổ sung ESLint, Prettier hoặc framework testing mới.
