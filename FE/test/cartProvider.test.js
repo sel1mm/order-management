@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { checkKeyboardAndScreenshots } from './cartBrowserEvidence.js';
 
 const executeFile = promisify(execFile);
 const feRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -53,6 +54,9 @@ test('CartProvider browser fixture: actions, identity isolation and memory-only 
     const css = bundle.output.filter((entry) => entry.type === 'asset' && entry.fileName.endsWith('.css'))
       .map((entry) => entry.source).join('\n');
     await writeFile(html, `<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style></head><body><div id="root"></div><script>${bundle.output[0].code}</script></body></html>`);
+    if (process.env.CART_TEST_EVIDENCE_DIR) {
+      await checkKeyboardAndScreenshots(chrome, directory, html, process.env.CART_TEST_EVIDENCE_DIR);
+    }
     for (const width of [360, 390, 1440]) {
       const { stdout } = await executeFile(chrome, [
         '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',

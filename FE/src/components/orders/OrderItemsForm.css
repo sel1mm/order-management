@@ -4,6 +4,7 @@
 }
 
 .order-items-form__table {
+  min-width: 600px;
   width: 100%;
   border-collapse: collapse;
 }

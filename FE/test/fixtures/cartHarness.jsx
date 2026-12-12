@@ -7,6 +7,9 @@ import { MemoryRouter } from 'react-router-dom';
 import CartPage from '../../src/pages/user/CartPage.jsx';
 import OrderSummary from '../../src/components/orders/OrderSummary.jsx';
 import OrderItemsForm from '../../src/components/orders/OrderItemsForm.jsx';
+import '../../src/styles/variables.css';
+import '../../src/styles/global.css';
+import '../../src/styles/common.css';
 
 const product = {
   id: '222222222222222222222222', name: 'Trà đào', price: 30000,
@@ -124,6 +127,9 @@ try {
     && document.getElementById('root').textContent.includes('30.000'), 'unknown Product data is not treated as unavailable');
   renderItems([product], true);
   check(document.querySelector('input').disabled && document.querySelector('button').disabled, 'submitting disables quantity/remove controls');
+  // Leave an editable page mounted for screenshots and trusted CDP keyboard input.
+  flushSync(() => nextRoot.render(<main className="app-container"><Harness /></main>));
+  flushSync(() => cart.addItem(product));
   document.body.dataset.result = 'pass';
 } catch (error) {
   document.body.dataset.result = 'fail';
