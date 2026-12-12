@@ -1,6 +1,6 @@
 # PROGRESS — Tiến độ, dependencies và bàn giao
 
-**Nguồn trạng thái thực tế duy nhất · Cập nhật: 10/12/2026**
+**Nguồn trạng thái thực tế duy nhất · Cập nhật: 12/12/2026**
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
@@ -10,26 +10,35 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 |---|---|
 | Phê duyệt thiết kế cuối cùng | Đã được Vũ phê duyệt ngày 10/12/2026, gồm mọi mặc định/trade-offs DESIGN §15 |
 | Phê duyệt phân công/interfaces | Đã được Vũ phê duyệt ngày 10/12/2026; giữ nguyên32 tasks và handover |
-| Project gate | **APPROVED — chờ prompt triển khai chung**; 6 READY,26 BLOCKED bởi implementation |
-| Giai đoạn | Approval/readiness đã cập nhật; chưa bắt đầu implementation |
+| Project gate | **APPROVED — triển khai đã bắt đầu**; 4 READY,25 BLOCKED,1 IN_REVIEW,2 MERGED |
+| Giai đoạn | Foundation đã có AUTH-01/CART-01 trên main; CART-02 ở PR #4 |
 | Skeleton | Đã có FE Home/404/health, BE health/config/error và scripts nền; không tính vào tiến độ nghiệp vụ |
 | Tài liệu | Đã bổ sung tracker theo yêu cầu; không tính vào 32 task nghiệp vụ |
 | Tổng task nghiệp vụ/implementation | **32** (bao gồm foundation và integration phục vụ nghiệp vụ) |
-| Hoàn thành | **0/32** (DONE + MERGED) |
-| Đã merge | **0/32** |
-| Tiến độ tổng thể | **0%** — đếm task, không phải phần trăm effort |
-| Đang thực hiện/review | Không có task nghiệp vụ |
-| Blockers | Chờ prompt triển khai chung; business/shared implementations chưa có; bcryptjs/jsonwebtoken đã duyệt nhưng chưa cài (INT-01) |
+| Hoàn thành | **2/32** (DONE + MERGED) |
+| Đã merge | **2/32** |
+| Tiến độ tổng thể | **6.25%** — đếm task, không phải phần trăm effort |
+| Đang thực hiện/review | CART-02 IN_REVIEW, PR #4; source chưa trên main |
+| Blockers | Vũ chờ UI-01 bàn giao để hoàn thiện CART-02 và ADM-01 cho ORD-01; INT-01/02, Auth/Product runtime còn thiếu |
 | Branch chung/commit/PR | main tại origin; initial commit 17fbd2920519d8be1a05bef63a4c17cb8596f60b đã push, 4 feature branches đã tạo/push; chi tiết §9 |
-| Cập nhật gần nhất | 10/12/2026 — ghi nhận approval, tính lại32 tasks; chưa bàn giao nghiệp vụ |
+| Cập nhật gần nhất | 12/12/2026 — quyền Agent Vũ tại AGENTS/main157739f; fetch xác minh UI-01/ADM-01 chưa bàn giao trên main, PR #4 chưa đủ DoD |
 
 **Gate A đã hoàn tất (không tính task):** Vũ phê duyệt toàn bộ thiết kế/trade-offs, phân công/interfaces và32 tasks/handover. bcryptjs/jsonwebtoken được phép sử dụng, Dũng kiểm tra versions/compatibility/advisories trong INT-01 trước cài; không thêm dependency/tooling khác. Sau khi nhận prompt triển khai chung, mỗi thành viên được thực hiện task READY thuộc module của mình, kiểm tra lại dependencies/source rồi cập nhật IN_PROGRESS; được commit/push lên đúng feature branch và chuẩn bị PR. Vũ giữ quyền phê duyệt merge vào main và mọi thay đổi thiết kế. Không tự merge PR hoặc làm module/shared files của người khác. Nhiệm vụ hiện tại chỉ tài liệu/readiness/Git, không chuyển task IN_PROGRESS.
+
+### Xác minh workflow Vũ — 12/12/2026
+
+- Quyền triển khai liên tục riêng Vũ đã push AGENTS lên main/157739f; không cần human review nhưng vẫn phải đủ DoD và repository rules. Các dòng lịch sử chờ prompt/review không ghi đè ngoại lệ mới.
+- Fetch remote: main chưa có UI-01 variables/common CSS hoặc ADM-01 constants; branch Thắng tại 5e1cf1f không tự coi là bàn giao. Không nhận branch hoặc merge PR thành viên khác.
+- CART-02 source 004fd6c, handover81040d3, PR #4 OPEN/MERGEABLE; vẫn IN_REVIEW vì thiếu visual/screenshots với UI thật, đầy đủ keyboard/current-product branch acceptance. Không merge chỉ vì đã có quyền. Evidence FE10/10, BE15/15/build là lượt trước; đợt này không thay code/test hoặc chạy lại các tests đó.
+- Shared OrderItemsForm/Summary/CartPage exports trên feature branch sẵn để Dũng đọc chuẩn bị INT-04, chưa mount Auth import khi AUTH-04 chưa có; không khẳng định production integration đã nghiệm thu.
+- Counts từ32 rows:4 READY,25 BLOCKED,1 IN_REVIEW,2 MERGED;0 IN_PROGRESS/DONE. Vũ1/8=12.5%, tổng2/32=6.25%; không thay status owner khác. Không có task READY của Vũ; ORD-01 chờ ADM-01, các ORD khác theo M tracker.
+- Báo cáo duy nhất bên ngoài root tại `D:\FULearning\Fall26\SDN302_B5\IMPLEMENTATION_REPORT_VU_LATEST.md`; tổng hợp lịch sử CART-01/02 trước khi xóa đúng hai báo cáo agent cũ trong project. Báo cáo không commit.
 
 ## 2. Team Progress Summary
 
 | Thành viên | Module | Branch | Tổng task | DONE | MERGED | Tiến độ | Hiện tại | Task đang làm | Task READY sau prompt chung | Blocker |
 |---|---|---|---:|---:|---:|---|---|---|---|---|
-| Vũ | Customer Order Management | feature/user-orders | 8 | 0 | 0 | 0/8 = 0% | READY (có task đủ kỹ thuật) | Không | CART-01 | ORD-01 chờ ADM-01; các task còn lại chờ M ở §4 |
+| Vũ | Customer Order Management | feature/user-orders | 8 | 0 | 1 | 1/8 = 12.5% | IN_REVIEW | CART-02 | Không | ORD-01 chờ ADM-01; các task còn lại chờ M ở §4 |
 | Thắng | Product Management & Menu | feature/products | 8 | 0 | 0 | 0/8 = 0% | READY (có task đủ kỹ thuật) | Không | UI-01 | PROD-01 chờ INT-01/02; PROD-04/06 chờ UI-01; các task còn lại chờ M |
 | Thiết | Authentication & Application Foundation | feature/auth | 8 | 0 | 1 | 1/8 = 12.5% | WAITING FOR DEPENDENCY | Không | Không | AUTH-02 chờ INT-01/02 (Dũng), AUTH-01 đã MERGED; AUTH-05 chờ UI-01 (Thắng); còn lại chờ M |
 | Dũng | Admin Order Management & Integration | feature/admin-orders | 8 | 0 | 0 | 0/8 = 0% | READY (có task đủ kỹ thuật) | Không | INT-01, INT-02, ADM-01 | ADM-02 chờ ADM-01; INT-03/04 chờ artifacts từng mốc; ADM-03/INT-05 chờ M |
@@ -62,8 +71,8 @@ DONE cột trên chỉ đếm trạng thái DONE; MERGED đếm riêng. Tiến �
 
 | Xong | Task ID | Owner / công việc | Dependency implementation / interface | Status | Điều kiện hoàn thành | Files/interface bàn giao | Kiểm tra thực tế | Branch / commit / PR | Blocker / ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| [ ] | CART-01 | Vũ — CartContext, logic giỏ và format VND | I(Cart, Auth) — AUTH-04 cung cấp Auth sau | READY | Một dòng/món, qty/limits/tổng, remove/clear; memory-only, identity isolation đúng; helper không fork | FE/src/contexts/CartContext.jsx; FE/src/utils/formatCurrency.js; useCart | Chưa chạy | feature/user-orders / — / — | Đủ điều kiện kỹ thuật; chờ prompt triển khai chung. logic thuần có thể phát triển trước Auth runtime; nghiệm thu session thật ở ORD-06 |
-| [ ] | CART-02 | Vũ — OrderItemsForm/Summary và CartPage chỉnh giỏ | M(CART-01), I(Product/UI) | BLOCKED | Controlled draft/qty/note, summary preview phân biệt snapshot, empty/validation/keyboard/mobile; chưa coi submit tích hợp xong | FE/src/components/orders/OrderItemsForm.jsx; OrderSummary.jsx; FE/src/pages/user/CartPage.jsx và CSS colocate | Chưa chạy | feature/user-orders / — / — | chờ CART-01; dùng fixture Product chỉ cho UI, submit thật ở ORD-04 |
+| [x] | CART-01 | Vũ — CartContext, logic giỏ và format VND | I(Cart, Auth) — AUTH-04 cung cấp Auth sau | MERGED | Một dòng/món, qty/limits/tổng, remove/clear; memory-only, identity isolation đúng; helper không fork | FE/src/contexts/CartContext.jsx; cartState.js; FE/src/utils/formatCurrency.js; useCart | 12/12/2026: FE node tests 10/10 (9 unit + 1 Chrome provider/Auth fixture); BE npm test 15/15; FE build pass; diff --check pass | main / merge 72aaeb9 / https://github.com/sel1mm/order-management/pull/3 (MERGED) | Vũ phê duyệt merge sau review/tests lại; AuthContext thật chưa có, không mount production. Session/401 thật nghiệm thu ORD-06; CART-02 đủ M(CART-01) |
+| [ ] | CART-02 | Vũ — OrderItemsForm/Summary và CartPage chỉnh giỏ | M(CART-01), I(Product/UI) | IN_REVIEW | Controlled draft/qty/note, summary preview phân biệt snapshot, empty/validation/keyboard/mobile; chưa coi submit tích hợp xong | FE/src/components/orders/OrderItemsForm.jsx; OrderSummary.jsx; FE/src/pages/user/CartPage.jsx và CSS colocate | 12/12/2026 FE10/10 gồm Chrome fixture 360/390/1440 window widths; BE15/15, FE build, diff check pass | feature/user-orders / 004fd6c / https://github.com/sel1mm/order-management/pull/4 (OPEN) | Chờ shared UI review và visual/screenshots với UI-01 thật; không submit/fetch API, ORD-04 mới tích hợp. Không mount routes/providers thay Dũng |
 | [ ] | ORD-01 | Vũ — Order Model, validator và money/snapshot rules | I(Order, Product, Error); M(ADM-01) cho status constants | BLOCKED | Schema/index/version, items distinct/safe integers, full replacement và validation thuần được test; không gọi đây là Order API | BE/src/models/orderModel.js; BE/src/validators/orderValidator.js; BE/test/order.test.js (phần thuần) | Chưa chạy | feature/user-orders / — / — | chờ constants ADM-01 cho nghiệm thu, có thể viết schema/validation trước theo enum đã chốt |
 | [ ] | ORD-02 | Vũ — USER create/list/detail Backend | M(ORD-01, PROD-01, AUTH-03, INT-02), I(Product) | BLOCKED | 3 endpoints create/list/detail thật; giá DB/snapshot/owner,401/403/404/409 đúng; HTTP test riêng + DB test, không cần chờ mount chung | BE/src/services/orderService.js base; BE/src/controllers/orderController.js; BE/src/routes/orderRoutes.js; BE/test/order.test.js | Chưa chạy | feature/user-orders / — / — | chờ Models/auth/errors thực; standalone test app không thay routes/index chung |
 | [ ] | ORD-03 | Vũ — Edit/cancel PENDING CAS Backend | M(ORD-02) | BLOCKED | 2 endpoints edit/cancel thật; ownership/state trước reprice, CAS/version increment, full replacement, stale409; test history và 2 edits/cancel cạnh tranh | BE/src/services/orderService.js; orderController/orderRoutes/orderValidator; BE/test/order.test.js | Chưa chạy | feature/user-orders / — / — | chờ ORD-02; race với ADMIN xác nhận ở INT-05 |
@@ -144,8 +153,8 @@ Mỗi mốc phải ghi source, test thật, branch/commit bàn giao và người
 | Product Model | PROD-01 | Thắng | Vũ, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/models/productModel.js; active/available/category/price |
 | Product API | PROD-02, PROD-03 | Thắng | Vũ, Thắng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/routes/productRoutes.js; FE/src/api/productApi.js; HTTP/client phân biệt |
 | Tokens/shared CSS | UI-01 | Thắng | Cả nhóm | Đã duyệt | Có trên feature/products (dc53641) | FE build pass; desktop render theo evidence commit, chưa kiểm tra lại; mobile chưa chạy | Chưa | Chưa (chờ owner review và branch push/merge) | FE/src/styles/variables.css, global.css, common.css; main.jsx/index.html integration cần Dũng review |
-| CartContext | CART-01 | Vũ | Thắng, Thiết, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/contexts/CartContext.jsx; Thắng chỉ addItem qua interface |
-| formatCurrency | CART-01 | Vũ | Thắng, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/utils/formatCurrency.js; Intl vi-VN/VND |
+| CartContext | CART-01 | Vũ | Thắng, Thiết, Dũng | Đã duyệt | Có trên main; MERGED | Chạy lại 9 unit + Chrome provider fixture pass; chưa Auth thật | PR #3 / 72aaeb9 | Có cho foundation sau đồng bộ; chưa Auth runtime | FE/src/contexts/CartContext.jsx default CartProvider, named useCart; cartState.js; AuthProvider phải bọc CartProvider khi AUTH-04 có |
+| formatCurrency | CART-01 | Vũ | Thắng, Dũng | Đã duyệt | Có trên main; MERGED | Unit vi-VN/VND chạy lại pass | PR #3 / 72aaeb9 | Có sau đồng bộ | FE/src/utils/formatCurrency.js named formatCurrency(amount); nonnegative safe integer VND |
 | Order Model | ORD-01 | Vũ | Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/models/orderModel.js; version mapping |
 | Order Service base | ORD-02, ORD-03, ORD-06 | Vũ | Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/services/orderService.js; cần bàn giao lượt sửa trước ADM-03 |
 | Order API base | ORD-04, ORD-06 | Vũ | Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/api/orderApi.js; không client khác |
@@ -165,7 +174,7 @@ Bảng dưới diễn giải readiness ở §4, không thêm task/checkbox. **6 
 
 | Thành viên | READY | BLOCKED và điều kiện mở khóa |
 |---|---|---|
-| Vũ | CART-01 | CART-02 chờ CART-01; ORD-01 chờ ADM-01; ORD-02 chờ ORD-01/PROD-01/AUTH-03/INT-02; ORD-03 chờ ORD-02; ORD-04 chờ CART-02/ORD-02/AUTH-04/PROD-03 + các mốc INT-03/04; ORD-05 chờ ORD-03/04/PROD-03/ADM-01 + INT-04; ORD-06 chờ ORD-05/PROD-07 |
+| Vũ | Không; CART-02 IN_REVIEW, CART-01 MERGED | ORD-01 chờ ADM-01; ORD-02 chờ ORD-01/PROD-01/AUTH-03/INT-02; ORD-03 chờ ORD-02; ORD-04 chờ CART-02/ORD-02/AUTH-04/PROD-03 + các mốc INT-03/04; ORD-05 chờ ORD-03/04/PROD-03/ADM-01 + INT-04; ORD-06 chờ ORD-05/PROD-07 |
 | Thắng | UI-01 | PROD-01 chờ INT-01/02; PROD-02 chờ PROD-01/AUTH-03; PROD-03 chờ PROD-02/AUTH-04; PROD-04 và PROD-06 chờ UI-01; PROD-05 chờ PROD-03/04/AUTH-06 + INT-03/04; PROD-07 chờ PROD-05/06/CART-01/AUTH-06 + INT-03/04 |
 | Thiết | Không; AUTH-01 MERGED | AUTH-02 chờ INT-01/02; AUTH-03 chờ AUTH-02; AUTH-04 chờ AUTH-03; AUTH-05 chờ UI-01; AUTH-06 chờ AUTH-04/UI-01; AUTH-07 chờ AUTH-02; AUTH-08 chờ AUTH-03/05/06/07 + INT-03/04 |
 | Dũng | INT-01, INT-02, ADM-01 | ADM-02 chờ ADM-01; INT-03/04 chưa có artifacts mount/provider/page theo §4.5, mở từng mốc khi source thực có; ADM-03 chờ ORD-06/AUTH-03/INT-02/ADM-02 và mốc INT-03/04; INT-05 chờ ADM-03/AUTH-08/PROD-07/ORD-06 |
@@ -246,3 +255,24 @@ Git workflow clone/switch/sync/PROGRESS/commit/push/PR xem README §8. Trước 
 - AUTH-01 [x] MERGED; 7 task còn lại BLOCKED. AUTH-02 đã có Model/validation nhưng thiếu INT-01 bcryptjs/jsonwebtoken/test DB guard và INT-02 AppError; AUTH-05 thiếu UI-01 variables/common CSS. Remote Dũng/Thắng vẫn d3d3ee1, source chỉ skeleton; không có ref bàn giao mới. Không còn task READY của Thiết.
 - User Model/validators có thể nhận từ main/326eca7 sau đồng bộ và xác minh; actor/auth routes/provider chưa có. INT-03 Auth và INT-04 Auth providers/routes chờ exports từ các task tiếp theo, chưa mount trong lượt này.
 - Counts từ 32 task rows: 5 READY, 26 BLOCKED, 1 MERGED, 0 IN_PROGRESS/IN_REVIEW/DONE; tổng nghiệm thu 1/32 = 3.125%, Thiết 1/8 = 12.5%. Đề nghị Dũng đối chiếu/cập nhật summary chung; các summary ngày 10/12 và handover trước đây là lịch sử, không phải trạng thái mới.
+
+### Bàn giao Vũ — 12/12/2026 (CART-01)
+
+- Đã nhận prompt triển khai; working tree ban đầu sạch, feature/user-orders fast-forward origin/main 26b604c trước code. Fetch cuối đợt vẫn cùng ref, giữ nguyên AUTH-01 MERGED và mọi cập nhật của Thiết.
+- CART-01: READY → IN_PROGRESS trước code → IN_REVIEW sau tests. Chưa DONE/MERGED vì chờ review shared Cart/helper. Không tự làm CART-02 hoặc ORD-01..06 khi M chưa được bàn giao; không còn task READY của Vũ.
+- Exports: default CartProvider và named useCart() đúng interface §6; items = {productId,productName,unitPrice,quantity}[] chỉ là preview; itemCount là tổng quantity. addItem(Product DTO) chỉ USER đã xác minh, active/available, qty1..99, tối đa20 dòng; lỗi action throw đồng bộ để page catch/giữ draft. Giá dòng đang có được giữ làm preview khi thêm trùng; Backend vẫn là nguồn giá thật.
+- Identity key remount trước render khi user/status đổi; anonymous/loading/error/ADMIN không expose giỏ cũ và không thêm món. Memory-only, không storage/API, Auth đọc một chiều; không tạo production Auth stub hoặc sửa main/App/routes của Dũng. AuthContext.jsx chưa có nên chưa được mount/import provider vào app thật.
+- Helper named formatCurrency(amount) dùng Intl vi-VN/VND, nhận safe integer không âm. Thắng/Dũng dùng lại, không fork. cartState.js là logic thuần nội bộ để test, không CartContext thứ hai.
+- Tests thật: Node22.11.0/npm10.9.0; `node --test FE/test/*.test.js` với CART_TEST_CHROME trỏ Chrome cài sẵn: 10/10 pass (9 unit + 1 headless Chrome fixture thực render CartProvider); `npm test --prefix BE`:15/15 pass; `npm run build --prefix FE` với VITE_API_BASE_URL cấu hình process pass; `git diff --check` pass. Không thêm dependency/manifests/lockfiles hoặc sửa .env.
+- Browser harness chỉ resolve Auth import sang fixture trong test bundle; kiểm tra action liên tiếp, lỗi đồng bộ/draft, remove/clear, đổi user/logout/loading/error/ADMIN không stale render, quay lại user không khôi phục giỏ, không storage và fresh remount. Không gọi đây là Auth integration, reload navigation hoặc E2E thật. Test ban đầu phát hiện lỗi test helper undefined/default và config bundle fixture, đã sửa test và chạy lại toàn bộ pass, không bỏ assertion.
+- Build hiện tại chỉ regression skeleton, không chứng minh CartProvider production import vì app chưa mount. Chưa test Auth runtime/401 đến muộn, full browser reload, HTTP Order/Product, DB hoặc E2E; nghiệm thu session thật ở ORD-06 và INT-04. Không ghi/xóa DB hoặc cấp account.
+- Người nhận: Thắng nhận useCart/addItem và helper sau review/ref; Thiết giữ useAuth contract, không import Cart; Dũng mount AuthProvider → CartProvider khi AUTH-04 có và verify session tại mốc INT-04. Shared files khác không sửa.
+- Ref: feature/user-orders / implementation 52b2a0b đã push / https://github.com/sel1mm/order-management/pull/3 (OPEN, chờ review); chưa merge/ref nhận chung. Counts đối chiếu 32 rows:4 READY,26 BLOCKED,1 IN_REVIEW,1 MERGED,0 IN_PROGRESS/DONE; hoàn thành1/32=3.125%, Vũ0/8. Summary chung ngày10/12 còn cũ, đề nghị Dũng điều phối cập nhật, không sửa trạng thái task owner khác.
+
+### Xác nhận review/merge Vũ — 12/12/2026 (CART-01)
+
+- Vũ trực tiếp cho phép merge PR #3 không cần thành viên khác phê duyệt nếu review/tests đạt. Review source/ownership đúng CART-01, GitHub MERGEABLE/CLEAN, local merge-tree không conflict, không CI checks hoặc review approval giả.
+- Chạy lại Node22.11.0/npm10.9.0: FE10/10 (9 unit + Chrome provider/Auth fixture), BE15/15, FE build và diff --check pass. Foundation acceptance đạt theo §3/§6; Auth runtime/late401/E2E vẫn ở ORD-06/INT-04, không claim đã tích hợp.
+- PR #3 MERGED thật, merge commit 72aaeb9d3effcc87f97b0a02447bc6095e7aaa80 thuộc origin/main. Cập nhật progress trực tiếp main theo chỉ thị riêng của Vũ; không code nghiệp vụ trên main.
+- CART-01 [x] MERGED; CART-02 READY vì M(CART-01) đã nhận và I(Product/UI) đã duyệt. ORD-01 vẫn BLOCKED: ADM-01 source chưa có; các ORD khác giữ nguyên dependencies. Thắng có branch mới nhưng UI-01 chưa merge/không có thỏa thuận nhận branch, không lấy source thay owner.
+- Counts 32 rows sau merge:5 READY,25 BLOCKED,2 MERGED,0 IN_PROGRESS/IN_REVIEW/DONE; hoàn thành2/32=6.25%, Vũ1/8=12.5%. Summary chung cũ đề nghị Dũng đối chiếu; giữ nguyên trạng thái task owner khác.
