@@ -50,12 +50,17 @@ test('CartProvider browser fixture: actions, identity isolation and memory-only 
     });
     const html = join(directory, 'index.html');
     const bundle = Array.isArray(result) ? result[0] : result;
-    await writeFile(html, `<html><head><meta charset="UTF-8"></head><body><div id="root"></div><script>${bundle.output[0].code}</script></body></html>`);
-    const { stdout } = await executeFile(chrome, [
-      '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-      `--user-data-dir=${join(directory, 'profile')}`, '--dump-dom', pathToFileURL(html).href,
-    ], { timeout: 30000, maxBuffer: 4 * 1024 * 1024 });
-    assert.match(stdout, /data-result="pass"/, stdout.slice(-2000));
+    const css = bundle.output.filter((entry) => entry.type === 'asset' && entry.fileName.endsWith('.css'))
+      .map((entry) => entry.source).join('\n');
+    await writeFile(html, `<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}</style></head><body><div id="root"></div><script>${bundle.output[0].code}</script></body></html>`);
+    for (const width of [360, 390, 1440]) {
+      const { stdout } = await executeFile(chrome, [
+        '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+        `--window-size=${width},1000`, `--user-data-dir=${join(directory, `profile-${width}`)}`,
+        '--dump-dom', pathToFileURL(html).href,
+      ], { timeout: 30000, maxBuffer: 4 * 1024 * 1024 });
+      assert.match(stdout, /data-result="pass"/, stdout.slice(-2000));
+    }
   } finally {
     await rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
