@@ -31,7 +31,7 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 |---|---|---|---:|---:|---:|---|---|---|---|---|
 | Vũ | Customer Order Management | feature/user-orders | 8 | 0 | 0 | 0/8 = 0% | READY (có task đủ kỹ thuật) | Không | CART-01 | ORD-01 chờ ADM-01; các task còn lại chờ M ở §4 |
 | Thắng | Product Management & Menu | feature/products | 8 | 0 | 0 | 0/8 = 0% | READY (có task đủ kỹ thuật) | Không | UI-01 | PROD-01 chờ INT-01/02; PROD-04/06 chờ UI-01; các task còn lại chờ M |
-| Thiết | Authentication & Application Foundation | feature/auth | 8 | 0 | 0 | 0/8 = 0% | READY (có task đủ kỹ thuật) | Không | AUTH-01 | AUTH-02 chờ AUTH-01/INT-01/02; AUTH-05 chờ UI-01; còn lại chờ M |
+| Thiết | Authentication & Application Foundation | feature/auth | 8 | 0 | 0 | 0/8 = 0% | IN_REVIEW | AUTH-01 | Không | AUTH-02 chờ AUTH-01 review + INT-01/02 (Dũng); AUTH-05 chờ UI-01 (Thắng); còn lại chờ M |
 | Dũng | Admin Order Management & Integration | feature/admin-orders | 8 | 0 | 0 | 0/8 = 0% | READY (có task đủ kỹ thuật) | Không | INT-01, INT-02, ADM-01 | ADM-02 chờ ADM-01; INT-03/04 chờ artifacts từng mốc; ADM-03/INT-05 chờ M |
 
 DONE cột trên chỉ đếm trạng thái DONE; MERGED đếm riêng. Tiến độ = (DONE + MERGED) / tổng task của owner. Tổng thể cũng tính như vậy trên 32 task duy nhất. Test cases, files, shared rows, readiness và handover không được cộng thêm task. Một task chuyển DONE → MERGED chỉ đổi nhóm, không tăng số hoàn thành lần hai. Không so sánh effort giữa thành viên chỉ từ số task bằng nhau.
@@ -88,7 +88,7 @@ DONE cột trên chỉ đếm trạng thái DONE; MERGED đếm riêng. Tiến �
 
 | Xong | Task ID | Owner / công việc | Dependency implementation / interface | Status | Điều kiện hoàn thành | Files/interface bàn giao | Kiểm tra thực tế | Branch / commit / PR | Blocker / ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| [ ] | AUTH-01 | Thiết — User Model và auth validation | I(Auth/Error) | READY | Email normalized unique, hash select:false, role USER/ADMIN; strict body/password72-byte; schema/validation tests | BE/src/models/userModel.js; BE/src/validators/authValidator.js; BE/test/auth.test.js phần nền | Chưa chạy | feature/auth / — / — | Đủ điều kiện kỹ thuật; chờ prompt triển khai chung. không cần đợi ADMIN management |
+| [ ] | AUTH-01 | Thiết — User Model và auth validation | I(Auth/Error) | IN_REVIEW | Email normalized unique, hash select:false, role USER/ADMIN; strict body/password72-byte; schema/validation tests | BE/src/models/userModel.js default User; BE/src/validators/authValidator.js validateRegisterInput/validateLoginInput/isValidEmail; BE/test/auth.test.js | 12/12/2026 Node22.11.0/npm10.9.0: npm test BE 15/15 (6 auth + 9 regression); FE build pass; diff --check pass. Chưa DB unique concurrency | feature/auth / commit feat(auth): implement user model and input validation / PR xem báo cáo ngoài root | Chờ Vũ review shared Model; Mongo local ECONNREFUSED; INT-01 DB guard chưa có; chưa có auth API/hash/JWT |
 | [ ] | AUTH-02 | Thiết — Register/login Service và auth env | M(AUTH-01, INT-01, INT-02), I(Auth) | BLOCKED | Hash/JWT thật, register USER, duplicate409/generic login401; required DB/JWT config fail an toàn; unit/service DB tests | BE/src/services/authService.js; BE/src/config/env.js; database.js; BE/.env.example; BE/test/config.test.js | Chưa chạy | feature/auth / — / — | Auth libraries đã duyệt nhưng chưa cài; chờ M(AUTH-01, INT-01, INT-02); startup phối hợp Dũng. |
 | [ ] | AUTH-03 | Thiết — Middleware actor + 3 Auth APIs | M(AUTH-02) | BLOCKED | register/login/me thật, requireAuth/optionalAuth/requireRole, verify algorithm/exp/User; HTTP/DB role tests | BE/src/middlewares/authMiddleware.js; BE/src/routes/authRoutes.js; authController.js; BE/test/auth.test.js | Chưa chạy | feature/auth / — / — | actor không tin role/userId client; standalone HTTP tests trước mount chung |
 | [ ] | AUTH-04 | Thiết — Auth API, Axios và AuthContext | M(AUTH-03), I(Auth/Cart) | BLOCKED | Client thật, bootstrap states/Retry, sessionStorage, logout/header,401 current-session guard; network không tự logout | FE/src/api/authApi.js; FE/src/api/axiosClient.js; FE/src/contexts/AuthContext.jsx | Chưa chạy | feature/auth / — / — | Axios skeleton có sẵn nhưng auth chưa có; không import CartContext |
@@ -136,7 +136,7 @@ Mỗi mốc phải ghi source, test thật, branch/commit bàn giao và người
 
 | Thành phần | Task ID | Owner | Người dùng | Interface chốt? | Implementation | Kiểm tra | Merge | Dùng được? | Source từ root / ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| User Model | AUTH-01 | Thiết | Vũ, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/models/userModel.js; unique email/projection |
+| User Model | AUTH-01 | Thiết | Vũ, Dũng | Đã duyệt | Có trên feature/auth, IN_REVIEW | 6 auth unit/schema pass; DB unique concurrency chưa test | Chưa | Chờ review/ref nhận; chưa runtime auth | BE/src/models/userModel.js default User; unique email, select:false, JSON U projection; authValidator pure functions; đợt 12/12/2026 |
 | Auth Middleware/actor | AUTH-03 | Thiết | Vũ, Thắng, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/middlewares/authMiddleware.js; actor{id,role} |
 | AuthContext | AUTH-04 | Thiết | Vũ, Thắng, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/contexts/AuthContext.jsx; status/Retry/current session |
 | Axios Client auth | AUTH-04 | Thiết | Cả nhóm | Đã duyệt | Chỉ skeleton | Chưa (auth) | Chưa | Không (auth) | FE/src/api/axiosClient.js; baseURL/timeout có sẵn, auth chưa có |
@@ -167,7 +167,7 @@ Bảng dưới diễn giải readiness ở §4, không thêm task/checkbox. **6 
 |---|---|---|
 | Vũ | CART-01 | CART-02 chờ CART-01; ORD-01 chờ ADM-01; ORD-02 chờ ORD-01/PROD-01/AUTH-03/INT-02; ORD-03 chờ ORD-02; ORD-04 chờ CART-02/ORD-02/AUTH-04/PROD-03 + các mốc INT-03/04; ORD-05 chờ ORD-03/04/PROD-03/ADM-01 + INT-04; ORD-06 chờ ORD-05/PROD-07 |
 | Thắng | UI-01 | PROD-01 chờ INT-01/02; PROD-02 chờ PROD-01/AUTH-03; PROD-03 chờ PROD-02/AUTH-04; PROD-04 và PROD-06 chờ UI-01; PROD-05 chờ PROD-03/04/AUTH-06 + INT-03/04; PROD-07 chờ PROD-05/06/CART-01/AUTH-06 + INT-03/04 |
-| Thiết | AUTH-01 | AUTH-02 chờ AUTH-01/INT-01/02; AUTH-03 chờ AUTH-02; AUTH-04 chờ AUTH-03; AUTH-05 chờ UI-01; AUTH-06 chờ AUTH-04/UI-01; AUTH-07 chờ AUTH-02; AUTH-08 chờ AUTH-03/05/06/07 + INT-03/04 |
+| Thiết | Không; AUTH-01 IN_REVIEW | AUTH-02 chờ AUTH-01 review/INT-01/02; AUTH-03 chờ AUTH-02; AUTH-04 chờ AUTH-03; AUTH-05 chờ UI-01; AUTH-06 chờ AUTH-04/UI-01; AUTH-07 chờ AUTH-02; AUTH-08 chờ AUTH-03/05/06/07 + INT-03/04 |
 | Dũng | INT-01, INT-02, ADM-01 | ADM-02 chờ ADM-01; INT-03/04 chưa có artifacts mount/provider/page theo §4.5, mở từng mốc khi source thực có; ADM-03 chờ ORD-06/AUTH-03/INT-02/ADM-02 và mốc INT-03/04; INT-05 chờ ADM-03/AUTH-08/PROD-07/ORD-06 |
 
 INT-01 READY vì kiểm tra version/compatibility/advisories là nội dung thực hiện của task, không yêu cầu task khác cung cấp implementation. Nếu kiểm tra phát hiện không có phương án an toàn/tương thích, báo blocker trước cài. CART-01 READY cho phạm vi logic giỏ/identity contract độc lập đã quy định; runtime Auth/Provider thật nghiệm thu ở ORD-06, không giả đã tích hợp. ORD-01, PROD-01, AUTH-05, PROD-04/06 và ADM-02 vẫn BLOCKED vì M được giữ nguyên, dù có thể soạn một phần bằng fixture sau giao việc/phối hợp.
@@ -194,6 +194,7 @@ Chỉ ghi mốc bàn giao quan trọng, không log mỗi thay đổi nhỏ. Hi�
 | Ngày | Thành viên / task | Nội dung | File/interface bàn giao | Kiểm tra | Branch / commit / PR | Người nhận | Còn tồn tại |
 |---|---|---|---|---|---|---|---|
 | 10/12/2026 | Khởi tạo tài liệu theo yêu cầu Vũ / không Task ID nghiệp vụ | Thiết lập tracker 32 tasks, 0% | PROGRESS.md và references; chưa bàn giao business source | Kiểm tra tài liệu, không business tests | Chưa có / — / — | Vũ review; cả nhóm sau approval | A; I chưa xác nhận; implementations chưa có |
+| 12/12/2026 | Thiết / AUTH-01 | IN_REVIEW: User Model và strict auth input validation | default User; validateRegisterInput/validateLoginInput/isValidEmail | 6 auth unit/schema + 9 regression pass; FE build pass; Mongo ping refused, chưa DB integration | feature/auth / commit subject và exact ref trong báo cáo ngoài root | Vũ review; Dũng/Vũ nhận sau review và xác minh ref | Chờ shared Model review; INT-01/02, UI-01 chưa có; chưa mount INT-03/04 |
 
 ## 9. Git repository — Phase 3
 
@@ -223,3 +224,13 @@ Git workflow clone/switch/sync/PROGRESS/commit/push/PR xem README §8. Trước 
 | Quyền Git | Thành viên commit/push task của mình trên feature branch/chuẩn bị PR sau prompt chung; Vũ phê duyệt merge main/thay đổi thiết kế. Lần cập nhật approval này được Vũ cho phép commit/push trực tiếp main |
 | Bàn giao | Năm tài liệu approval/readiness; exact commit/push evidence trong Git và APPROVAL_REVIEW_REPORT.md ngoài root, không tự ghi hash của commit đang tạo |
 | Chờ tiếp | Prompt triển khai chung; các M/source thực còn thiếu. Feature branches cần fetch/merge origin/main trước task; không tự cập nhật remote feature branches trong nhiệm vụ này |
+
+### Bàn giao Thiết — 12/12/2026 (AUTH-01)
+
+- Prompt triển khai đã nhận; gate APPROVED từ origin/main 82354e2. Clone riêng vì bản download không có .git, feature/auth đã merge origin/main trước code; giữ nguyên bản download.
+- AUTH-01: READY → IN_PROGRESS trước code → IN_REVIEW sau tests. Chờ Vũ review shared Model; chưa DONE/MERGED. AUTH-02..08 giữ BLOCKED, không còn task READY của Thiết.
+- Exports: default User; validateRegisterInput(body), validateLoginInput(body) trả object normalized mới, giữ password; lỗi Error status=400 với message cố định không chứa input. isValidEmail(email) dùng chung schema/validator. Không đổi errorHandler/AppError hoặc dependency của Dũng.
+- Tests thật: npm ci FE/BE pass, manifests/locks giữ nguyên; BE npm test 15/15 gồm 6 auth unit/schema và 9 regression; FE build pass với VITE_API_BASE_URL cấu hình process; diff --check pass. Mongo read-only ping localhost:27017 ECONNREFUSED; không ghi/xóa DB hoặc tạo account. Unique DB/concurrency, hash/JWT, auth HTTP/browser/E2E chưa kiểm tra.
+- Người nhận: Vũ review/merge; Dũng bàn giao INT-01 libraries/test DB guard và INT-02 AppError; Thắng bàn giao UI-01. Chưa có auth routes/providers để Dũng mount; sau AUTH-03 bàn giao INT-03 Auth; sau AUTH-04/05/06 bàn giao INT-04 Auth providers/routes.
+- Ref: feature/auth, commit subject feat(auth): implement user model and input validation; exact hash/PR trong báo cáo ngoài root. Chưa có ref nhận hoặc merge main.
+- Đề nghị Dũng cập nhật summary toàn cục sau đối chiếu: 32 rows hiện tại = 5 READY, 26 BLOCKED, 1 IN_REVIEW, 0 IN_PROGRESS/DONE/MERGED, hoàn thành 0/32. Summary ban đầu ngày 10/12 giữ để Dũng điều phối; không đổi task owner khác.
