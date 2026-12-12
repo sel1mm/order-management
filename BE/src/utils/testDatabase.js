@@ -13,7 +13,9 @@ function getDatabaseName(uri) {
     throw new Error("MongoDB hostname is required.");
   }
 
-  return decodeURIComponent(parsed.pathname.replace(/^\/+/, "").split("/")[0]);
+  const name = decodeURIComponent(parsed.pathname.slice(1));
+  if (name.includes('/')) throw new Error('Invalid database path.');
+  return name;
 }
 
 export function validateTestDatabaseUri(
@@ -36,10 +38,10 @@ export function validateTestDatabaseUri(
     throw new Error("Test database name is required.");
   }
 
-  const isTestDatabase = /(^|[-_])test$/i.test(testDatabaseName);
+  const isTestDatabase = /_test$/.test(testDatabaseName);
 
   if (!isTestDatabase) {
-    throw new Error("Test database name must end with _test or -test.");
+    throw new Error("Test database name must end with _test.");
   }
 
   if (developmentUri) {
