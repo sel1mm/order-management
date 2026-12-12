@@ -1,0 +1,22 @@
+:root {
+  --color-primary: #145dab;
+  --color-primary-hover: #104c8c;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #222222;
+  --color-text-secondary: #595959;
+  --color-border: #cccccc;
+  --color-table-header: #eeeeee;
+  --color-selected: #e2efff;
+  --color-error: #b00020;
+  --color-success: #166534;
+  --color-warning: #854d0e;
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  --font-size-base: 16px;
+  --line-height: 1.5;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 24px;
+  --spacing-section: 28px;
+  --radius-sm: 4px;
+}
