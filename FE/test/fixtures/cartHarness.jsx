@@ -7,6 +7,9 @@ import { MemoryRouter } from 'react-router-dom';
 import CartPage from '../../src/pages/user/CartPage.jsx';
 import OrderSummary from '../../src/components/orders/OrderSummary.jsx';
 import OrderItemsForm from '../../src/components/orders/OrderItemsForm.jsx';
+import StatusBadge from '../../src/components/common/StatusBadge.jsx';
+import ErrorMessage from '../../src/components/common/ErrorMessage.jsx';
+import EmptyState from '../../src/components/common/EmptyState.jsx';
 import '../../src/styles/variables.css';
 import '../../src/styles/global.css';
 import '../../src/styles/common.css';
@@ -127,6 +130,19 @@ try {
     && document.getElementById('root').textContent.includes('30.000'), 'unknown Product data is not treated as unavailable');
   renderItems([product], true);
   check(document.querySelector('input').disabled && document.querySelector('button').disabled, 'submitting disables quantity/remove controls');
+  let retries = 0;
+  let actions = 0;
+  flushSync(() => nextRoot.render(<main className="app-container">
+    {['PENDING', 'CONFIRMED', 'CANCELLED', 'REJECTED'].map((status) => <StatusBadge key={status} status={status} />)}
+    <ErrorMessage message="Lỗi kiểm tra" onRetry={() => { retries += 1; }} />
+    <EmptyState message="Chưa có đơn" actionLabel="Chọn món" onAction={() => { actions += 1; }} />
+  </main>));
+  check(document.querySelectorAll('.status-badge').length === 4, 'four text status badges');
+  check(getComputedStyle(document.querySelector('.status-badge--pending')).color === 'rgb(133, 77, 14)', 'pending computed palette');
+  check(getComputedStyle(document.querySelector('.status-badge--confirmed')).backgroundColor === 'rgb(220, 252, 231)', 'confirmed computed palette');
+  flushSync(() => document.querySelector('[role=alert] button').click());
+  flushSync(() => document.querySelector('[role=status] button').click());
+  check(retries === 1 && actions === 1, 'shared error retry and empty action callbacks');
   // Leave an editable page mounted for screenshots and trusted CDP keyboard input.
   flushSync(() => nextRoot.render(<main className="app-container"><Harness /></main>));
   flushSync(() => cart.addItem(product));
