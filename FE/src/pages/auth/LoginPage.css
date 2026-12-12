@@ -1,0 +1,21 @@
+.auth-page {
+  width: 100%;
+  max-width: 420px;
+  margin: var(--spacing-section) auto;
+  overflow-wrap: anywhere;
+}
+
+.auth-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.auth-page__error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.auth-page__success {
+  color: var(--color-success);
+}
