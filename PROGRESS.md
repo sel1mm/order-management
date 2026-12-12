@@ -42,6 +42,15 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 - Chạy lại Node22.11.0/npm10.9.0: FE10/10 (Chrome fixture360/390/1440), BE29/29, FE build pass với VITE_API_BASE_URL process; diff check pass. Không DB writes, không install dependency, không production Auth/HTTP/E2E claim; tests chạy trên branch Vũ nhận main, không phải visual acceptance PR5.
 - Không task READY của Vũ; CART-02 IN_REVIEW chờ UI-01 hợp lệ, ORD-01 chờ ADM-01 nghiệm thu; các ORD khác giữ M tracker. Giữ nguyên statuses owner khác. Counts:1 READY,25 BLOCKED,1 IN_REVIEW,3 IN_PROGRESS,2 MERGED; Vũ1/8, tổng2/32. Quyền tự merge Vũ vẫn có nhưng không thay DoD.
 
+### Bổ sung tests CART-02 sau main2f1b00f — 12/12/2026
+
+- Đọc lại rules/design/assignment, fetch và nhận main2f1b00f bằng merge an toàn. CART-02 IN_REVIEW → IN_PROGRESS khi bổ sung tests → IN_REVIEW, chưa DONE/MERGED.
+- Browser fixture bổ sung current Product name/price + reprice warning, không mutate snapshot draft; missing/inactive/unavailable warning; products=null chưa đối chiếu không báo unavailable; disabled quantity/remove. Sửa mọi text assertions chỉ đọc root render thay body vì body chứa inline script bundle có literal strings gây false positive/negative. Assertion mới đã phát hiện lỗi harness này, sửa rồi chạy lại đầy đủ pass; không bỏ validation.
+- Tests thực: FE10/10 pass (browser lặp360/390/1440 window widths), BE30/30 pass, FE build pass, diff check pass. Không HTTP/DB/Auth runtime/E2E hoặc visual/screenshots/keyboard audit claim; không dependency/DB writes.
+- Thắng PR5/f03a6c0 đã sửa full font stack và mobile padding16; git merge-tree vẫn conflict PROGRESS với main2f1b00f, không nhận branch/chỉnh shared files thay owner. CART-02 còn chờ UI-01 bàn giao hợp lệ cho visual/keyboard acceptance. Comment review cũ về font/padding đã được giải quyết, không còn là blocker đó.
+- Dũng foundation INT-01/02/ADM-01 hiện IN_REVIEW có source/tests; FE constants/CSS palette đã sửa đúng DESIGN. BE ORDER_STATUS_PRESENTATION vẫn khác palette DESIGN; BE test hiện kiểm enum BE/FE và palette FE/CSS nên pass không chứng minh BE palette. Không đổi status hoặc sửa constants owner khác; ORD-01 chờ ADM-01 bàn giao nghiệm thu. Không có task READY khác của Vũ.
+- Counts mới từ main:1 READY,25 BLOCKED,4 IN_REVIEW,2 MERGED;0 IN_PROGRESS/DONE. Vũ1/8, tổng2/32. Source bàn giao Cart/components giữ exports, chỉ sửa fixture test và progress trong đợt này.
+
 ## 2. Team Progress Summary
 
 | Thành viên | Module | Branch | Tổng task | DONE | MERGED | Tiến độ | Hiện tại | Task đang làm | Task READY sau prompt chung | Blocker |
