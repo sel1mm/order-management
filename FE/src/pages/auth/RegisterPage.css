@@ -1,0 +1,7 @@
+@import './LoginPage.css';
+
+.auth-register__help {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
