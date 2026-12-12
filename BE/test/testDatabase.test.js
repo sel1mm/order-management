@@ -11,6 +11,12 @@ test("accepts a dedicated test database", () => {
   assert.equal(validateTestDatabaseUri(uri), uri);
 });
 
+test('rejects non-approved suffixes and nested database paths', () => {
+  for (const name of ['test', 'orders-test', 'orders_TEST', 'orders', 'orders_test/extra', 'orders_test%2Fextra']) {
+    assert.throws(() => validateTestDatabaseUri(`mongodb://localhost/${name}`));
+  }
+});
+
 test("rejects a missing test URI", () => {
   assert.throws(() => validateTestDatabaseUri(""), /MONGODB_TEST_URI/);
 });

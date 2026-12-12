@@ -17,6 +17,11 @@
 - Bàn giao artifacts đúng mốc INT-03/INT-04 cho Dũng, không tự sửa shared routes/providers của Dũng. Quyền này không thay đổi thiết kế, phân công hoặc business rules.
 - Chỉ duy trì một báo cáo `IMPLEMENTATION_REPORT_VU_LATEST.md` bên ngoài project root, không commit/push; cập nhật sau đợt triển khai/khi dừng, giữ lịch sử quan trọng, files/chức năng/tests/refs/interfaces/lỗi/giới hạn/blockers và điều kiện tiếp tục. Sau khi đọc, tổng hợp và xác minh báo cáo mới, được xóa đúng báo cáo tạm riêng của Vũ đã xác định; không quét/xóa Markdown hàng loạt hoặc tài liệu/source/test/báo cáo người khác.
 
+### Ngoại lệ tiếp quản foundation do Vũ cấp — 12/12/2026
+
+- Agent Vũ được hoàn thiện/kiểm thử/nghiệm thu/commit/push/PR/merge riêng UI-01, INT-01, INT-02, ADM-01 khi đủ DoD; không đổi phân công chính thức hoặc mở rộng module khác.
+- Fetch kiểm tra handover/commits mới trước sửa, dùng branch foundation riêng, không sửa branch thành viên hoặc ghi đè công việc chưa bàn giao. Giữ tests, thiết kế/dependency policy và protection; sau merge cập nhật progress/readiness32 tasks rồi tiếp tục module Vũ.
+
 ## 2. Stack và môi trường
 
 - Node **22.11.0**, npm **10.9.0** (BE yêu cầu chính xác); hai package FE/BE độc lập, dùng npm, giữ lockfiles và engine-strict.

@@ -1,0 +1,22 @@
+.cart-page {
+  min-width: 0;
+}
+
+.cart-page__note {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  font: inherit;
+}
+
+.cart-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md, 12px);
+  margin-block: var(--spacing-md, 12px);
+}
+
+.cart-page__actions button {
+  min-height: 44px;
+}

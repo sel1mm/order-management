@@ -1,0 +1,9 @@
+.order-summary {
+  margin-block: var(--spacing-section, 28px);
+}
+
+.order-summary li,
+.order-summary__note {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

@@ -33,7 +33,7 @@ $env:MONGODB_TEST_URI = "mongodb://127.0.0.1:27017/order_management_test"
 Rules:
 
 - `MONGODB_TEST_URI` is required before connecting to the test database.
-- Its database name must end with `_test` or `-test`.
+- Its database name must end with `_test` (DESIGN §12). Nested database paths are rejected.
 - It must not have the same database name as `MONGODB_URI`.
 - Do not commit credentials or local `.env` files.
 - Do not use production or shared development databases for tests.
