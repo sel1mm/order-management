@@ -34,6 +34,14 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 - Counts từ32 rows:1 READY,25 BLOCKED,1 IN_REVIEW,3 IN_PROGRESS,2 MERGED;0 DONE. Vũ1/8=12.5%, tổng2/32=6.25%; không thay status owner khác. Không có task READY của Vũ; ORD-01 chờ ADM-01, các ORD khác theo M tracker.
 - Báo cáo duy nhất bên ngoài root tại `D:\FULearning\Fall26\SDN302_B5\IMPLEMENTATION_REPORT_VU_LATEST.md`; tổng hợp lịch sử CART-01/02 trước khi xóa đúng hai báo cáo agent cũ trong project. Báo cáo không commit.
 
+### Review dependency Vũ — PR #5 và main7020087 (12/12/2026)
+
+- Vũ chỉ thị riêng review/merge PR #5 của ThangLDHE161053. PR OPEN/CONFLICTING tại ad8adfd; git merge-tree xác nhận conflict PROGRESS với updates Dũng, không merge/bypass hoặc ghi đè. Comment review: https://github.com/sel1mm/order-management/pull/5#issuecomment-7649059418.
+- UI-01 còn khác DESIGN: font stack rút gọn thay full stack §10.3/11.1; mobile app-container padding12 thay16px §11.4. Row branch Thắng ghi chưa test mobile360/390 và chờ Dũng review main.jsx/index.html. Đề nghị Thắng đồng bộ main/bảo toàn progress, sửa đúng design và bổ sung evidence; không sửa shared CSS thay owner.
+- Nhận main7020087 vào feature an toàn. ADM-01 có source nhưng status vẫn IN_PROGRESS, chưa được bàn giao nghiệm thu; PENDING/CONFIRMED palette trong constants khác DESIGN §11.5. BE tests pass không chứng minh palette đúng vì expected values hiện cũng theo source sai. ORD-01 vẫn BLOCKED, không tự sửa constants của Dũng.
+- Chạy lại Node22.11.0/npm10.9.0: FE10/10 (Chrome fixture360/390/1440), BE29/29, FE build pass với VITE_API_BASE_URL process; diff check pass. Không DB writes, không install dependency, không production Auth/HTTP/E2E claim; tests chạy trên branch Vũ nhận main, không phải visual acceptance PR5.
+- Không task READY của Vũ; CART-02 IN_REVIEW chờ UI-01 hợp lệ, ORD-01 chờ ADM-01 nghiệm thu; các ORD khác giữ M tracker. Giữ nguyên statuses owner khác. Counts:1 READY,25 BLOCKED,1 IN_REVIEW,3 IN_PROGRESS,2 MERGED; Vũ1/8, tổng2/32. Quyền tự merge Vũ vẫn có nhưng không thay DoD.
+
 ## 2. Team Progress Summary
 
 | Thành viên | Module | Branch | Tổng task | DONE | MERGED | Tiến độ | Hiện tại | Task đang làm | Task READY sau prompt chung | Blocker |
