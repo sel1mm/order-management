@@ -65,6 +65,6 @@ pre {
 
 @media (max-width: 640px) {
   .app-container {
-    padding: var(--spacing-md);
+    padding: 16px;
   }
 }

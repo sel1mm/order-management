@@ -162,7 +162,7 @@ npm test
 npm start
 ```
 
-`npm test` dùng node --test, các tests skeleton hiện tại không cần MongoDB. Business integration tests tương lai cần DB test riêng có guard.
+`npm test` dùng node --test; các unit/HTTP tests không cần MongoDB. Integration tests cần đặt `MONGODB_TEST_URI` riêng trong terminal, trỏ tới database có tên kết thúc bằng `_test` hoặc `-test`, khác database của `MONGODB_URI`. Guard từ chối URI thiếu/sai hậu tố hoặc trùng database dev. Cleanup cần xác nhận đúng tên test database và chỉ xóa danh sách ObjectId records do test tạo; không drop database/collection. Ví dụ an toàn không có credential: `mongodb://127.0.0.1:27017/food_order_vu_test`.
 
 Trong **FE**:
 
