@@ -1,10 +1,10 @@
-import "./stateMessage.css";
+import './stateMessage.css';
 
 export default function ErrorMessage({ message, onRetry }) {
   const displayMessage =
-    typeof message === "string" && message.trim()
+    typeof message === 'string' && message.trim()
       ? message
-      : "Đã xảy ra lỗi. Vui lòng thử lại.";
+      : 'Đã xảy ra lỗi. Vui lòng thử lại.';
 
   return (
     <div className="ui-error-message" role="alert">

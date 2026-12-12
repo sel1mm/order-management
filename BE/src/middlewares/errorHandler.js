@@ -1,9 +1,15 @@
-import { AppError } from "../utils/appError.js";
+import { AppError } from '../utils/appError.js';
+
+const SAFE_HTTP_ERRORS = Object.freeze({
+  400: 'Yêu cầu không hợp lệ.',
+  413: 'Nội dung yêu cầu quá lớn.',
+  415: 'Định dạng nội dung không được hỗ trợ.',
+});
 
 export function notFound(req, res) {
   res.status(404).json({
     success: false,
-    message: "Không tìm thấy tài nguyên.",
+    message: 'Không tìm thấy tài nguyên.',
   });
 }
 
@@ -12,7 +18,6 @@ export function errorHandler(error, req, res, next) {
     return next(error);
   }
 
-  // Chỉ tin thông báo từ AppError do ứng dụng chủ động tạo.
   if (error instanceof AppError) {
     return res.status(error.status).json({
       success: false,
@@ -20,17 +25,11 @@ export function errorHandler(error, req, res, next) {
     });
   }
 
-  // Xử lý lỗi HTTP từ Express/body-parser.
-  const status = [400, 413, 415].includes(error.status) ? error.status : 500;
-
-  const messages = {
-    400: "Yêu cầu không hợp lệ.",
-    413: "Nội dung yêu cầu quá lớn.",
-    415: "Định dạng nội dung không được hỗ trợ.",
-  };
+  // Express/body-parser errors expose only a generic message for known client errors.
+  const status = SAFE_HTTP_ERRORS[error.status] ? error.status : 500;
 
   return res.status(status).json({
     success: false,
-    message: status === 500 ? "Lỗi máy chủ nội bộ." : messages[status],
+    message: status === 500 ? 'Lỗi máy chủ nội bộ.' : SAFE_HTTP_ERRORS[status],
   });
 }
