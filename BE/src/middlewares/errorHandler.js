@@ -1,5 +1,10 @@
+import { AppError } from "../utils/appError.js";
+
 export function notFound(req, res) {
-  res.status(404).json({ success: false, message: 'Không tìm thấy tài nguyên.' });
+  res.status(404).json({
+    success: false,
+    message: "Không tìm thấy tài nguyên.",
+  });
 }
 
 export function errorHandler(error, req, res, next) {
@@ -7,17 +12,25 @@ export function errorHandler(error, req, res, next) {
     return next(error);
   }
 
-  const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599
-    ? error.status
-    : 500;
-  // Không trả error.message/stack: có thể chứa payload, URI hoặc thông tin bí mật.
+  // Chỉ tin thông báo từ AppError do ứng dụng chủ động tạo.
+  if (error instanceof AppError) {
+    return res.status(error.status).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
+  // Xử lý lỗi HTTP từ Express/body-parser.
+  const status = [400, 413, 415].includes(error.status) ? error.status : 500;
+
   const messages = {
-    400: 'Yêu cầu không hợp lệ.',
-    413: 'Nội dung yêu cầu quá lớn.',
-    415: 'Định dạng nội dung không được hỗ trợ.',
+    400: "Yêu cầu không hợp lệ.",
+    413: "Nội dung yêu cầu quá lớn.",
+    415: "Định dạng nội dung không được hỗ trợ.",
   };
-  res.status(status).json({
+
+  return res.status(status).json({
     success: false,
-    message: status >= 500 ? 'Lỗi máy chủ nội bộ.' : (messages[status] ?? 'Yêu cầu thất bại.'),
+    message: status === 500 ? "Lỗi máy chủ nội bộ." : messages[status],
   });
 }
