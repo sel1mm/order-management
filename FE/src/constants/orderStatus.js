@@ -12,13 +12,13 @@ export function isOrderStatus(value) {
 export const ORDER_STATUS_PRESENTATION = Object.freeze({
   PENDING: Object.freeze({
     label: "Chờ xác nhận",
-    text: "#166534",
-    background: "#dcfce7",
+    text: "#854d0e",
+    background: "#fef3c7",
   }),
   CONFIRMED: Object.freeze({
     label: "Đã xác nhận",
-    text: "#1d4ed8",
-    background: "#dbeafe",
+    text: "#166534",
+    background: "#dcfce7",
   }),
   CANCELLED: Object.freeze({
     label: "Khách đã hủy",
