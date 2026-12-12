@@ -17,7 +17,7 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 | Tổng task nghiệp vụ/implementation | **32** (bao gồm foundation và integration phục vụ nghiệp vụ) |
 | Hoàn thành | **8/32** (DONE + MERGED) |
 | Đã merge | **3/32** |
-| Tiến độ tổng thể | **9.375%** — đếm task, không phải phần trăm effort |
+| Tiến độ tổng thể | **25%** — đếm task, không phải phần trăm effort |
 | Đang thực hiện/review | INT-01/02/ADM-01 và UI-01 còn IN_REVIEW theo owner rows; CART-02 đã MERGED |
 | Blockers | Vũ chờ UI-01 bàn giao để hoàn thiện CART-02; Dũng đã hoàn tất kiểm tra kỹ thuật INT-01/02/ADM-01 trên feature/admin-orders; đã push commit 25f5dfd lên feature/admin-orders; PR chưa tạo vì gh CLI chưa xác thực. ORD-01 vẫn chờ ADM-01 review/merge vào main |
 | Branch chung/commit/PR | main tại origin; initial commit 17fbd2920519d8be1a05bef63a4c17cb8596f60b đã push, 4 feature branches đã tạo/push; chi tiết §9 |
@@ -70,10 +70,10 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 
 | Thành viên | Module | Branch | Tổng task | DONE | MERGED | Tiến độ | Hiện tại | Task đang làm | Task READY sau prompt chung | Blocker |
 |---|---|---|---:|---:|---:|---|---|---|---|---|
-| Vũ | Customer Order Management | feature/user-orders | 8 | 0 | 2 | 2/8 = 25% | WAITING FOR DEPENDENCY | Không | Không | ORD-01 chờ ADM-01; các task còn lại chờ M ở §4 |
-| Thắng | Product Management & Menu | feature/products | 8 | 0 | 0 | 0/8 = 0% | IN_REVIEW | UI-01 | Không | PROD-01 chờ INT-01/02; PROD-04/06 chờ UI-01; các task còn lại chờ M |
+| Vũ | Customer Order Management | feature/user-orders | 8 | 0 | 3 | 3/8 = 37.5% | WAITING FOR DEPENDENCY | Không | Không | ORD-02 chờ PROD-01/AUTH-03; còn lại theo M |
+| Thắng | Product Management & Menu | feature/products | 8 | 0 | 1 | 1/8 = 12.5% | READY | Không | PROD-01, PROD-04, PROD-06 | Các task tiếp theo theo M |
 | Thiết | Authentication & Application Foundation | feature/auth | 8 | 0 | 1 | 1/8 = 12.5% | WAITING FOR DEPENDENCY | Không | Không | AUTH-02 chờ INT-01/02 (Dũng), AUTH-01 đã MERGED; AUTH-05 chờ UI-01 (Thắng); còn lại chờ M |
-| Dũng | Admin Order Management & Integration | feature/admin-orders | 8 | 0 | 0 | 0/8 = 0% | IN_REVIEW | INT-01, INT-02, ADM-01 | Không | ORD-01 và ADM-02 chờ ADM-01 merge; INT-03/04 chờ artifacts từng mốc; ADM-03/INT-05 chờ M |
+| Dũng | Admin Order Management & Integration | feature/admin-orders | 8 | 0 | 3 | 3/8 = 37.5% | READY | Không | ADM-02 | INT-03/04 chờ artifacts từng mốc; ADM-03/INT-05 theo M |
 
 DONE cột trên chỉ đếm trạng thái DONE; MERGED đếm riêng. Tiến độ = (DONE + MERGED) / tổng task của owner. Tổng thể cũng tính như vậy trên 32 task duy nhất. Test cases, files, shared rows, readiness và handover không được cộng thêm task. Một task chuyển DONE → MERGED chỉ đổi nhóm, không tăng số hoàn thành lần hai. Không so sánh effort giữa thành viên chỉ từ số task bằng nhau.
 
