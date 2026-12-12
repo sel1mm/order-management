@@ -1,0 +1,36 @@
+.ui-error-message {
+  padding: 12px;
+  border: 1px solid #b00020;
+  border-radius: 4px;
+  color: #b00020;
+  background: #fff;
+}
+
+.ui-error-message p,
+.ui-empty-state p {
+  margin: 0;
+}
+
+.ui-error-message__retry,
+.ui-empty-state__action {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-error-message__retry:focus-visible,
+.ui-empty-state__action:focus-visible {
+  outline: 2px solid #145dab;
+  outline-offset: 2px;
+}
+
+.ui-empty-state {
+  padding: 24px;
+  text-align: center;
+  color: #222;
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getHealth } from '../api/healthApi.js';
+import ErrorMessage from '../components/common/ErrorMessage.jsx';
 
 export default function HomePage() {
   const [health, setHealth] = useState(null);
@@ -29,7 +30,7 @@ export default function HomePage() {
         {loading ? 'Đang kiểm tra...' : 'Kiểm tra Backend'}
       </button>
       {loading && <p role="status">Đang gửi request đến Backend...</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && <ErrorMessage message={error} onRetry={handleCheckHealth} />}
       {health && (
         <section aria-live="polite">
           <h2>Kết quả health check</h2>
