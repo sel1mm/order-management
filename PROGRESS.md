@@ -1,6 +1,6 @@
 # PROGRESS — Tiến độ, dependencies và bàn giao
 
-**Nguồn trạng thái thực tế duy nhất · Cập nhật: 10/12/2026**
+**Nguồn trạng thái thực tế duy nhất · Cập nhật: 12/12/2026**
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
@@ -10,20 +10,29 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 |---|---|
 | Phê duyệt thiết kế cuối cùng | Đã được Vũ phê duyệt ngày 10/12/2026, gồm mọi mặc định/trade-offs DESIGN §15 |
 | Phê duyệt phân công/interfaces | Đã được Vũ phê duyệt ngày 10/12/2026; giữ nguyên32 tasks và handover |
-| Project gate | **APPROVED — chờ prompt triển khai chung**; 6 READY,26 BLOCKED bởi implementation |
-| Giai đoạn | Approval/readiness đã cập nhật; chưa bắt đầu implementation |
+| Project gate | **APPROVED — triển khai đã bắt đầu**; 4 READY,25 BLOCKED,1 IN_REVIEW,2 MERGED |
+| Giai đoạn | Foundation đã có AUTH-01/CART-01 trên main; CART-02 ở PR #4 |
 | Skeleton | Đã có FE Home/404/health, BE health/config/error và scripts nền; không tính vào tiến độ nghiệp vụ |
 | Tài liệu | Đã bổ sung tracker theo yêu cầu; không tính vào 32 task nghiệp vụ |
 | Tổng task nghiệp vụ/implementation | **32** (bao gồm foundation và integration phục vụ nghiệp vụ) |
-| Hoàn thành | **0/32** (DONE + MERGED) |
-| Đã merge | **0/32** |
-| Tiến độ tổng thể | **0%** — đếm task, không phải phần trăm effort |
-| Đang thực hiện/review | Không có task nghiệp vụ |
-| Blockers | Chờ prompt triển khai chung; business/shared implementations chưa có; bcryptjs/jsonwebtoken đã duyệt nhưng chưa cài (INT-01) |
+| Hoàn thành | **2/32** (DONE + MERGED) |
+| Đã merge | **2/32** |
+| Tiến độ tổng thể | **6.25%** — đếm task, không phải phần trăm effort |
+| Đang thực hiện/review | CART-02 IN_REVIEW, PR #4; source chưa trên main |
+| Blockers | Vũ chờ UI-01 bàn giao để hoàn thiện CART-02 và ADM-01 cho ORD-01; INT-01/02, Auth/Product runtime còn thiếu |
 | Branch chung/commit/PR | main tại origin; initial commit 17fbd2920519d8be1a05bef63a4c17cb8596f60b đã push, 4 feature branches đã tạo/push; chi tiết §9 |
-| Cập nhật gần nhất | 10/12/2026 — ghi nhận approval, tính lại32 tasks; chưa bàn giao nghiệp vụ |
+| Cập nhật gần nhất | 12/12/2026 — quyền Agent Vũ tại AGENTS/main157739f; fetch xác minh UI-01/ADM-01 chưa bàn giao trên main, PR #4 chưa đủ DoD |
 
 **Gate A đã hoàn tất (không tính task):** Vũ phê duyệt toàn bộ thiết kế/trade-offs, phân công/interfaces và32 tasks/handover. bcryptjs/jsonwebtoken được phép sử dụng, Dũng kiểm tra versions/compatibility/advisories trong INT-01 trước cài; không thêm dependency/tooling khác. Sau khi nhận prompt triển khai chung, mỗi thành viên được thực hiện task READY thuộc module của mình, kiểm tra lại dependencies/source rồi cập nhật IN_PROGRESS; được commit/push lên đúng feature branch và chuẩn bị PR. Vũ giữ quyền phê duyệt merge vào main và mọi thay đổi thiết kế. Không tự merge PR hoặc làm module/shared files của người khác. Nhiệm vụ hiện tại chỉ tài liệu/readiness/Git, không chuyển task IN_PROGRESS.
+
+### Xác minh workflow Vũ — 12/12/2026
+
+- Quyền triển khai liên tục riêng Vũ đã push AGENTS lên main/157739f; không cần human review nhưng vẫn phải đủ DoD và repository rules. Các dòng lịch sử chờ prompt/review không ghi đè ngoại lệ mới.
+- Fetch remote: main chưa có UI-01 variables/common CSS hoặc ADM-01 constants; branch Thắng tại 5e1cf1f không tự coi là bàn giao. Không nhận branch hoặc merge PR thành viên khác.
+- CART-02 source 004fd6c, handover81040d3, PR #4 OPEN/MERGEABLE; vẫn IN_REVIEW vì thiếu visual/screenshots với UI thật, đầy đủ keyboard/current-product branch acceptance. Không merge chỉ vì đã có quyền. Evidence FE10/10, BE15/15/build là lượt trước; đợt này không thay code/test hoặc chạy lại các tests đó.
+- Shared OrderItemsForm/Summary/CartPage exports trên feature branch sẵn để Dũng đọc chuẩn bị INT-04, chưa mount Auth import khi AUTH-04 chưa có; không khẳng định production integration đã nghiệm thu.
+- Counts từ32 rows:4 READY,25 BLOCKED,1 IN_REVIEW,2 MERGED;0 IN_PROGRESS/DONE. Vũ1/8=12.5%, tổng2/32=6.25%; không thay status owner khác. Không có task READY của Vũ; ORD-01 chờ ADM-01, các ORD khác theo M tracker.
+- Báo cáo duy nhất bên ngoài root tại `D:\FULearning\Fall26\SDN302_B5\IMPLEMENTATION_REPORT_VU_LATEST.md`; tổng hợp lịch sử CART-01/02 trước khi xóa đúng hai báo cáo agent cũ trong project. Báo cáo không commit.
 
 ## 2. Team Progress Summary
 

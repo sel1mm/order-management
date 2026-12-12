@@ -8,6 +8,15 @@
 - Sau khi nhận prompt triển khai chung, mỗi thành viên được thực hiện task READY thuộc module của mình, kiểm tra lại dependencies/source rồi cập nhật IN_PROGRESS; được commit/push lên đúng feature branch và chuẩn bị PR. Vũ giữ quyền phê duyệt merge vào main và mọi thay đổi thiết kế. Không tự merge PR hoặc làm module/shared files của người khác. Không giao agent khác khi chưa được phép.
 - Không tự đổi API, schema, auth, giá, lifecycle, UI tokens hoặc refactor toàn project. Khi source khác DESIGN phải báo rõ, không sửa thiết kế để hợp thức hóa code chưa duyệt.
 
+### Ngoại lệ chính thức dành riêng cho Agent của Vũ — 12/12/2026
+
+- Vũ là trưởng nhóm/quản lý repository. Ngoại lệ này ưu tiên hơn các yêu cầu chờ human review/xác nhận merge trong tài liệu hiện tại, chỉ áp dụng cho phần việc Vũ trên `feature/user-orders`; không mở rộng cho Thắng, Thiết hoặc Dũng.
+- Agent của Vũ được triển khai liên tục các task READY của Vũ theo PROGRESS và dependencies/source thật; tự sửa lỗi, test, commit/push, tạo PR vào main và merge PR của Vũ nếu repository rules cho phép, không cần human review hoặc xin xác nhận lại từng task. Không merge PR của thành viên khác, đổi protection/permissions hoặc bypass rules.
+- Trước merge bắt buộc review source/diff/ownership, đạt acceptance và DoD, chạy tests phù hợp/regression, kiểm tra secrets/generated files/conflicts và bảo toàn công việc người khác. Chưa đủ DoD thì không merge; không force push/reset hard hoặc thao tác mất dữ liệu.
+- Sau merge phải xác minh remote, cập nhật và push PROGRESS trên main (status/checkbox, tests, refs/PR, shared handover, tiến độ Vũ/tổng thể, dependencies/blockers), đồng bộ feature branch rồi tiếp tục task READY khác. Không dừng chỉ để hỏi quyền/đổi task/xuất báo cáo; chỉ dừng khi hoàn thành hoặc không còn việc đủ điều kiện, thiếu dependency/quyền, gặp rules/conflict/shared issue không giải quyết an toàn, lỗi kỹ thuật hoặc cần thay đổi thiết kế/dependency chưa duyệt. Không làm thay module khác hoặc giả dependency để đánh hoàn thành; không polling vô thời hạn.
+- Bàn giao artifacts đúng mốc INT-03/INT-04 cho Dũng, không tự sửa shared routes/providers của Dũng. Quyền này không thay đổi thiết kế, phân công hoặc business rules.
+- Chỉ duy trì một báo cáo `IMPLEMENTATION_REPORT_VU_LATEST.md` bên ngoài project root, không commit/push; cập nhật sau đợt triển khai/khi dừng, giữ lịch sử quan trọng, files/chức năng/tests/refs/interfaces/lỗi/giới hạn/blockers và điều kiện tiếp tục. Sau khi đọc, tổng hợp và xác minh báo cáo mới, được xóa đúng báo cáo tạm riêng của Vũ đã xác định; không quét/xóa Markdown hàng loạt hoặc tài liệu/source/test/báo cáo người khác.
+
 ## 2. Stack và môi trường
 
 - Node **22.11.0**, npm **10.9.0** (BE yêu cầu chính xác); hai package FE/BE độc lập, dùng npm, giữ lockfiles và engine-strict.
