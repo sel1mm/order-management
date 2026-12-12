@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { ORDER_STATUSES, isOrderStatus } from "../src/constants/orderStatus.js";
+import {
+  ORDER_STATUSES,
+  ORDER_STATUS_PRESENTATION as BE_ORDER_STATUS_PRESENTATION,
+  isOrderStatus,
+} from "../src/constants/orderStatus.js";
 import {
   ORDER_STATUSES as FE_ORDER_STATUSES,
   ORDER_STATUS_PRESENTATION,
@@ -29,7 +33,7 @@ test("order status validation accepts only defined enum values", () => {
 });
 
 test("status presentation uses the approved labels and palette", () => {
-  assert.deepEqual(ORDER_STATUS_PRESENTATION, {
+  const expectedPresentation = {
     PENDING: {
       label: "Chờ xác nhận",
       text: "#854d0e",
@@ -50,7 +54,10 @@ test("status presentation uses the approved labels and palette", () => {
       text: "#b00020",
       background: "#fff1f2",
     },
-  });
+  };
+
+  assert.deepEqual(BE_ORDER_STATUS_PRESENTATION, expectedPresentation);
+  assert.deepEqual(ORDER_STATUS_PRESENTATION, expectedPresentation);
 });
 
 test("StatusBadge CSS matches the approved status palette", async () => {
