@@ -72,7 +72,7 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 |---|---|---|---:|---:|---:|---|---|---|---|---|
 | Vũ | Customer Order Management | feature/user-orders | 8 | 0 | 3 | 3/8 = 37.5% | WAITING FOR DEPENDENCY | Không | Không | ORD-02 chờ PROD-01/AUTH-03; còn lại theo M |
 | Thắng | Product Management & Menu | feature/products | 8 | 0 | 4 | 4/8 = 50% | WAITING FOR DEPENDENCY | Không | Không còn task READY; PROD-02 chờ AUTH-03, PROD-03 chờ PROD-02/AUTH-04, PROD-05/07 chờ các mốc tích hợp theo M |
-| Thiết | Authentication & Application Foundation | feature/auth | 8 | 0 | 1 | 1/8 = 12.5% | WAITING FOR DEPENDENCY | Không | Không | AUTH-02 chờ INT-01/02 (Dũng), AUTH-01 đã MERGED; AUTH-05 chờ UI-01 (Thắng); còn lại chờ M |
+| Thiết | Authentication & Application Foundation | feature/auth | 8 | 0 | 1 | 1/8 = 12.5% | READY | Không | AUTH-02, AUTH-05 | AUTH-01 đã MERGED; các task còn lại chờ M |
 | Dũng | Admin Order Management & Integration | feature/admin-orders | 8 | 1 | 3 | 4/8 = 50% | WAITING FOR DEPENDENCY | ADM-02 DONE | Không | INT-03/04 chờ artifacts từng mốc; ADM-03/INT-05 theo M |
 
 DONE cột trên chỉ đếm trạng thái DONE; MERGED đếm riêng. Tiến độ = (DONE + MERGED) / tổng task của owner. Tổng thể cũng tính như vậy trên 32 task duy nhất. Test cases, files, shared rows, readiness và handover không được cộng thêm task. Một task chuyển DONE → MERGED chỉ đổi nhóm, không tăng số hoàn thành lần hai. Không so sánh effort giữa thành viên chỉ từ số task bằng nhau.
@@ -177,23 +177,23 @@ Mỗi mốc phải ghi source, test thật, branch/commit bàn giao và người
 
 | Thành phần | Task ID | Owner | Người dùng | Interface chốt? | Implementation | Kiểm tra | Merge | Dùng được? | Source từ root / ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| User Model | AUTH-01 | Thiết | Vũ, Dũng | Đã duyệt | Có trên main, MERGED | 6 auth unit/schema + 9 regression pass; FE build pass; DB unique concurrency chưa test | PR #1 / 326eca7 | Có cho Model/validation foundation sau đồng bộ; chưa runtime auth | BE/src/models/userModel.js default User; authValidator exports validateRegisterInput/validateLoginInput/isValidEmail; feature/auth đã nhận main 326eca7 |
+| User Model | AUTH-01 | Thiết | Vũ, Dũng | Đã duyệt | Có trên main, MERGED | 6 auth unit/schema + 9 regression pass; FE build pass; DB unique concurrency chưa test | PR #1 / 326eca7 | Có cho Model/validation foundation sau đồng bộ; chưa runtime auth | BE/src/models/userModel.js default User; authValidator exports validateRegisterInput/validateLoginInput/isValidEmail; feature/admin-orders đã nhận main |
 | Auth Middleware/actor | AUTH-03 | Thiết | Vũ, Thắng, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/middlewares/authMiddleware.js; actor{id,role} |
 | AuthContext | AUTH-04 | Thiết | Vũ, Thắng, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/contexts/AuthContext.jsx; status/Retry/current session |
 | Axios Client auth | AUTH-04 | Thiết | Cả nhóm | Đã duyệt | Chỉ skeleton | Chưa (auth) | Chưa | Không (auth) | FE/src/api/axiosClient.js; baseURL/timeout có sẵn, auth chưa có |
 | Navbar/Layout/ProtectedRoute | AUTH-06 | Thiết | Cả nhóm | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/components/common/Navbar.jsx; layouts/UserLayout.jsx, AdminLayout.jsx; routes/ProtectedRoute.jsx |
-| Product Model | PROD-01 | Thắng | Vũ, Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/models/productModel.js; active/available/category/price |
+| Product Model | PROD-01 | Thắng | Vũ, Dũng | Đã duyệt | Có trên main, MERGED | BE npm test 42 pass/1 DB skip trên branch nhận | main / b621e44 / PR #9 MERGED | Có sau đồng bộ; chưa có Product HTTP/auth routes | BE/src/models/productModel.js; active/available/category/price |
 | Product API | PROD-02, PROD-03 | Thắng | Vũ, Thắng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/routes/productRoutes.js; FE/src/api/productApi.js; HTTP/client phân biệt |
 | Tokens/shared CSS | UI-01 | Thắng | Cả nhóm | Đã duyệt | Có trên feature/products; PR #5 cập nhật font stack và mobile padding theo DESIGN | FE build pass; Chrome 158 DevTools visual emulation 1440/360/390 trên sync main2f1b00f; computed font/padding đúng, trang không overflow, table wrapper cuộn ngang | Chưa | Chưa (PR #5 open; Dũng được yêu cầu review main.jsx/index.html) | FE/src/styles/variables.css, global.css, common.css; integration files thuộc Dũng |
 | CartContext | CART-01 | Vũ | Thắng, Thiết, Dũng | Đã duyệt | Có trên main; MERGED | Chạy lại 9 unit + Chrome provider fixture pass; chưa Auth thật | PR #3 / 72aaeb9 | Có cho foundation sau đồng bộ; chưa Auth runtime | FE/src/contexts/CartContext.jsx default CartProvider, named useCart; cartState.js; AuthProvider phải bọc CartProvider khi AUTH-04 có |
 | formatCurrency | CART-01 | Vũ | Thắng, Dũng | Đã duyệt | Có trên main; MERGED | Unit vi-VN/VND chạy lại pass | PR #3 / 72aaeb9 | Có sau đồng bộ | FE/src/utils/formatCurrency.js named formatCurrency(amount); nonnegative safe integer VND |
-| Order Model | ORD-01 | Vũ | Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/models/orderModel.js; version mapping |
+| Order Model | ORD-01 | Vũ | Dũng | Đã duyệt | Có trên main, MERGED | BE35/35 trước handover; pure schema/validation only | main / 4bf0352 / PR #8 MERGED | Có sau đồng bộ; chưa API/DB/CAS service | BE/src/models/orderModel.js; version mapping |
 | Order Service base | ORD-02, ORD-03, ORD-06 | Vũ | Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/services/orderService.js; cần bàn giao lượt sửa trước ADM-03 |
 | Order API base | ORD-04, ORD-06 | Vũ | Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/api/orderApi.js; không client khác |
 | OrderDetailPage base | ORD-05, ORD-06 | Vũ | Dũng | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/pages/OrderDetailPage.jsx; mode prop, lượt sửa được Vũ xác nhận |
-| Order Status constants | ADM-01 | Dũng | Vũ, Thắng | Đã duyệt | Chưa có | Chưa | Chưa | Không | BE/src/constants/orderStatus.js; FE/src/constants/orderStatus.js |
-| StatusBadge | ADM-01 | Dũng | Vũ | Đã duyệt | Chưa có | Chưa | Chưa | Không | FE/src/components/common/StatusBadge.jsx; labels và palette DESIGN |
-| Error Handler/AppError | INT-02 | Dũng | Thiết, Thắng, Vũ | Đã duyệt | Handler skeleton | Chưa (business) | Chưa | Không (business) | BE/src/middlewares/errorHandler.js; utils/appError.js; safe allowlist |
+| Order Status constants | ADM-01 | Dũng | Vũ, Thắng | Đã duyệt | Có trên main, MERGED | BE31/31; FE browser/shared UI tests và build pass | main / 1ba3c5b / PR #7 MERGED | Có sau đồng bộ | BE/src/constants/orderStatus.js; FE/src/constants/orderStatus.js |
+| StatusBadge | ADM-01 | Dũng | Vũ | Đã duyệt | Có trên main, MERGED | FE browser palette/labels pass; build pass | main / 1ba3c5b / PR #7 MERGED | Có sau đồng bộ | FE/src/components/common/StatusBadge.jsx; labels và palette DESIGN |
+| Error Handler/AppError | INT-02 | Dũng | Thiết, Thắng, Vũ | Đã duyệt | Có trên main, MERGED | BE31/31 HTTP/unit; FE browser state components pass | main / 1ba3c5b / PR #7 MERGED | Có sau đồng bộ | BE/src/middlewares/errorHandler.js; utils/appError.js; safe allowlist |
 | AppRoutes | INT-04, INT-05 | Dũng | Cả nhóm | Đã duyệt | Home/404 | Chưa (business) | Chưa | Không (business) | FE/src/routes/AppRoutes.jsx; mount tăng dần exports thật |
 | Backend route integration | INT-03, INT-05 | Dũng | Cả nhóm | Đã duyệt | Chỉ health | Chưa (business) | Chưa | Không (business) | BE/src/routes/index.js; app.js/server.js phối hợp Thiết |
 | Provider integration | INT-04, INT-05 | Dũng | Vũ, Thiết, Thắng | Đã duyệt | Chưa Auth/Cart | Chưa | Chưa | Không | FE/src/main.jsx; App.jsx; Auth không import Cart |
@@ -202,13 +202,13 @@ Có thể viết ProductCard/ADMIN list theo I đã duyệt bằng fixture, như
 
 ## 6. Readiness Checklist và thứ tự bàn giao
 
-Bảng dưới diễn giải readiness ở §4, không thêm task/checkbox. **1 READY,25 BLOCKED,4 IN_REVIEW;0 IN_PROGRESS/DONE/MERGED.** Interface approval không thay M. INT-01/02/ADM-01 đã có source/test trên feature/admin-orders nhưng vẫn chờ review/merge; M consumers chỉ mở sau khi artifacts vào main hoặc có phối hợp/ref nhận branch rõ ràng.
+Bảng dưới diễn giải readiness ở §4, không thêm task/checkbox. **2 READY,18 BLOCKED,0 IN_REVIEW/IN_PROGRESS,1 DONE,11 MERGED.** Interface approval không thay M; dependencies chỉ mở sau khi artifacts đã được xác minh trên main hoặc có phối hợp/ref nhận branch rõ ràng.
 
 | Thành viên | READY | BLOCKED và điều kiện mở khóa |
 |---|---|---|
 | Vũ | Không; CART-02 IN_REVIEW, CART-01 MERGED | ORD-01 chờ ADM-01; ORD-02 chờ ORD-01/PROD-01/AUTH-03/INT-02; ORD-03 chờ ORD-02; ORD-04 chờ CART-02/ORD-02/AUTH-04/PROD-03 + các mốc INT-03/04; ORD-05 chờ ORD-03/04/PROD-03/ADM-01 + INT-04; ORD-06 chờ ORD-05/PROD-07 |
 | Thắng | UI-01 | PROD-01 chờ INT-01/02; PROD-02 chờ PROD-01/AUTH-03; PROD-03 chờ PROD-02/AUTH-04; PROD-04 và PROD-06 chờ UI-01; PROD-05 chờ PROD-03/04/AUTH-06 + INT-03/04; PROD-07 chờ PROD-05/06/CART-01/AUTH-06 + INT-03/04 |
-| Thiết | Không; AUTH-01 MERGED | AUTH-02 chờ INT-01/02; AUTH-03 chờ AUTH-02; AUTH-04 chờ AUTH-03; AUTH-05 chờ UI-01; AUTH-06 chờ AUTH-04/UI-01; AUTH-07 chờ AUTH-02; AUTH-08 chờ AUTH-03/05/06/07 + INT-03/04 |
+| Thiết | AUTH-02, AUTH-05 READY; AUTH-01 MERGED | AUTH-03 chờ AUTH-02; AUTH-04 chờ AUTH-03; AUTH-06 chờ AUTH-04/UI-01; AUTH-07 chờ AUTH-02; AUTH-08 chờ AUTH-03/05/06/07 + INT-03/04 |
 | Dũng | Không; ADM-02 DONE | INT-03/04 mở từng mốc khi artifacts Auth/Product/Order thật đủ điều kiện; hiện Auth middleware/routes/provider/pages, Product routes/API, USER Order routes/pages và ADMIN APIs chưa có. ADM-03 chờ ORD-06/AUTH-03/ADM-02 và mốc INT-03/04; INT-05 chờ ADM-03/AUTH-08/PROD-07/ORD-06 |
 
 INT-01 READY vì kiểm tra version/compatibility/advisories là nội dung thực hiện của task, không yêu cầu task khác cung cấp implementation. Nếu kiểm tra phát hiện không có phương án an toàn/tương thích, báo blocker trước cài. CART-01 READY cho phạm vi logic giỏ/identity contract độc lập đã quy định; runtime Auth/Provider thật nghiệm thu ở ORD-06, không giả đã tích hợp. ORD-01, PROD-01, AUTH-02/03/04/07, PROD-02/03 và ADM-02 vẫn BLOCKED vì M cần source merge/nhận branch đã xác minh, dù có thể soạn một phần bằng fixture sau giao việc/phối hợp.
@@ -230,7 +230,7 @@ Khi task đạt DONE, owner ghi source/tests/ref, đề nghị review/merge; sau
 
 ## 8. Handover Log
 
-Chỉ ghi mốc bàn giao quan trọng, không log mỗi thay đổi nhỏ. Hiện **chưa có bàn giao nghiệp vụ**; dòng khởi tạo dưới đây không làm tăng tiến độ và không được coi task DONE/MERGED.
+Chỉ ghi mốc bàn giao quan trọng, không log mỗi thay đổi nhỏ. Các handover dưới đây ghi lại artifacts đã được bàn giao/xác nhận.
 
 | Ngày | Thành viên / task | Nội dung | File/interface bàn giao | Kiểm tra | Branch / commit / PR | Người nhận | Còn tồn tại |
 |---|---|---|---|---|---|---|---|
@@ -241,6 +241,7 @@ Chỉ ghi mốc bàn giao quan trọng, không log mỗi thay đổi nhỏ. Hi�
 | 12/12/2026 | Dũng / INT-01, INT-02, ADM-01 | IN_PROGRESS: thêm order status constants/StatusBadge; AppError allowlist/error sanitization/shared UI states; test DB URI guard và cleanup record theo ObjectId sở hữu | BE/src/constants/orderStatus.js; FE/src/constants/orderStatus.js; FE/src/components/common/StatusBadge.jsx; BE/src/utils/appError.js; BE/src/middlewares/errorHandler.js; FE/src/components/common/ErrorMessage.jsx, EmptyState.jsx; BE/src/utils/testDatabase.js và tests | Chưa chạy: Node.js/npm không có trong shell; không cài được dependency/lockfile bcryptjs 3.0.3, jsonwebtoken 9.0.3; visual check chưa làm | feature/admin-orders / working tree | Vũ review các file shared; Dũng xử lý install/version verification | Cần npm install tạo lockfile, npm ci, BE tests, FE build và visual check trước DONE; không merge |
 | 12/12/2026 | Thắng / UI-01 PR #5 review fixes | IN_REVIEW: đồng bộ origin/main 2f1b00f; resolve conflict PROGRESS giữ nguyên handover Thắng, Dũng và các cập nhật Vũ; sửa font stack đầy đủ/mobile padding 16px | FE/src/styles/variables.css; FE/src/styles/global.css; PROGRESS UI-01 rows; main.jsx/index.html không sửa | Node 22.11.0/npm 10.9.0; FE build pass sau sync; Chrome 158 DevTools visual checks + screenshots 1440x1000, 360x800, 390x844; font/padding, no overflow và table scroll pass; diff check pass | feature/products / PR #5 (đang cập nhật) | Shared ownership xác nhận: CSS thuộc Thắng; main.jsx/index.html thuộc Dũng; review request Dũng còn pending | Chưa merge; visual check gồm CSS probe và app ADM-01 hiện tại, chưa có product screens |
 | 12/12/2026 | Dũng / INT-01, INT-02, ADM-01 | IN_REVIEW: sửa PENDING/CONFIRMED palette theo DESIGN; nghiệm thu foundation | BE deps/test DB guard/error handler/tests; FE status constants/Badge CSS/shared state components | BE npm ci/audit 0 vulnerabilities, Node 22.11.0/npm 10.9.0, npm ls pass, npm test 30/30; FE npm run build pass; browser visual check chưa khả dụng | feature/admin-orders / 25f5dfd (pushed) / PR pending (gh auth required) | Vũ review shared Order enum/UI/error foundation; cả nhóm nhận sau merge | ORD-01 vẫn BLOCKED theo M(ADM-01) đến khi merge vào main; Dũng không có quyền tự merge |
+| 13/12/2026 | Dũng / ADM-02 | DONE: ADMIN order list/filter UI theo contract, hiển thị loading/error/empty và status; không nối API giả | FE/src/pages/admin/OrderManagementPage.jsx, CSS; FE/test/adminOrders.test.js và fixture | FE tests 13/13 (Chrome 360/390/1440), FE build pass; BE 42 pass/1 DB skip; diff check pass | feature/admin-orders / 07dc769; đồng bộ main merge e6373a3 pushed / PR chưa tạo (gh chưa đăng nhập) | Nhóm sau PR/merge | Chưa có ADMIN API/Auth runtime; chờ ADM-03 cho actions thật |
 
 ## 9. Git repository — Phase 3
 
