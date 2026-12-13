@@ -82,7 +82,7 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 |---|---|---|---:|---:|---:|---|---|---|---|---|
 | Vũ | Customer Order Management | feature/user-orders | 8 | 0 | 3 | 3/8 = 37.5% | WAITING FOR DEPENDENCY | Không | Không | ORD-02 chờ AUTH-03 (PROD-01 đã có); còn lại theo M |
 | Thắng | Product Management & Menu | feature/products | 8 | 0 | 4 | 4/8 = 50% | WAITING FOR DEPENDENCY | Không | Không còn task READY; PROD-02 chờ AUTH-03, PROD-03 chờ PROD-02/AUTH-04, PROD-05/07 chờ các mốc tích hợp theo M |
-| Thiết | Authentication & Application Foundation | feature/auth | 8 | 1 | 3 | 4/8 = 50% | DONE | Không | Không | Theo rows Auth và handover13/12; không tự đổi task owner khác |
+| Thiết | Authentication & Application Foundation | feature/auth | 8 | 1 | 4 | 5/8 = 62.5% | DONE | Không | Không | Theo rows Auth và handover13/12; không tự đổi task owner khác |
 | Dũng | Admin Order Management & Integration | feature/admin-orders | 8 | 1 | 3 | 4/8 = 50% | WAITING FOR DEPENDENCY | ADM-02 DONE | Không | PR ADM-02 cần GitHub CLI đăng nhập; INT-03/04 chờ artifacts từng mốc; ADM-03/INT-05 theo M |
 
 DONE cột trên chỉ đếm trạng thái DONE; MERGED đếm riêng. Tiến độ = (DONE + MERGED) / tổng task của owner. Tổng thể cũng tính như vậy trên 32 task duy nhất. Test cases, files, shared rows, readiness và handover không được cộng thêm task. Một task chuyển DONE → MERGED chỉ đổi nhóm, không tăng số hoàn thành lần hai. Không so sánh effort giữa thành viên chỉ từ số task bằng nhau.
@@ -141,11 +141,11 @@ DONE cột trên chỉ đếm trạng thái DONE; MERGED đếm riêng. Tiến �
 |---|---|---|---|---|---|---|---|---|---|
 | [x] | AUTH-01 | Thiết — User Model và auth validation | I(Auth/Error) | MERGED | Email normalized unique, hash select:false, role USER/ADMIN; strict body/password72-byte; schema/validation tests | BE/src/models/userModel.js default User; BE/src/validators/authValidator.js validateRegisterInput/validateLoginInput/isValidEmail; BE/test/auth.test.js | 12/12/2026 Node22.11.0/npm10.9.0: BE npm test 15/15 và FE build chạy lại pass trước merge; diff --check pass. Chưa DB unique concurrency | main / merge 326eca7fece82a4e700723c3fdb7934e105fa05b / https://github.com/sel1mm/order-management/pull/1 (merged) | Vũ cho phép merge không cần review, Thiết xác nhận trong chat; feature/auth đã nhận origin/main. Unique DB/concurrency kiểm tra ở AUTH-02/03 khi INT-01 sẵn sàng; chưa có API/hash/JWT |
 | [x] | AUTH-02 | Thiết — Register/login Service và auth env | M(AUTH-01, INT-01, INT-02), I(Auth) | MERGED | Hash/JWT thật, register USER, duplicate409/generic login401; required DB/JWT config fail an toàn; unit/service DB tests | BE/src/services/authService.js; BE/src/config/env.js; database.js; BE/.env.example; BE/test/config.test.js | BE46/46 Mongo tests pass0skip; FE build pass; remote merge verified | main / a75c45d6f0e2846b1966b00e74b156412c62e001 / https://github.com/sel1mm/order-management/pull/16 | Service/config foundation đã có trên main; INT-03 dùng loadBusinessConfig để validate startup; chưa auth routes mount |
-| [x] | AUTH-03 | Thiết — Middleware actor + 3 Auth APIs | M(AUTH-02) | DONE | register/login/me thật, requireAuth/optionalAuth/requireRole, verify algorithm/exp/User; HTTP/DB role tests | BE/src/middlewares/authMiddleware.js; BE/src/routes/authRoutes.js; authController.js; BE/test/auth.test.js | BE47/47 pass0skip với guard Mongo test27027; standalone HTTP register/login/me và401/403/409/503/role live pass; FE build pass | feature/auth / commit đang chuẩn bị | Bàn giao default authRoutes để mount /api/auth; requireAuth/optionalAuth/requireRole và req.actor{id,role}; Dũng mount INT-03 Auth ngay khi nhận; loadBusinessConfig startup. Không tự sửa routes/index/app/server. |
-| [ ] | AUTH-04 | Thiết — Auth API, Axios và AuthContext | M(AUTH-03), I(Auth/Cart) | BLOCKED | Client thật, bootstrap states/Retry, sessionStorage, logout/header,401 current-session guard; network không tự logout | FE/src/api/authApi.js; FE/src/api/axiosClient.js; FE/src/contexts/AuthContext.jsx | Chưa chạy | feature/auth / — / — | Axios skeleton có sẵn nhưng auth chưa có; không import CartContext |
+| [x] | AUTH-03 | Thiết — Middleware actor + 3 Auth APIs | M(AUTH-02) | MERGED | register/login/me thật, requireAuth/optionalAuth/requireRole, verify algorithm/exp/User; HTTP/DB role tests | BE/src/middlewares/authMiddleware.js; BE/src/routes/authRoutes.js; authController.js; BE/test/auth.test.js | BE47/47 real HTTP/Mongo tests pass0skip; remote merge verified | main / b616eaa08a637be0e8e34578c8ba255054ca2b76 / https://github.com/sel1mm/order-management/pull/17 | authRoutes và actor middleware sẵn cho Dũng INT-03 Auth mount ngay; không đợi AUTH-08 |
+| [ ] | AUTH-04 | Thiết — Auth API, Axios và AuthContext | M(AUTH-03), I(Auth/Cart) | IN_REVIEW | Client thật, bootstrap states/Retry, sessionStorage, logout/header,401 current-session guard; network không tự logout | FE/src/api/authApi.js; FE/src/api/axiosClient.js; FE/src/contexts/AuthContext.jsx | AuthContext11 real HTTP/Mongo browser checks pass; FE build pass; full FE15/16 Cart fixture resolver fails; chưa merge | feature/auth / commit đang chuẩn bị | Cần Vũ hoặc phê duyệt một dòng enforce pre cho Cart fixture plugin khi AuthContext thật có; không sửa Cart source. AUTH-07 độc lập tiếp tục. |
 | [x] | AUTH-05 | Thiết — Login/Register pages | I(Auth/UI); M(UI-01) cho styling | MERGED | Controlled/label/password/confirm/validation/states và callback tests; không gọi mock là login thật | FE/src/pages/auth/LoginPage.jsx; RegisterPage.jsx và CSS | 13/12: FE14/14 (Auth callback fixture16 checks), BE42 pass/1 Product DB skip, FE build pass; browser360/390/1440 screenshots, keyboard focus visible/no overflow. Không Auth HTTP/E2E | main / 29d37312cf9fc8b30f668d7cbb7feeaccdb81b2c / https://github.com/sel1mm/order-management/pull/6 (merged) | Phạm vi controlled pages/callback đã nghiệm thu; chưa mount production hoặc login thật. AUTH-04 và INT-04 sẽ cấp callbacks API/session/user |
 | [ ] | AUTH-06 | Thiết — ProtectedRoute, Navbar/Layout | I(Auth/UI); M(AUTH-04, UI-01) cho runtime | BLOCKED | Role UX/loading/error/returnTo an toàn; Navbar logout và layouts; component/browser harness kiểm tra thực auth state | FE/src/routes/ProtectedRoute.jsx; FE/src/components/common/Navbar.jsx; FE/src/layouts/UserLayout.jsx; AdminLayout.jsx và CSS | Chưa chạy | feature/auth / — / — | provider/router mount chung thuộc Dũng, không circular cart |
-| [ ] | AUTH-07 | Thiết — CLI createAdmin | M(AUTH-02) | BLOCKED | CLI hash/role đúng, refuse email tồn tại, input secret không log; tests DB riêng được phép, không cấp account dev/thật | BE/scripts/createAdmin.js; tests liên quan trong BE/test/auth.test.js | Chưa chạy | feature/auth / — / — | tạo tài khoản thật cần yêu cầu provision riêng, không nằm trong task docs |
+| [x] | AUTH-07 | Thiết — CLI createAdmin | M(AUTH-02) | DONE | CLI hash/role đúng, refuse email tồn tại, input secret không log; tests DB riêng được phép, không cấp account dev/thật | BE/scripts/createAdmin.js; tests liên quan trong BE/test/auth.test.js | Actual CLI Mongo test pass: hash/private input/refuse duplicate/no USER promotion; BE48/48 pass0skip; FE build pass | feature/auth / commit đang chuẩn bị | createAdmin service và BE/scripts/createAdmin.js dùng env ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD; không args/default credentials; chỉ test account trong DB guard riêng, không provision thật |
 | [ ] | AUTH-08 | Thiết — Nghiệm thu Auth/Role/session | M(AUTH-03, AUTH-05, AUTH-06, AUTH-07, INT-03, INT-04) | BLOCKED | 3 APIs/UI thật, DESIGN T01–T03/T22; old401 không xóa phiên mới, network retry/guards/build/BE tests; bàn giao | Auth module; BE/test/auth.test.js; evidence browser và handover | Chưa chạy | feature/auth / — / — | logout-clear Cart thực được Vũ kiểm thêm ORD-06/cả nhóm INT-05, không buộc Auth chờ toàn Order |
 
 ### 4.4. Dũng — 8 tasks
@@ -417,4 +417,34 @@ Git workflow clone/switch/sync/PROGRESS/commit/push/PR xem README §8. Trước 
 
 - Evidence: BE47/47 pass0skip với guard Mongo test27027; standalone HTTP register/login/me và401/403/409/503/role live pass; FE build pass.
 - Scope/handover: Bàn giao default authRoutes để mount /api/auth; requireAuth/optionalAuth/requireRole và req.actor{id,role}; Dũng mount INT-03 Auth ngay khi nhận; loadBusinessConfig startup. Không tự sửa routes/index/app/server..
+- Ref: feature/auth / commit đang chuẩn bị. Không thay task owner khác hoặc claim integration ngoài phạm vi.
+
+### Thiết — AUTH-03 MERGED — 13/12/2026
+
+- Evidence: BE47/47 real HTTP/Mongo tests pass0skip; remote merge verified.
+- Scope/handover: authRoutes và actor middleware sẵn cho Dũng INT-03 Auth mount ngay; không đợi AUTH-08.
+- Ref: main / b616eaa08a637be0e8e34578c8ba255054ca2b76 / https://github.com/sel1mm/order-management/pull/17. Không thay task owner khác hoặc claim integration ngoài phạm vi.
+
+### Thiết — AUTH-04 IN_PROGRESS — 13/12/2026
+
+- Evidence: AUTH-03 source đã merge/nhận PR17; service/API tests thật pass.
+- Scope/handover: Triển khai shared Axios auth lifecycle, API client và AuthContext bootstrap/Retry/late401 guard; không import Cart hoặc sửa provider wiring.
+- Ref: feature/auth / commit đang chuẩn bị. Không thay task owner khác hoặc claim integration ngoài phạm vi.
+
+### Thiết — AUTH-04 IN_REVIEW — 13/12/2026
+
+- Evidence: AuthContext11 real HTTP/Mongo browser checks pass; FE build pass; full FE15/16 Cart fixture resolver fails; chưa merge.
+- Scope/handover: Cần Vũ hoặc phê duyệt một dòng enforce pre cho Cart fixture plugin khi AuthContext thật có; không sửa Cart source. AUTH-07 độc lập tiếp tục..
+- Ref: feature/auth / commit đang chuẩn bị. Không thay task owner khác hoặc claim integration ngoài phạm vi.
+
+### Thiết — AUTH-07 IN_PROGRESS — 13/12/2026
+
+- Evidence: AUTH-02 đã merge PR16 và service DB tests thật pass; task CLI độc lập với AuthContext.
+- Scope/handover: CLI dùng ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD env tạm, refuse existing, chỉ chạy testDB riêng/guard; không cấp ADMIN thật.
+- Ref: feature/auth / commit đang chuẩn bị. Không thay task owner khác hoặc claim integration ngoài phạm vi.
+
+### Thiết — AUTH-07 DONE — 13/12/2026
+
+- Evidence: Actual CLI Mongo test pass: hash/private input/refuse duplicate/no USER promotion; BE48/48 pass0skip; FE build pass.
+- Scope/handover: createAdmin service và BE/scripts/createAdmin.js dùng env ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD; không args/default credentials; chỉ test account trong DB guard riêng, không provision thật.
 - Ref: feature/auth / commit đang chuẩn bị. Không thay task owner khác hoặc claim integration ngoài phạm vi.
