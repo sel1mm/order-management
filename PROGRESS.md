@@ -66,6 +66,14 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 - Counts32 rows thực:25 BLOCKED,4 IN_REVIEW,3 MERGED;0 READY/IN_PROGRESS/DONE. UI-01 PR5 merge thật nhưng row owner vẫn IN_REVIEW, không tự đánh task người khác hoàn thành. Tổng3/32=9.375%, Vũ2/8=25%.
 - Sau merge kiểm tra task khác: ORD-01 chờ ADM-01 nghiệm thu (status IN_REVIEW, BE presentation palette còn lệch DESIGN); ORD-02 chờ Order/Product/Auth/Error source nghiệm thu; ORD-03..06 theo M tracker. Không có READY của Vũ, không làm thay owner khác.
 
+### Vũ — INT-02 follow-up đang thực hiện · 13/12/2026
+
+- Nhận origin/main bd0ed00, branch riêng fix/vu-foundation-auth-errors; fetch không có sửa ErrorHandler/AppError mới chưa bàn giao. Ngoại lệ foundation chỉ áp dụng INT-02, không triển khai Auth thay Thiết.
+- IN_PROGRESS trước sửa → DONE sau review/tests: bổ sung allowlist INVALID_CREDENTIALS (401 đúng DESIGN §5.1) và DATABASE_UNAVAILABLE (503 chung theo §7.1). Giữ lịch sử MERGED của foundation; đây là sửa thiếu sót acceptance, không thêm task thứ 33.
+- BE43 pass/1 Product DB skip; FE14/14 Chrome fixtures; FE build và diff --check pass. HTTP test Express5 thật xác minh 401/503/envelope; unknown/mismatched codes bị reject, raw error status503 vẫn sanitize500 (consumer phải dùng appError503 đúng code, không tin status tùy ý).
+- Handover Thiết: appError(401, 'INVALID_CREDENTIALS') cho cả email/password sai; appError(503, 'DATABASE_UNAVAILABLE') khi service nhận diện DB unavailable. Không phân loại mọi lỗi DB thành503, không expose raw errors. Không sửa Auth/API/routes owner khác hoặc dependency; chưa DB runtime/Auth endpoint/E2E evidence. Chờ PR/merge để nhận code.
+- ORD-02 còn BLOCKED vì AUTH-03 chưa có trên main; PROD-01 đã có. Không stub actor/middleware hoặc ghi DB.
+
 ## 2. Team Progress Summary
 
 | Thành viên | Module | Branch | Tổng task | DONE | MERGED | Tiến độ | Hiện tại | Task đang làm | Task READY sau prompt chung | Blocker |
