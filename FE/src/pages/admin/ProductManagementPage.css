@@ -1,0 +1,4 @@
+.product-management__form { margin: 28px 0; }
+.product-management__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.product-management .ui-table { min-width: 700px; }
+.product-management td { overflow-wrap: anywhere; }

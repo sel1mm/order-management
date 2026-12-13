@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../../src/App.jsx';
+import AuthProvider from '../../src/contexts/AuthContext.jsx';
+import CartProvider from '../../src/contexts/CartContext.jsx';
 import '../../src/styles/variables.css';
 import '../../src/styles/global.css';
 import '../../src/styles/common.css';
@@ -10,7 +12,7 @@ const root = createRoot(document.getElementById('root'));
 function render(path) {
   root.render(
     <MemoryRouter key={path} initialEntries={[path]}>
-      <App />
+      <AuthProvider><CartProvider><App /></CartProvider></AuthProvider>
     </MemoryRouter>,
   );
 }
@@ -29,7 +31,7 @@ if (new URLSearchParams(location.search).has('autorun')) {
     };
 
     const checks = {};
-    checks.homeRoute = await waitForHeading('Bộ khung Full-stack');
+    checks.homeRoute = await waitForHeading('Thực đơn');
     render('/unknown-route');
     checks.notFoundRoute = await waitForHeading('404 — Không tìm thấy trang');
     document.body.dataset.testResult = btoa(unescape(encodeURIComponent(JSON.stringify(checks))));

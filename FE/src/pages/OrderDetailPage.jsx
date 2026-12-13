@@ -1,0 +1,98 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import * as orders from '../api/orderApi.js';
+import { listProducts } from '../api/productApi.js';
+import StatusBadge from '../components/common/StatusBadge.jsx';
+import OrderSummary from '../components/orders/OrderSummary.jsx';
+import OrderItemsForm from '../components/orders/OrderItemsForm.jsx';
+import './OrderDetailPage.css';
+
+export default function OrderDetailPage({ mode }) {
+  const { id } = useParams();
+  const admin = mode === 'admin';
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState([]);
+  const [editVersion, setEditVersion] = useState(null);
+  const [note, setNote] = useState('');
+  const [products, setProducts] = useState(null);
+  const [productId, setProductId] = useState('');
+  const [revision, setRevision] = useState(0);
+  const lock = useRef(false);
+  useEffect(() => {
+    const controller = new AbortController(); setLoading(true);
+    (admin ? orders.getAdminOrder : orders.getMyOrder)(id, { signal: controller.signal }).then(setOrder)
+      .catch((failure) => { if (!controller.signal.aborted) setError(failure.response?.data?.message || 'Không thể tải đơn.'); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [id, admin, revision]);
+  useEffect(() => {
+    if (!editing) return undefined;
+    const controller = new AbortController(); setProducts(null);
+    listProducts({ signal: controller.signal }).then(setProducts)
+      .catch(() => { if (!controller.signal.aborted) setError('Không thể tải giá hiện tại. Hãy thử mở chỉnh sửa lại.'); });
+    return () => controller.abort();
+  }, [editing, revision]);
+  async function mutate(action) {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError('');
+    try { setOrder(await action()); setEditing(false); }
+    catch (failure) {
+      setError(failure.response?.data?.message || 'Không thể lưu thay đổi. Bản nháp được giữ nguyên.');
+      if (failure.response?.status === 409) setRevision((value) => value + 1);
+    } finally { lock.current = false; setBusy(false); }
+  }
+  function beginEdit() {
+    setDraft(order.items.map((item) => ({ ...item, quantity: String(item.quantity) })));
+    setNote(order.note); setEditVersion(order.version); setEditing(true); setError('');
+  }
+  const currentItems = draft.map((item) => {
+    const product = products?.find((entry) => entry.id === item.productId);
+    return { ...item, unitPrice: product?.price ?? item.unitPrice, subtotal: (product?.price ?? item.unitPrice) * Number(item.quantity) };
+  });
+  const valid = products && draft.length > 0 && draft.length <= 20 && note.length <= 500
+    && draft.every((item) => /^\d+$/.test(item.quantity) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99
+      && products.some((product) => product.id === item.productId && product.isActive && product.isAvailable));
+  const total = valid ? currentItems.reduce((sum, item) => sum + item.subtotal, 0) : 0;
+  return <main className="order-detail"><h1>Chi tiết đơn</h1><p className="order-detail__id">{id}</p>
+    <Link to={admin ? '/admin/orders' : '/orders'}>Quay lại danh sách</Link>
+    {error && <p role="alert">{error}</p>}
+    <button className="ui-button" disabled={busy || loading} onClick={() => { setError(''); setRevision((value) => value + 1); }}>Tải lại</button>
+    {loading ? <p role="status">Đang tải...</p> : order && <>
+      <StatusBadge status={order.status} /><p>Ngày tạo: {new Date(order.createdAt).toLocaleString('vi-VN')} · Phiên bản {order.version}</p>
+      {admin && <p>Khách: {order.customer?.name} · {order.customer?.email}</p>}
+      <OrderSummary items={order.items} totalAmount={order.totalAmount} note={order.note} />
+      {order.status === 'PENDING' && !editing && <div className="order-detail__actions">
+        {admin ? ['CONFIRMED', 'REJECTED'].map((status) => <button key={status} className={`ui-button ${status === 'CONFIRMED' ? 'ui-button--primary' : 'ui-button--danger'}`} disabled={busy} onClick={() => {
+          if (window.confirm(status === 'CONFIRMED' ? 'Xác nhận đơn này?' : 'Từ chối đơn này?')) void mutate(() => orders.updateOrderStatus(id, { status, version: order.version }));
+        }}>{status === 'CONFIRMED' ? 'Xác nhận' : 'Từ chối'}</button>) : <>
+          <button className="ui-button" disabled={busy} onClick={beginEdit}>Sửa đơn</button>
+          <button className="ui-button ui-button--danger" disabled={busy} onClick={() => {
+            if (window.confirm('Hủy đơn này? Không thể khôi phục.')) void mutate(() => orders.cancelMyOrder(id, { version: order.version }));
+          }}>Hủy đơn</button></>}
+      </div>}
+      {editing && <form onSubmit={(event) => {
+        event.preventDefault(); if (!valid || order.status !== 'PENDING') return;
+        void mutate(() => orders.updateMyOrder(id, { items: draft.map((item) => ({ productId: item.productId, quantity: Number(item.quantity) })), note, version: editVersion, expectedTotalAmount: total }));
+      }}>
+        <h2>Chỉnh sửa toàn bộ đơn</h2><p>Mọi món, kể cả chỉ sửa ghi chú, được định giá lại theo giá hiện tại. Kiểm tra tổng trước khi lưu. Khi xung đột bản nháp được giữ để đối chiếu, không tự gửi lại.</p>
+        {editVersion !== order.version && <p role="alert">Đơn đã đổi sang phiên bản {order.version}. Đối chiếu snapshot phía trên trước khi tiếp tục. <button type="button" className="ui-button" disabled={busy || order.status !== 'PENDING'} onClick={() => setEditVersion(order.version)}>Đã đối chiếu, dùng phiên bản mới</button></p>}
+        {!products && <p role="status">Đang tải giá hiện tại...</p>}
+        <OrderItemsForm draftItems={draft} products={products} disabled={busy} onChange={setDraft} onRemove={(removed) => { if (window.confirm('Bỏ món khỏi bản nháp?')) setDraft(draft.filter((item) => item.productId !== removed)); }} />
+        <label htmlFor="detail-product">Thêm hoặc thay món</label><select className="ui-input" id="detail-product" value={productId} disabled={busy || !products} onChange={(event) => setProductId(event.target.value)}>
+          <option value="">Chọn món</option>{products?.filter((product) => product.isAvailable && !draft.some((item) => item.productId === product.id)).map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
+        </select><button type="button" className="ui-button" disabled={busy || !productId || draft.length >= 20} onClick={() => {
+          const product = products.find((entry) => entry.id === productId);
+          setDraft([...draft, { productId: product.id, productName: product.name, unitPrice: product.price, quantity: '1' }]); setProductId('');
+        }}>Thêm món</button>
+        <label htmlFor="detail-note">Ghi chú</label><textarea className="ui-input" id="detail-note" value={note} maxLength={500} disabled={busy} onChange={(event) => setNote(event.target.value)} />
+        {valid && <OrderSummary items={currentItems} totalAmount={total} note={note} priceSource="preview" />}
+        <button className="ui-button ui-button--primary" disabled={busy || !valid || order.status !== 'PENDING'}>Lưu đơn</button>
+        <button type="button" className="ui-button" disabled={busy} onClick={() => setEditing(false)}>Bỏ chỉnh sửa</button>
+      </form>}
+    </>}
+  </main>;
+}

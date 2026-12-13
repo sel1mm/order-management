@@ -19,7 +19,7 @@ test('App mounts AppRoutes: home and not-found routes render', async () => {
       root: fileURLToPath(new URL('../', import.meta.url)),
       configFile: false,
       logLevel: 'silent',
-      define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+      define: { 'process.env.NODE_ENV': JSON.stringify('production'), 'import.meta.env.VITE_API_BASE_URL': JSON.stringify('http://localhost:5000/api') },
       esbuild: { jsx: 'automatic' },
       build: {
         write: false,

@@ -42,7 +42,7 @@ test('CartProvider browser fixture: actions, identity isolation and memory-only 
       root: feRoot,
       configFile: false,
       logLevel: 'silent',
-      define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+      define: { 'process.env.NODE_ENV': JSON.stringify('production'), 'import.meta.env.VITE_API_BASE_URL': JSON.stringify('http://localhost:5000/api') },
       plugins: [authFixture],
       esbuild: { jsx: 'automatic' },
       build: {

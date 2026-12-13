@@ -1,0 +1,108 @@
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
+import App from '../../src/App.jsx';
+import AuthProvider from '../../src/contexts/AuthContext.jsx';
+import CartProvider from '../../src/contexts/CartContext.jsx';
+import settings from 'e2e-settings';
+import '../../src/styles/variables.css';
+import '../../src/styles/global.css';
+import '../../src/styles/common.css';
+
+let navigate;
+function Navigation() { navigate = useNavigate(); return null; }
+createRoot(document.getElementById('root')).render(<MemoryRouter><AuthProvider><CartProvider><Navigation /><App /></CartProvider></AuthProvider></MemoryRouter>);
+const delay = () => new Promise((resolve) => setTimeout(resolve, 30));
+const text = () => document.getElementById('root').textContent;
+async function wait(predicate, label) {
+  const start = Date.now();
+  while (!predicate()) { if (Date.now() - start > 6000) throw new Error(`${label}: ${text()}`); await delay(); }
+}
+async function go(path, heading) { navigate(path); await wait(() => text().includes(heading), path); await delay(); }
+function button(label) { return [...document.querySelectorAll('button')].find((entry) => entry.textContent.trim() === label); }
+async function click(label) { await wait(() => button(label) && !button(label).disabled, label); button(label).click(); await delay(); }
+function input(element, value) {
+  if (!element) throw new Error('Missing input');
+  const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : element instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(prototype, 'value').set.call(element, value);
+  element.dispatchEvent(new Event(element instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+}
+async function fill(selector, value) { await wait(() => document.querySelector(selector), `input ${selector}`); input(document.querySelector(selector), value); await delay(); }
+async function login(email) {
+  await go('/login', 'Đăng nhập');
+  await fill('input[type="email"]', email); await fill('input[type="password"]', settings.password);
+  await click('Đăng nhập'); await wait(() => text().includes('Đăng xuất'), 'login');
+}
+async function logout() { await go('/', 'Thực đơn'); await click('Đăng xuất'); await wait(() => text().includes('Đăng nhập'), 'logout'); }
+async function place() {
+  await go('/', 'Thực đơn');
+  await wait(() => [...document.querySelectorAll('article')].some((entry) => entry.textContent.includes(settings.label)), 'menu product');
+  const card = [...document.querySelectorAll('article')].find((entry) => entry.textContent.includes(settings.label));
+  const add = [...card.querySelectorAll('button')].find((entry) => !entry.disabled); add.click(); await delay();
+  await go('/cart', 'Giỏ hàng'); await wait(() => button('Gửi đơn') && !button('Gửi đơn').disabled, 'cart ready');
+  if (!window.checkedUnknownCreate) {
+    await fetch(`${settings.base.replace('/api', '')}/test/fault/create`, { method: 'POST' });
+    await click('Gửi đơn'); await wait(() => text().includes('Chưa xác định kết quả'), 'unknown create');
+    if (!document.querySelector('.order-items-form input')) throw new Error('Cart lost on network error');
+    window.checkedUnknownCreate = true;
+  }
+  await click('Gửi đơn'); await wait(() => text().includes('Chi tiết đơn') && text().includes('Phiên bản 0'), 'create');
+  return document.querySelector('.order-detail__id').textContent;
+}
+window.confirm = () => true;
+async function run() {
+  const checks = {};
+  await wait(() => text().includes('Thực đơn'), 'boot'); checks.publicMenu = true;
+  await go('/register', 'Đăng ký');
+  await fill('input[name="name"]', 'Khách E2E'); await fill('input[type="email"]', settings.userEmail);
+  const passwords = document.querySelectorAll('input[type="password"]');
+  input(passwords[0], settings.password); await delay(); input(passwords[1], settings.password); await delay();
+  await click('Đăng ký'); await wait(() => text().includes('Đăng nhập') && !text().includes('Xác nhận mật khẩu'), 'register'); checks.register = true;
+  await login(settings.adminEmail);
+  await fetch(`${settings.base.replace('/api', '')}/test/fault/products`, { method: 'POST' });
+  await go('/admin/products', 'Quản lý món');
+  await wait(() => text().includes('Không thể tải danh sách món.'), 'error state'); await click('Thử lại'); checks.errorRetry = true;
+  await wait(() => !text().includes('Đang tải...'), 'products');
+  await fill('input[name="name"]', settings.label);
+  await fill('select[name="category"]', 'FOOD'); await fill('input[name="price"]', '30000');
+  await click('Thêm món'); await wait(() => text().includes('Đã lưu món.'), 'product create'); checks.productCreate = true;
+  await wait(() => [...document.querySelectorAll('tbody tr')].some((row) => row.textContent.includes(settings.label)), 'created row');
+  const productRow = [...document.querySelectorAll('tbody tr')].find((row) => row.textContent.includes(settings.label));
+  [...productRow.querySelectorAll('button')].find((entry) => entry.textContent === 'Sửa').click();
+  await wait(() => document.querySelector('input[name="name"]')?.value === settings.label, 'fresh detail edit');
+  await fill('textarea[name="description"]', 'Mô tả đã sửa bằng browser'); await click('Lưu thay đổi');
+  await wait(() => button('Thêm món') && !button('Thêm món').disabled, 'edit saved'); checks.productEdit = true;
+  await logout(); await login(settings.userEmail);
+  const first = await place(); checks.createAndClear = true;
+  await click('Sửa đơn'); await wait(() => document.querySelector('.order-items-form input') && button('Lưu đơn') && !button('Lưu đơn').disabled, 'edit ready');
+  await fill('.order-items-form input', '2'); await fill('#detail-note', 'Ít cay');
+  await fetch(`${settings.base.replace('/api', '')}/test/fault/conflict`, { method: 'POST' });
+  await click('Lưu đơn'); await wait(() => text().includes('Đơn đã thay đổi.'), 'conflict');
+  await wait(() => document.querySelector('#detail-note'), 'draft after refetch');
+  if (document.querySelector('#detail-note')?.value !== 'Ít cay') throw new Error('Draft lost on409');
+  checks.conflictDraft = true;
+  await click('Lưu đơn'); await wait(() => text().includes('Phiên bản 1') && !text().includes('Chỉnh sửa toàn bộ đơn'), 'edit saved'); checks.edit = true;
+  await click('Hủy đơn'); await wait(() => !button('Sửa đơn') && text().includes('Phiên bản 2'), 'cancel'); checks.cancel = true;
+  const second = await place();
+  await go('/orders', 'Đơn của tôi');
+  await wait(() => text().includes(second), 'own list'); checks.myOrders = true;
+  await logout(); await login(settings.adminEmail); await go(`/admin/orders/${second}`, 'Chi tiết đơn');
+  await click('Xác nhận'); await wait(() => text().includes('Phiên bản 1') && !button('Xác nhận'), 'confirm'); checks.confirm = true;
+  await logout(); await login(settings.userEmail); await go(`/orders/${second}`, 'Chi tiết đơn');
+  await wait(() => text().includes('Phiên bản 1'), 'confirmed user'); if (button('Sửa đơn')) throw new Error('terminal editable'); checks.terminalReadonly = true;
+  const third = await place();
+  await go('/admin/products', 'Bạn không có quyền'); checks.roleGuard = true;
+  await logout(); await login(settings.adminEmail); await go(`/admin/orders/${third}`, 'Chi tiết đơn');
+  await click('Từ chối'); await wait(() => text().includes('Phiên bản 1') && !button('Từ chối'), 'reject'); checks.reject = true;
+  await go('/admin/products', 'Quản lý món');
+  await wait(() => [...document.querySelectorAll('tbody tr')].some((row) => row.textContent.includes(settings.label)), 'product row');
+  const row = () => [...document.querySelectorAll('tbody tr')].find((entry) => entry.textContent.includes(settings.label));
+  [...row().querySelectorAll('button')].find((entry) => entry.textContent === 'Tạm ngừng bán').click();
+  await wait(() => row().textContent.includes('Mở bán'), 'toggle'); checks.productToggle = true;
+  [...row().querySelectorAll('button')].find((entry) => entry.textContent === 'Xóa khỏi menu').click();
+  await wait(() => row().textContent.includes('Đã xóa khỏi menu'), 'soft delete'); checks.softDelete = true;
+  await go(`/admin/orders/${first}`, 'Chi tiết đơn');
+  await wait(() => text().includes(settings.label) && text().includes('Ít cay'), 'history'); checks.history = true;
+  checks.noOverflow = document.documentElement.scrollWidth <= innerWidth;
+  document.body.dataset.testResult = btoa(unescape(encodeURIComponent(JSON.stringify(checks)))); document.body.dataset.result = 'pass';
+}
+run().catch((error) => { document.body.dataset.testError = error.message; document.body.dataset.result = 'fail'; });
