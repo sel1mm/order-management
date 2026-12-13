@@ -31,7 +31,7 @@ export default function LoginPage({ onSubmit, user = null }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  if (user) return <Navigate to={loginDestination(user.role)} replace />;
+  if (user) return <Navigate to={loginDestination(user.role, location.state?.returnTo)} replace />;
 
   async function handleSubmit(event) {
     event.preventDefault();

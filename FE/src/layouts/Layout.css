@@ -1,0 +1,8 @@
+.auth-layout {
+  min-width: 0;
+}
+
+.auth-layout__content {
+  padding: var(--spacing-lg) 0;
+  overflow-wrap: anywhere;
+}
