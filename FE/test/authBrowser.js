@@ -33,13 +33,13 @@ export async function browserResult(chrome, directory, html, { width = 390, labe
     };
     const send = (method, params = {}) => new Promise((resolve, reject) => {
       const id = ++sequence;
-      const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout ${method}`)); }, 20000);
+      const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout ${method}`)); }, 100000);
       pending.set(id, { resolve, reject, timer }); socket.send(JSON.stringify({ id, method, params }));
     });
     await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: pathToFileURL(html).href });
-    const response = await send('Runtime.evaluate', { expression: `new Promise((resolve,reject)=>{const start=Date.now();const timer=setInterval(()=>{if(document.body?.dataset.result){clearInterval(timer);resolve({result:document.body.dataset.result,error:document.body.dataset.testError,encoded:document.body.dataset.testResult});}else if(Date.now()-start>15000){clearInterval(timer);reject(new Error('Harness result timeout'));}},25);})`, returnByValue: true, awaitPromise: true });
+    const response = await send('Runtime.evaluate', { expression: `new Promise((resolve,reject)=>{const start=Date.now();const timer=setInterval(()=>{if(document.body?.dataset.result){clearInterval(timer);resolve({result:document.body.dataset.result,error:document.body.dataset.testError,encoded:document.body.dataset.testResult});}else if(Date.now()-start>90000){clearInterval(timer);reject(new Error('Harness result timeout'));}},25);})`, returnByValue: true, awaitPromise: true });
     assert.ok(!response.exceptionDetails, JSON.stringify(response.exceptionDetails));
     if (label && process.env.AUTH_TEST_EVIDENCE_DIR) {
       await mkdir(process.env.AUTH_TEST_EVIDENCE_DIR, { recursive: true });

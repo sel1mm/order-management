@@ -15,6 +15,13 @@ function exactObject(value, keys, required = keys) {
     || required.some((key) => !Object.hasOwn(value, key))) reject();
 }
 
+export function validateOrderStatus(body) {
+  exactObject(body, ['status', 'version']);
+  if (!['CONFIRMED', 'REJECTED'].includes(body.status)
+    || !Number.isSafeInteger(body.version) || body.version < 0) reject();
+  return { status: body.status, version: body.version };
+}
+
 export function validateOrderVersion(body) {
   exactObject(body, ['version']);
   if (!Number.isSafeInteger(body.version) || body.version < 0) reject();

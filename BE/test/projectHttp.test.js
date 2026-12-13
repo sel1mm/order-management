@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { createOrder as createOrderService } from '../src/services/orderService.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
 import { connectTestDatabase, assertConnectedTestDatabase, deleteOwnedTestRecords, disconnectTestDatabase } from '../src/utils/testDatabase.js';
@@ -117,6 +118,62 @@ test('Production mounts: Product and USER Orders HTTP/Mongo contracts, ownership
     assert.equal((await request(`/orders/my-orders/${order.id}`, { token })).items[0].unitPrice, 35000);
     await request('/orders', { method: 'POST', body: input, token, expected: 409 });
     assert.ok(await Order.exists({ _id: order.id }));
+    await request('/admin/orders', { expected: 401 });
+    await request('/admin/orders', { token, expected: 403 });
+    await request('/admin/orders?status=UNKNOWN', { token: adminToken, expected: 400 });
+    await request('/admin/orders?status[$ne]=PENDING', { token: adminToken, expected: 400 });
+    const adminOrder = await request(`/admin/orders/${order.id}`, { token: adminToken });
+    assert.deepEqual(Object.keys(adminOrder.customer).sort(), ['email', 'id', 'name']);
+    assert.equal(adminOrder.items[0].unitPrice, 35000);
+    assert.ok((await request('/admin/orders?status=CANCELLED', { token: adminToken })).some((entry) => entry.id === order.id));
+    for (const status of ['PENDING', 'CANCELLED', null, true]) {
+      await request(`/admin/orders/${order.id}/status`, { method: 'PATCH', token: adminToken, body: { status, version: 2 }, expected: 400 });
+    }
+    await request(`/admin/orders/${order.id}/status`, { method: 'PATCH', token: adminToken, body: { status: 'CONFIRMED', version: 2 }, expected: 409 });
+    const raceProduct = await request('/products', { method: 'POST', body: productBody, token: adminToken, expected: 201 });
+    const raceInput = { items: [{ productId: raceProduct.id, quantity: 1 }], expectedTotalAmount: 30000 };
+    // Controlled real Mongo batch-read boundary: pause only after DB returned Products.
+    const originalFind = Product.find;
+    const owner = await User.findOne({ email: { $regex: '^project-' }, _id: { $in: ids.users } });
+    for (const change of [{ price: 31000 }, { isAvailable: false }]) {
+      await Product.updateOne({ _id: raceProduct.id }, { $set: { price: 30000, isAvailable: true } });
+      let signalRead;
+      let release;
+      const didRead = new Promise((resolve) => { signalRead = resolve; });
+      const proceed = new Promise((resolve) => { release = resolve; });
+      Product.find = async (...args) => {
+        const data = await originalFind.apply(Product, args);
+        signalRead(); await proceed; return data;
+      };
+      try {
+        const pending = createOrderService({ id: String(owner._id), role: 'USER' }, raceInput);
+        await didRead;
+        await Product.updateOne({ _id: raceProduct.id }, { $set: change });
+        release();
+        const saved = await pending; ids.orders.push(String(saved._id));
+        assert.equal(saved.items[0].unitPrice, 30000);
+      } finally { release(); Product.find = originalFind; }
+      await request('/orders', { method: 'POST', body: raceInput, token, expected: 409 });
+    }
+    await Product.updateOne({ _id: raceProduct.id }, { $set: { price: 30000, isAvailable: true } });
+    for (const contender of ['edit', 'cancel', 'admin']) {
+      const pending = await request('/orders', { method: 'POST', body: raceInput, token, expected: 201 });
+      const tasks = [
+        { path: `/admin/orders/${pending.id}/status`, bearer: adminToken, body: { status: 'CONFIRMED', version: 0 } },
+        contender === 'edit' ? { path: `/orders/my-orders/${pending.id}`, bearer: token, body: { ...raceInput, note: 'Race', version: 0 } }
+          : contender === 'cancel' ? { path: `/orders/my-orders/${pending.id}/cancel`, bearer: token, body: { version: 0 } }
+            : { path: `/admin/orders/${pending.id}/status`, bearer: adminToken, body: { status: 'REJECTED', version: 0 } },
+      ];
+      const outcomes = await Promise.all(tasks.map(async ({ path, bearer, body }) => {
+        const response = await fetch(`${base}${path}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bearer}` }, body: JSON.stringify(body) });
+        return response.status;
+      }));
+      assert.deepEqual(outcomes.sort(), [200, 409], contender);
+      assert.equal((await request(`/admin/orders/${pending.id}`, { token: adminToken })).version, 1);
+    }
+    const rejected = await request('/orders', { method: 'POST', body: raceInput, token, expected: 201 });
+    await request(`/admin/orders/${rejected.id}/status`, { method: 'PATCH', token: adminToken, body: { status: 'REJECTED', version: 0 } });
+    await request(`/orders/my-orders/${rejected.id}`, { method: 'PATCH', token, body: { ...raceInput, note: '', version: 1 }, expected: 409 });
   } finally {
     await new Promise((resolve) => server.close(resolve));
     for (const [Model, list] of [[Order, ids.orders], [Product, ids.products], [User, ids.users]]) {

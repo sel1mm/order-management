@@ -15,6 +15,16 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 - Phát hiện/sửa Order schema total validator dùng this.items khi update context là Query gây500 cả2 CAS; dùng Query.get('items') đúng Mongoose, targeted và full regression pass. Cart fixture resolver thêm enforce pre đúng đề nghị Thiết, hết regression AuthContext thật.
 - Auth service/middleware/context/layouts tái sử dụng source Thiết; không rewrite. API Product public optional token/strict query/ADMIN writes; USER pricing batch/snapshot/ownership/CAS/full replacement và sanitize lỗi connectivity. Business startup dùng loadBusinessConfig; local .env tạo secret ngẫu nhiên ngoài Git, không in giá trị.
 
+- PR23 MERGED ee2b78488f6cac2a4d012919701becd59ea71746, remote vérifié; PROD-02/ORD-02/03 đã bàn giao Backend. Branch tổng hợp nhận main bằng merge an toàn (squash không ff), giữ lịch sử.
+- Giai đoạn FE/USER/ADMIN: PROD-03/05/07, ORD-04/05, INT-04 và ADM-03 IN_PROGRESS; dependencies source thật trên branch, tiếp quản theo ngoại lệ toàn dự án. Nhận cherry-pick b6c0f3a của Dũng thành a970d5e, giữ author/tests và mở rộng integration thật; chưa tuyên bố nghiệm thu FE.
+
+### Nghiệm thu tích hợp trên branch tổng hợp — 13/12/2026
+
+- PROD-03/05, ORD-04/05, ADM-03, INT-03/04 đã triển khai và qua BE50/50, FE18/18 (0FAIL0SKIP), build pass. Browser full App+providers+MemoryRouter gọi production Express routes/Mongo test thật tại360/390/1440; 9 orders persistence được assert CONFIRMED3/CANCELLED3/REJECTED3, cleanup explicit IDs. Không mock success endpoints. Fault injection test-only503/409/truncated response để kiểm retry/draft/unknown-create; fault cases không gọi là persistence E2E.
+- Nhận source Dũng b6c0f3a/a970d5e giữ tác giả; cập nhật home fixture sang Thực đơn và providers thật; Cart fixture thêm API env compile vì page đã import client. Không xóa tests/validation. E2E lần đầu gặp harness logout sau role guard thiếu navbar và race DOM khi navigation/refetch; sửa wait/navigation test, toàn suite pass. Browser Chromium tự retry broken socket khiến fault không xảy ra, đổi sang truncated response để test transport ambiguity không retry app.
+- T14 PASS real Mongo3 races edit/confirm, cancel/confirm, confirm/reject; T15 PASS điều phối batch-read thực Product.find, writes trước/sau read; after-read snapshots giữ30000. T16 fault503 retry,409 draft retained, POST response-truncated giữ cart và link MyOrders PASS. Auth lifecycle tests giữ late401/bootstrap503 evidence riêng. T01–T22 final consolidated audit vẫn đang làm, chưa đánh32/32.
+- Seed script guard đúng localhost27017/order_management, deterministic owned IDs, preflight collisions, insert-only không overwrite/delete. Đã chạy2 lần thực:11users/30products/60orders không nhân bản; password ngẫu nhiên BE/.env ignored, không log. npm audits FE/BE0 vulnerabilities. README có commands/demo, không secrets.
+
 ## 1. Project Status
 
 | Hạng mục | Hiện trạng |

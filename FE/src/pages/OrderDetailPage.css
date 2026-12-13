@@ -1,0 +1,5 @@
+.order-detail__id { overflow-wrap: anywhere; }
+.order-detail__actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.order-detail form { margin-top: 28px; }
+.order-detail form > label { display: block; margin-top: 16px; }
+.order-detail form > .ui-button { margin: 8px 8px 8px 0; }

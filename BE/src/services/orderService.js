@@ -1,7 +1,53 @@
 import Order from '../models/orderModel.js';
 import Product from '../models/productModel.js';
 import { appError } from '../utils/appError.js';
-import { isOrderId, validateOrderInput, validateOrderVersion } from '../validators/orderValidator.js';
+import User from '../models/userModel.js';
+import { ORDER_STATUSES } from '../constants/orderStatus.js';
+import { isOrderId, validateOrderInput, validateOrderVersion, validateOrderStatus } from '../validators/orderValidator.js';
+
+function requireAdmin(actor) {
+  if (!actor) throw appError(401, 'UNAUTHENTICATED');
+  if (actor.role !== 'ADMIN') throw appError(403, 'FORBIDDEN');
+}
+
+async function adminDto(order) {
+  const customer = await User.findById(order.userId).select('name email');
+  return { ...order.toJSON(), customer: customer ? { id: String(customer._id), name: customer.name, email: customer.email } : null };
+}
+
+export async function getAdminOrders(actor, { status } = {}) {
+  requireAdmin(actor);
+  if (status !== undefined && !ORDER_STATUSES.includes(status)) throw appError(400, 'INVALID_INPUT');
+  const orders = await Order.find(status === undefined ? {} : { status }).sort({ createdAt: -1, _id: -1 });
+  return Promise.all(orders.map(adminDto));
+}
+
+export async function getAdminOrder(actor, id) {
+  requireAdmin(actor);
+  validateId(id);
+  const order = await Order.findById(id);
+  if (!order) throw appError(404, 'ORDER_NOT_FOUND');
+  return adminDto(order);
+}
+
+export async function updateOrderStatus(actor, id, body) {
+  requireAdmin(actor);
+  validateId(id);
+  const { status, version } = validateOrderStatus(body);
+  const order = await Order.findById(id);
+  if (!order) throw appError(404, 'ORDER_NOT_FOUND');
+  checkPending(order, version);
+  const updated = await Order.findOneAndUpdate(
+    { _id: id, status: 'PENDING', __v: version },
+    { $set: { status }, $inc: { __v: 1 } },
+    { returnDocument: 'after', runValidators: true },
+  );
+  if (!updated) {
+    await getAdminOrder(actor, id);
+    throw appError(409, 'ORDER_CONFLICT');
+  }
+  return adminDto(updated);
+}
 
 function requireUser(actor) {
   if (!actor) throw appError(401, 'UNAUTHENTICATED');
