@@ -26,7 +26,7 @@ Use a dedicated database for tests. Never use the development database as the te
 PowerShell example:
 
 ```powershell
-$env:MONGODB_URI = "mongodb://127.0.0.1:27017/order_management_dev"
+$env:MONGODB_URI = "mongodb://localhost:27017/order_management"
 $env:MONGODB_TEST_URI = "mongodb://127.0.0.1:27017/order_management_test"
 ```
 

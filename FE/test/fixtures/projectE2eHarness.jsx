@@ -85,6 +85,14 @@ async function run() {
   const second = await place();
   await go('/orders', 'Đơn của tôi');
   await wait(() => text().includes(second), 'own list'); checks.myOrders = true;
+  await logout();
+  await go('/register', 'Đăng ký');
+  await fill('input[name="name"]', 'Khách khác E2E'); await fill('input[type="email"]', `other-${settings.userEmail}`);
+  const otherPasswords = document.querySelectorAll('input[type="password"]');
+  input(otherPasswords[0], settings.password); await delay(); input(otherPasswords[1], settings.password); await delay();
+  await click('Đăng ký'); await wait(() => !document.querySelector('input[name="name"]'), 'second register');
+  await login(`other-${settings.userEmail}`); await go(`/orders/${second}`, 'Chi tiết đơn');
+  await wait(() => text().includes('Không tìm thấy đơn hàng.'), 'other owner404'); checks.ownership = true;
   await logout(); await login(settings.adminEmail); await go(`/admin/orders/${second}`, 'Chi tiết đơn');
   await click('Xác nhận'); await wait(() => text().includes('Phiên bản 1') && !button('Xác nhận'), 'confirm'); checks.confirm = true;
   await logout(); await login(settings.userEmail); await go(`/orders/${second}`, 'Chi tiết đơn');
