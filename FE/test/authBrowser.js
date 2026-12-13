@@ -53,4 +53,3 @@ export async function browserResult(chrome, directory, html, { width = 390, labe
     return { ...response.result.value, ...metrics.result.value };
   } finally { socket?.close(); browser.kill(); }
 }
-
