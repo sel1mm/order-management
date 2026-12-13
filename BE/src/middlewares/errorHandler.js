@@ -25,6 +25,15 @@ export function errorHandler(error, req, res, next) {
     });
   }
 
+  // Driver connectivity failures are unavailable, never raw database messages.
+  if (['MongoNetworkError', 'MongoNetworkTimeoutError', 'MongoServerSelectionError',
+    'MongooseServerSelectionError', 'MongoNotConnectedError', 'MongoTopologyClosedError'].includes(error?.name)) {
+    return res.status(503).json({
+      success: false,
+      message: 'Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau.',
+    });
+  }
+
   // Express/body-parser errors expose only a generic message for known client errors.
   const status = SAFE_HTTP_ERRORS[error.status] ? error.status : 500;
 

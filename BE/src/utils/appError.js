@@ -6,7 +6,9 @@ const SAFE_ERRORS = Object.freeze({
   FORBIDDEN: Object.freeze({ status: 403, message: 'Bạn không có quyền thực hiện thao tác này.' }),
   NOT_FOUND: Object.freeze({ status: 404, message: 'Không tìm thấy tài nguyên.' }),
   EMAIL_EXISTS: Object.freeze({ status: 409, message: 'Email đã được sử dụng.' }),
-  ORDER_CONFLICT: Object.freeze({ status: 409, message: 'Đơn hàng đã thay đổi. Vui lòng tải lại.' }),
+  ORDER_NOT_FOUND: Object.freeze({ status: 404, message: 'Không tìm thấy đơn hàng.' }),
+  ORDER_CONFLICT: Object.freeze({ status: 409, message: 'Đơn đã thay đổi hoặc không còn chờ xác nhận. Vui lòng tải lại.' }),
+  PRICE_CHANGED: Object.freeze({ status: 409, message: 'Giá món đã thay đổi. Vui lòng tải lại menu và kiểm tra tổng tiền.' }),
   PRODUCT_UNAVAILABLE: Object.freeze({ status: 409, message: 'Món ăn hiện không khả dụng.' }),
 });
 
