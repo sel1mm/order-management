@@ -4,50 +4,10 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { build } from 'vite';
-
-async function browserResult(chrome, directory, html) {
-  const browser = spawn(chrome, ['--headless', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0',
-    '--remote-allow-origins=*', `--user-data-dir=${join(directory, 'profile')}`, 'about:blank']);
-  let socket;
-  try {
-    const endpoint = await new Promise((resolve, reject) => {
-      let output = '';
-      const timer = setTimeout(() => reject(new Error('Chrome startup timeout')), 15000);
-      browser.stderr.on('data', (chunk) => {
-        output += chunk;
-        const match = output.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-        if (match) { clearTimeout(timer); resolve(match[1]); }
-      });
-      browser.once('error', reject);
-    });
-    const origin = endpoint.replace(/^ws:/, 'http:').split('/devtools/')[0];
-    const target = await (await fetch(`${origin}/json/new?about:blank`, { method: 'PUT' })).json();
-    socket = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
-    let sequence = 0;
-    const pending = new Map();
-    socket.onmessage = ({ data }) => {
-      const message = JSON.parse(data);
-      const item = pending.get(message.id);
-      if (!item) return;
-      clearTimeout(item.timer); pending.delete(message.id);
-      if (message.error) item.reject(new Error(message.error.message)); else item.resolve(message.result);
-    };
-    const send = (method, params = {}) => new Promise((resolve, reject) => {
-      const id = ++sequence;
-      const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout ${method}`)); }, 20000);
-      pending.set(id, { resolve, reject, timer }); socket.send(JSON.stringify({ id, method, params }));
-    });
-    await send('Page.enable');
-    await send('Page.navigate', { url: pathToFileURL(html).href });
-    const response = await send('Runtime.evaluate', { expression: `new Promise((resolve,reject)=>{const start=Date.now();const timer=setInterval(()=>{if(document.body?.dataset.result){clearInterval(timer);resolve({result:document.body.dataset.result,error:document.body.dataset.testError,encoded:document.body.dataset.testResult});}else if(Date.now()-start>15000){clearInterval(timer);reject(new Error('Harness result timeout'));}},25);})`, returnByValue: true, awaitPromise: true });
-    assert.ok(!response.exceptionDetails, JSON.stringify(response.exceptionDetails));
-    return response.result.value;
-  } finally { socket?.close(); browser.kill(); }
-}
+import { browserResult } from './authBrowser.js';
 
 test('AuthContext real HTTP/Mongo: authApi, bootstrap retry, network and old/current401 lifecycle', { skip: !process.env.MONGODB_TEST_URI }, async () => {
   const chrome = process.env.CART_TEST_CHROME;

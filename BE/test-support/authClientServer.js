@@ -6,6 +6,7 @@ import User from '../src/models/userModel.js';
 import authRoutes from '../src/routes/authRoutes.js';
 import { errorHandler } from '../src/middlewares/errorHandler.js';
 import { appError } from '../src/utils/appError.js';
+import { requireAuth } from '../src/middlewares/authMiddleware.js';
 import { connectTestDatabase, assertConnectedTestDatabase, deleteOwnedTestRecords, disconnectTestDatabase } from '../src/utils/testDatabase.js';
 
 Object.assign(process.env, { JWT_SECRET: randomBytes(48).toString('base64'), JWT_ISSUER: 'client-test', JWT_AUDIENCE: 'client-test-web' });
@@ -28,6 +29,11 @@ app.use((req, res, next) => {
 });
 app.get('/api/test/mode/:value', (req, res) => { mode = req.params.value; res.json({ success: true }); });
 app.get('/api/test/forbidden', (req, res) => { throw appError(403, 'FORBIDDEN'); });
+app.post('/api/test/admin', requireAuth, async (req, res) => {
+  if (!ownedIds.includes(req.actor.id)) throw appError(403, 'FORBIDDEN');
+  await User.updateOne({ _id: req.actor.id }, { $set: { role: 'ADMIN' } });
+  res.json({ success: true });
+});
 app.get('/api/test/late401', (req, res) => { delayed = res; });
 app.get('/api/test/late-ready', (req, res) => res.json({ ready: Boolean(delayed) }));
 app.get('/api/test/release', (req, res) => {
@@ -39,6 +45,7 @@ app.use('/api/auth/me', (req, res, next) => {
   if (mode === '503') throw appError(503, 'DATABASE_UNAVAILABLE');
   if (mode === '401') throw appError(401, 'UNAUTHENTICATED');
   if (mode === 'network') { req.socket.destroy(); return; }
+  if (mode === 'slow') { setTimeout(next, 300); return; }
   next();
 });
 app.use('/api/auth', authRoutes);
