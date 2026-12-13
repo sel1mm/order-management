@@ -24,3 +24,21 @@ export function loadConfig(env = process.env) {
 
   return { port: Number(portText), clientOrigin, mongoUri };
 }
+
+export function loadAuthConfig(env = process.env) {
+  const mongoUri = loadConfig(env).mongoUri;
+  if (!mongoUri) throw new Error('MONGODB_URI là bắt buộc cho ứng dụng nghiệp vụ.');
+  const jwtSecret = env.JWT_SECRET;
+  if (typeof jwtSecret !== 'string' || Buffer.byteLength(jwtSecret, 'utf8') < 32 || !jwtSecret.trim()) {
+    throw new Error('JWT_SECRET phải chứa ít nhất 32 byte ngẫu nhiên.');
+  }
+  const jwtIssuer = env.JWT_ISSUER?.trim();
+  const jwtAudience = env.JWT_AUDIENCE?.trim();
+  if (!jwtIssuer || !jwtAudience) throw new Error('JWT_ISSUER và JWT_AUDIENCE là bắt buộc.');
+  return { mongoUri, jwtSecret, jwtIssuer, jwtAudience, expiresIn: 7200 };
+}
+
+// INT-03 uses this entry point when mounting business routes at startup.
+export function loadBusinessConfig(env = process.env) {
+  return { ...loadConfig(env), ...loadAuthConfig(env) };
+}
