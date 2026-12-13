@@ -2,7 +2,15 @@
 
 Bài tập nhóm xây dựng website để khách xem menu, đặt và theo dõi đơn tại quầy; quản trị viên quản lý món và xác nhận/từ chối đơn. Mục tiêu là đáp ứng đúng đề bài, code dễ đọc, bảo trì và trình bày khi bảo vệ, không xây sản phẩm production.
 
-**Hiện trạng:** skeleton FE/BE đã khởi tạo; thiết kế, trade-offs, phân công và interfaces đã được Vũ phê duyệt ngày 10/12/2026. **Auth, Product, Cart và Order chưa triển khai.** Các tính năng dưới đây là phạm vi thiết kế, không phải chức năng đang hoạt động.
+**Hiện trạng (13/12/2026):** Auth/Product/USER Order Backend đã tích hợp main qua PR23. Branch tổng hợp đang nghiệm thu routes/providers, USER/ADMIN UI, ADMIN API và seed; trạng thái nghiệm thu/merge chính thức của32 tasks xem PROGRESS.md. Không coi build pass là toàn bộ nghiệm thu.
+
+## Chạy nghiệp vụ và demo local
+
+- BE `.env` ngoài Git: MONGODB_URI=mongodb://localhost:27017/order_management, MONGODB_TEST_URI=mongodb://localhost:27017/order_management_test; JWT_SECRET sinh ngẫu nhiên ít nhất32 bytes, JWT_ISSUER/JWT_AUDIENCE theo `.env.example`. Business startup bắt buộc DB/JWT hợp lệ. Không đưa secrets vào VITE_*.
+- FE `.env` ngoài Git: VITE_API_BASE_URL=http://localhost:5000/api. Chạy `npm start --prefix BE` và `npm run dev --prefix FE` trong hai terminal.
+- Seed: đặt DEMO_PASSWORD ngẫu nhiên hợp lệ trong BE/.env (không dùng password mặc định/command arguments), chạy `npm run seed:demo --prefix BE`. Script chỉ nhận local27017/order_management, insert missing-only11 users/30 products/60 orders; không overwrite/delete. Chạy lại không nhân bản. Collision ID/email dừng, không tự sửa dữ liệu thật.
+- Seed accounts: demo.0@order-management.example.test là ADMIN; demo.1..10@order-management.example.test là USER. Password lấy riêng từ DEMO_PASSWORD local, không nằm trong Git hoặc output. Giỏ memory-only, reload/logout mất giỏ; CONFIRMED không nghĩa thanh toán/giao hàng.
+- Regression DB thật (PowerShell): đặt MONGODB_URI/MONGODB_TEST_URI như trên và CART_TEST_CHROME trỏ Chrome đã cài; `npm test --prefix BE`; `node --test --test-concurrency=1 FE/test/*.test.js`; `npm run build --prefix FE`. Không skip mandatory DB tests khi nghiệm thu. Browser E2E dùng test DB guard, cleanup explicit IDs, không demo DB.
 
 ## 1. Chức năng chính theo thiết kế
 
