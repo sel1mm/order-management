@@ -10,6 +10,17 @@ Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contrac
 
 Shared handover hiện tại: Order service/API/detail base và ADMIN functions, Product API, AppRoutes/providers/Backend mounts đều có trên main03ab1ca; consumer có thể dùng sau sync. INT-03/04 đủ cả USER/ADMIN, INT-05 đã nghiệm thu. Các phần readiness/blockers/counters cũ bên dưới là **lịch sử theo thời điểm**, không ghi đè kết luận/32 task rows hiện tại. Không còn chờ exports hoặc Auth foundation.
 
+## Final BrowserRouter smoke và cleanup — 13/12/2026
+
+- Giữ 32/32 MERGED, owners và task evidence gốc. Branch cleanup từ origin/main c81a490; không đổi API/schema/business/dependencies.
+- Full-suite recovery ref: `c81a490c8508e1908561188e1a93c772327464ca`. Trước xóa chạy BE50/50 và FE18/18 zero skip + build PASS. Lượt BE đầu thiếu MONGODB_URI có2 config failures; cấu hình đúng và chạy lại toàn bộ PASS. Không giấu skip/failure.
+- Chrome headless qua dev server5173, production main.jsx/BrowserRouter (không MemoryRouter): đủ9 pages, USER/ADMIN login/logout, direct URLs/reload, public/protected/role guards/NotFound,360/390/1440px không body overflow. Console exception0, network HTTP lỗi0 sau sửa favicon request404 bằng khai báo icon rỗng.
+- Workflow ghi qua dev server5174 + production Backend5001 dùng đúng order_management_test: register, Product create/edit/toggle/soft-delete, cart/create/edit/cancel, ADMIN confirm/reject, ownership404, terminal read-only và history PASS; persisted3 orders CANCELLED v2/CONFIRMED v1/REJECTED v1. Chỉ ownership404 chủ đích, exception0; cleanup explicit IDs. Không test ghi demo DB.
+- Sau acceptance gỡ39 files: BE/test(12), BE/test-support(1), FE/test và fixtures(21), testDatabase helper, TESTING.md, models/.gitkeep, HomePage/healthApi FE không còn route/import. Giữ Backend health, runtime64 JS/JSX files, seed/CLI, configs/lockfiles, dependency decision, năm tài liệu, local env/DB/node_modules/dist. 143→104 tracked files; không xóa lịch sử. `npm test` obsolete đã gỡ; README ghi rõ suites chỉ còn trong Git history và cách chạy worktree riêng.
+- Post-cleanup build/import audit146 relative imports/64 JS/JSX files, manifests/locks/npm ls, actual dev-server BrowserRouter smoke và workflow test DB chạy lại PASS. Seed chạy lại insert-only, demo không đổi:11 users(1 ADMIN/10 USER),30 products,60 orders(PENDING25/CONFIRMED20/CANCELLED10/REJECTED5), đúng3 collections. Mandatory tests không bị thay bằng SKIP.
+- FE local.env đã cấu hình API5000 ngoài Git; BE env giữ nguyên. Bản .env.example chưa commit từng chứa secret local được làm sạch sau xác minh values có trong ignored BE/.env; không đưa credentials vào commit/report.
+- Merge ref/PR cleanup sẽ được xác minh sau PR; không đánh MERGED cho cleanup trước evidence thật. Full tests không còn runnable tại checkout hiện tại. Hướng dẫn chạy/demo/accounts và giới hạn tại README; báo cáo duy nhất ngoài root.
+
 ## Checkpoint tiếp quản toàn dự án — 13/12/2026
 
 - Vũ cấp quyền tiếp quản implementation cả bốn module, giữ owners/32 IDs; branch feature/vu-project-completion từ main7a459a8. Không rewrite source đã đạt; Auth mới PR16/17/18/20/21 được nhận thay baseline cũ.
