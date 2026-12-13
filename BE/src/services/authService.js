@@ -21,18 +21,27 @@ function databaseError(error) {
   return error;
 }
 
-export async function register(input) {
+async function createUser(input, role) {
   const values = validateRegisterInput(input);
   loadAuthConfig();
   requireDatabase();
   const passwordHash = await bcrypt.hash(values.password, 12);
   try {
+    await User.init();
     // No client role/userId is copied into the document.
-    const user = await User.create({ name: values.name, email: values.email, passwordHash, role: 'USER' });
+    const user = await User.create({ name: values.name, email: values.email, passwordHash, role });
     return publicUser(user);
   } catch (error) {
     throw databaseError(error);
   }
+}
+
+export async function register(input) {
+  return createUser(input, 'USER');
+}
+
+export async function createAdmin(input) {
+  return createUser(input, 'ADMIN');
 }
 
 export async function login(input) {
