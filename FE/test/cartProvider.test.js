@@ -15,6 +15,7 @@ const feRoot = fileURLToPath(new URL('../', import.meta.url));
 // Explicit fixture-only resolution: production keeps its real AuthContext import.
 const authFixture = {
   name: 'cart-test-auth-fixture',
+  enforce: 'pre',
   resolveId(source, importer) {
     if (source === 'cart-auth-fixture'
       || (source === './AuthContext.jsx' && importer?.endsWith('/CartContext.jsx'))) {

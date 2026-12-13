@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
-import { loadConfig } from './config/env.js';
+import { loadBusinessConfig } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 
 let server;
@@ -35,7 +35,7 @@ process.once('SIGINT', () => { void shutdown(); });
 process.once('SIGTERM', () => { void shutdown(); });
 
 try {
-  const config = loadConfig();
+  const config = loadBusinessConfig();
   await connectDatabase(config.mongoUri);
   if (!stopping) {
     const app = createApp(config);

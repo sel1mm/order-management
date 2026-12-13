@@ -22,6 +22,13 @@
 - Agent Vũ được hoàn thiện/kiểm thử/nghiệm thu/commit/push/PR/merge riêng UI-01, INT-01, INT-02, ADM-01 khi đủ DoD; không đổi phân công chính thức hoặc mở rộng module khác.
 - Fetch kiểm tra handover/commits mới trước sửa, dùng branch foundation riêng, không sửa branch thành viên hoặc ghi đè công việc chưa bàn giao. Giữ tests, thiết kế/dependency policy và protection; sau merge cập nhật progress/readiness32 tasks rồi tiếp tục module Vũ.
 
+### Ngoại lệ tiếp quản toàn dự án do Vũ cấp — 13/12/2026
+
+- Agent Vũ được hoàn thiện toàn bộ 32 tasks/shared files của bốn module trên branch tổng hợp, cập nhật tracker theo owner gốc, test/commit/push/PR/merge theo giai đoạn khi đủ DoD; không cần hỏi lại. Quyền này thay giới hạn ownership trước đây cho phần đã bàn giao/không xung đột, không đổi phân công, thiết kế hoặc quyền thành viên khác. Không giao subagent nếu chưa được phép.
+- Fetch/đối chiếu handover trước sửa, bảo toàn authorship và công việc chưa bàn giao; không reset/force push/bypass protection. Tận dụng source đạt acceptance, gom commits/PR chức năng hợp lý, DONE/MERGED theo evidence thật.
+- Được cấu hình MongoDB local27017: demo `order_management`, tests `order_management_test`; khởi động service đã cài, provision seed mẫu11 users/30 products/60 orders idempotent trong đúng hai DB này. Không DB khác, drop/cleanup toàn collection hoặc ghi đè records không thuộc seed/test. Test guard `_test`, xác minh identity, cleanup explicit IDs; secrets/password demo local ngoài Git, không log. Không thêm dependency/tooling.
+- Tiếp tục tới hoàn thành hoặc hết việc an toàn; mọi mandatory DB/HTTP/browser/E2E T01–T22 phải có evidence, SKIP không tính PASS. Chỉ giữ báo cáo tổng hợp ngoài root theo quy định trên.
+
 ## 2. Stack và môi trường
 
 - Node **22.11.0**, npm **10.9.0** (BE yêu cầu chính xác); hai package FE/BE độc lập, dùng npm, giữ lockfiles và engine-strict.

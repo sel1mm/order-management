@@ -29,7 +29,10 @@ const orderSchema = new mongoose.Schema({
   totalAmount: {
     type: Number, required: true, min: 1, max: 19800000000, validate: {
       validator(value) {
-        return safeInteger(value) && value === this.items.reduce((sum, item) => sum + item.subtotal, 0);
+        // Update validators receive a Query, not the hydrated document.
+        const items = this instanceof mongoose.Query ? this.get('items') : this.items;
+        return safeInteger(value) && Array.isArray(items)
+          && value === items.reduce((sum, item) => sum + item.subtotal, 0);
       },
       message: 'Invalid order total.',
     },
