@@ -17,6 +17,7 @@ import NotFoundPage from '../pages/NotFoundPage.jsx';
 import UserLayout from '../layouts/UserLayout.jsx';
 import AdminLayout from '../layouts/AdminLayout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
+import ProfilePage from '../pages/auth/ProfilePage.jsx';
 
 function MenuRoute() {
   const { user } = useAuth();
@@ -42,6 +43,9 @@ export default function AppRoutes() {
       <Route path="/products/:id" element={<ProductDetailPage />} />
       <Route path="/login" element={<LoginPage user={auth.user} onSubmit={async (input) => { const result = await authApi.login(input); auth.login(result); return result; }} />} />
       <Route path="/register" element={<RegisterPage user={auth.user} onSubmit={authApi.register} />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/profile" element={<ProfilePage />} />
+      </Route>
       <Route element={<ProtectedRoute role="USER" />}>
         <Route path="/cart" element={<CartPage />} />
         <Route path="/orders" element={<MyOrdersPage />} />

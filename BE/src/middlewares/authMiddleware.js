@@ -1,11 +1,12 @@
-import { getUserById, verifyAccessToken } from '../services/authService.js';
+import { getUserById, verifyAccessTokenSession } from '../services/authService.js';
 import { appError } from '../utils/appError.js';
 
 async function authenticate(req) {
   const header = req.get('authorization');
   const match = typeof header === 'string' && /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(header);
   if (!match) throw appError(401, 'UNAUTHENTICATED');
-  const user = await getUserById(verifyAccessToken(match[1]));
+  const session = verifyAccessTokenSession(match[1]);
+  const user = await getUserById(session.id, session.version);
   req.actor = { id: user.id, role: user.role };
 }
 

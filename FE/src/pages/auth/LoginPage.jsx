@@ -1,22 +1,14 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import './LoginPage.css';
+import PasswordInput from '../../components/common/PasswordInput.jsx';
 
-export function validateCredentials({ email, password }) {
-  const errors = {};
-  const normalizedEmail = email.trim().toLowerCase();
-  if (normalizedEmail.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(normalizedEmail)) {
-    errors.email = 'Vui lòng nhập email hợp lệ (tối đa 254 ký tự).';
-  }
-  if (password.length < 8 || password.length > 72 || new TextEncoder().encode(password).length > 72) {
-    errors.password = 'Mật khẩu phải từ 8 đến 72 ký tự và tối đa 72 byte UTF-8.';
-  }
-  return errors;
-}
+import { validateCredentials } from '../../utils/authValidation.js';
+export { validateCredentials } from '../../utils/authValidation.js';
 
 export function loginDestination(role, returnTo) {
   if (role === 'ADMIN') return '/admin/orders';
-  return typeof returnTo === 'string' && (/^\/(?:cart|orders)$/.test(returnTo)
+  return typeof returnTo === 'string' && (/^\/(?:cart|orders|profile)$/.test(returnTo)
     || /^\/(?:orders|products)\/[a-f\d]{24}$/i.test(returnTo)) ? returnTo : '/';
 }
 
@@ -51,7 +43,10 @@ export default function LoginPage({ onSubmit, user = null }) {
       setValues({ email: '', password: '' });
       navigate(loginDestination(result.user.role, location.state?.returnTo), { replace: true });
     } catch (failure) {
-      setError(failure?.response?.status === 401
+      if (failure.response?.status === 400) {
+        setErrors(failure.response.data?.errors ?? {});
+        setError(failure.response.data?.message ?? 'Thông tin đăng nhập không hợp lệ. Vui lòng kiểm tra lại.');
+      } else setError(failure?.response?.status === 401
         ? 'Email hoặc mật khẩu không đúng.' : 'Không thể đăng nhập. Vui lòng thử lại.');
     } finally {
       pending.current = false;
@@ -63,11 +58,12 @@ export default function LoginPage({ onSubmit, user = null }) {
     <main className="auth-page" aria-labelledby="login-title">
       <h1 id="login-title">Đăng nhập</h1>
       {location.state?.registered === true && <p className="auth-page__success" role="status">Đăng ký thành công. Vui lòng đăng nhập.</p>}
+      {location.state?.passwordChanged === true && <p className="auth-page__success" role="status">Đã đổi mật khẩu. Vui lòng đăng nhập lại.</p>}
       <form className="auth-page__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         {['email', 'password'].map((name) => (
           <div className="ui-field" key={name}>
             <label htmlFor={`login-${name}`}>{name === 'email' ? 'Email' : 'Mật khẩu'}</label>
-            <input id={`login-${name}`} name={name} className="ui-input" type={name === 'email' ? 'email' : 'password'}
+            <PasswordInput id={`login-${name}`} name={name} className="ui-input" type={name === 'email' ? 'email' : 'password'}
               autoComplete={name === 'email' ? 'username' : 'current-password'} required disabled={submitting}
               value={values[name]} onChange={(event) => setValues({ ...values, [name]: event.target.value })}
               aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `login-${name}-error` : undefined} />

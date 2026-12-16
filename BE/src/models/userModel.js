@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema({
     validate: isValidEmail,
   },
   passwordHash: { type: String, required: true, select: false },
+  authVersion: { type: Number, default: 0, select: false },
   role: { type: String, enum: ['USER', 'ADMIN'], required: true, default: 'USER' },
 }, {
   timestamps: true,

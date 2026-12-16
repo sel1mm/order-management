@@ -71,6 +71,18 @@ npm run dev --prefix FE
 
 Backend có chế độ theo dõi thay đổi bằng `npm run dev --prefix BE`. Build Frontend bằng `npm run build --prefix FE`. Khi triển khai static hosting, cấu hình SPA fallback về `index.html` để truy cập trực tiếp các đường dẫn hoạt động.
 
+## Tài khoản cá nhân
+
+Người dùng USER và ADMIN có thể mở **Hồ sơ** trên thanh điều hướng (`/profile`) để xem email/vai trò, cập nhật họ tên và đổi mật khẩu. Email và vai trò chỉ đọc; Backend lấy tài khoản từ token, không nhận userId từ form.
+
+- `GET /api/auth/me`: xem thông tin tài khoản hiện tại.
+- `PATCH /api/auth/me`: body `{ "name": "Họ tên mới" }`.
+- `PATCH /api/auth/password`: body `{ "currentPassword": "...", "newPassword": "..." }`.
+
+Hai API PATCH yêu cầu Bearer token, từ chối query và các trường body không được khai báo. Họ tên được trim, dài 2–80 đơn vị UTF-16 và không chứa ký tự điều khiển. Email được trim, chuyển chữ thường, tối đa 254 đơn vị UTF-16 và kiểm tra định dạng cơ bản. Mật khẩu dài 8–72 đơn vị UTF-16, tối đa 72 byte UTF-8, không chứa khoảng trắng (kể cả đầu/cuối, tab, xuống dòng) hoặc ký tự điều khiển. Không bắt buộc hoa/thường/số/ký tự đặc biệt. Mật khẩu không được tự động trim. Form đăng ký/đổi mật khẩu kiểm tra xác nhận trùng khớp, hiển thị lỗi theo trường và hỗ trợ ẩn/hiện mật khẩu.
+
+Đổi mật khẩu yêu cầu mật khẩu hiện tại đúng, mật khẩu mới khác mật khẩu cũ. Mật khẩu được hash bcrypt12; cập nhật có điều kiện để ngăn hai lần đổi đồng thời dùng cùng mật khẩu cũ. User có thêm `authVersion` (mặc định 0); JWT chứa version và mọi request có xác thực kiểm tra version với database. Khi đổi mật khẩu, version tăng để vô hiệu hóa tất cả token cũ, bao gồm token cũ chưa có claim version. Không cần migrate dữ liệu hiện có. Người dùng được chuyển về đăng nhập; mật khẩu hiện tại sai trả 400 và giữ phiên. Không có giới hạn số lần đăng nhập sai.
+
 ## Hình minh họa sản phẩm
 
 `FE/public/images/products/` chứa 30 SVG gốc theo tên món seed và `fallback.svg`, được vẽ riêng cho dự án bằng các hình vector đơn giản. Không dùng ảnh, font hoặc tài nguyên bên ngoài. Các hình này được phát hành theo CC0 1.0 (public-domain dedication); không yêu cầu ghi công. Ảnh chỉ mang tính minh họa, không phải ảnh chụp món thực tế.

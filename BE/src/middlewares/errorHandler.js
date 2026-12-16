@@ -1,4 +1,5 @@
 import { AppError } from '../utils/appError.js';
+import { InputValidationError } from '../utils/inputValidationError.js';
 
 const SAFE_HTTP_ERRORS = Object.freeze({
   400: 'Yêu cầu không hợp lệ.',
@@ -23,6 +24,10 @@ export function errorHandler(error, req, res, next) {
       success: false,
       message: error.message,
     });
+  }
+
+  if (error instanceof InputValidationError) {
+    return res.status(400).json({ success: false, message: error.message, errors: error.errors });
   }
 
   // Driver connectivity failures are unavailable, never raw database messages.

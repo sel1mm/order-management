@@ -1,4 +1,5 @@
 const SAFE_ERRORS = Object.freeze({
+  CURRENT_PASSWORD_INVALID: Object.freeze({ status: 400, message: 'Mật khẩu hiện tại không đúng hoặc đã thay đổi. Vui lòng thử lại.' }),
   INVALID_INPUT: Object.freeze({ status: 400, message: 'Yêu cầu không hợp lệ.' }),
   UNAUTHENTICATED: Object.freeze({ status: 401, message: 'Vui lòng đăng nhập.' }),
   INVALID_CREDENTIALS: Object.freeze({ status: 401, message: 'Email hoặc mật khẩu không đúng.' }),

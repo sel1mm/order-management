@@ -14,3 +14,13 @@ export async function getMe(req, res) {
   const user = await authService.getUserById(req.actor.id);
   res.json({ success: true, data: user });
 }
+
+export async function updateMe(req, res) {
+  const user = await authService.updateProfile(req.actor.id, req.body);
+  res.json({ success: true, data: user });
+}
+
+export async function changePassword(req, res) {
+  await authService.changePassword(req.actor.id, req.body);
+  res.json({ success: true, data: null });
+}
