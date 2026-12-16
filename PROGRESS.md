@@ -4,7 +4,9 @@
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
-## FULL SYSTEM UI/UX REDESIGN — DONE / PR PREPARATION (16/12/2026)
+## FULL SYSTEM UI/UX REDESIGN — IN_REVIEW / PR34 OPEN (16/12/2026)
+
+Implementation `bd2beae` pushed on `feature/system-ui-redesign`; review PR https://github.com/sel1mm/order-management/pull/34 targets main. Not merged; no new merge authorization assumed.
 
 Final acceptance: BE62/62, FE26/26, real BrowserRouter179/179 PASS0FAIL0SKIP at360/390/768/1024/1440; build171modules/diff-check PASS. Browser evidence outside repo `extension-4c06a14f-f99c-4971-a0aa-2fbf7b935266/report.json`, screenshots reviewed including mobile/tablet Guest copy/timeline and real-photo detail. Keyboard Enter/Tab/Escape menu, visible focus, quantity +/- and note deletion, actual clipboard exact backend code PASS. Explicit cleanup13orders/14products/2users0remaining; demo11/30/61 full-record SHA256 unchanged. No BE/API/schema/auth/context/hooks/guards/dependency/asset changes. Earlier failures/pending notes below are run history superseded by final evidence; not a WCAG or cross-browser audit. Review required, not merged.
 
