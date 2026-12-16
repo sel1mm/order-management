@@ -4,6 +4,10 @@
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
+## VOUCHERS — IN_PROGRESS (17/12/2026)
+
+User approved implementation with defaults: admin CRUD/enable/disable, percent/fixed discounts, dates, optional usage cap; USER and Guest apply at cart, backend revalidates/prices checkout. Current branch `test` at `c735273`; implementation adds Voucher model/service/routes, order snapshots and cart/admin UI. No tests run or acceptance/merge claimed. Manual review and completion evidence remain pending.
+
 ## Optional order features parked — MERGED / PR35 (16/12/2026)
 
 PR https://github.com/sel1mm/order-management/pull/35 merged normally as `ccdee68570e3fe9655f3406e8bde55ccd19c0e89`, source `35ad558`; Vũ authorized merge when eligible. GitHub CLEAN/MERGEABLE, unchanged accepted head/base, no configured CI checks or bypass. Post-merge main build168modules PASS; runtime identical to accepted head, full suites not rerun post-merge. Statistics/reorder remain parked until explicit uncomment request.

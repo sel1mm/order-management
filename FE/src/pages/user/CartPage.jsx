@@ -5,6 +5,7 @@ import { getProduct } from '../../api/productApi.js';
 import { readAttempt, saveAttempt, clearAttempt } from '../../contexts/checkoutAttemptStorage.js';
 import { createOrder, createGuestOrder } from '../../api/orderApi.js';
 import { createGuestToken, saveGuestOrder } from '../../contexts/guestOrderStorage.js';
+import { previewVoucher } from '../../api/voucherApi.js';
 import { useCart } from '../../contexts/CartContext.jsx';
 import OrderItemsForm from '../../components/orders/OrderItemsForm.jsx';
 import OrderSummary from '../../components/orders/OrderSummary.jsx';
@@ -56,6 +57,9 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
     }));
   }, [items]);
   const [note, setNote] = useState('');
+  const [voucherCode, setVoucherCode] = useState('');
+  const [voucherPreview, setVoucherPreview] = useState(null);
+  const [voucherBusy, setVoucherBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const noteId = useId();
@@ -63,6 +67,15 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
     && Number.isSafeInteger(Number(item.quantity)) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99 && (item.note ?? '').trim().length <= 200);
   const summaryItems = valid ? draftItems.map((item) => ({ ...item, subtotal: item.unitPrice * Number(item.quantity) })) : [];
   const totalAmount = summaryItems.reduce((sum, item) => sum + item.subtotal, 0);
+
+  async function applyVoucher() {
+    setVoucherBusy(true); setError(''); setVoucherPreview(null);
+    try {
+      const result = await previewVoucher(voucherCode.trim(), totalAmount);
+      setVoucherCode(result.code); setVoucherPreview(result); setMessage('Đã áp dụng voucher. Mức giảm sẽ được kiểm tra lại khi gửi đơn.');
+    } catch (failure) { setError(failure.response?.data?.message || 'Không áp dụng được voucher.'); }
+    finally { setVoucherBusy(false); }
+  }
 
   function applyDraft(event) {
     event.preventDefault();
@@ -97,6 +110,9 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
       return;
     }
     if (note.length > 500) { setError('Ghi chú tối đa 500 ký tự.'); return; }
+    if (voucherCode.trim() && (!voucherPreview || voucherPreview.subtotal !== totalAmount || voucherPreview.code !== voucherCode.trim().toUpperCase())) {
+      setError('Hãy áp dụng lại voucher sau khi thay đổi mã hoặc tổng tiền.'); return;
+    }
     const current = draftItems.map((item) => ({ ...item, product: products.find((product) => product.id === item.productId) }));
     if (current.some((item) => !item.product?.isActive || !item.product.isAvailable)) {
       setError('Món không còn khả dụng. Hãy bỏ hoặc thay món trước khi gửi.'); return;
@@ -108,7 +124,7 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
     if (existingAttempt) { setAttempt(existingAttempt); setError('Lần đặt trước chưa rõ kết quả. Hãy thử lại lần đặt đó trước khi đặt mới.'); return; }
     const next = { version: 1, idempotencyKey: crypto.randomUUID(), createdAt: Date.now(), ...(guest ? { guestToken: createGuestToken() } : {}), payload: {
       items: draftItems.map(({ productId, quantity, note: itemNote }) => ({ productId, quantity: Number(quantity), note: itemNote?.trim() ?? '' })),
-      note: note.trim(), expectedTotalAmount: totalAmount,
+      note: note.trim(), expectedTotalAmount: totalAmount, ...(voucherPreview ? { voucherCode: voucherPreview.code } : {}),
     } };
     setAttempt(next);
     if (!saveAttempt(identity, next)) setRecoveryWarning('Không thể lưu lần đặt này trên trình duyệt. Đừng đóng hoặc tải lại trang khi chưa rõ kết quả.');
@@ -157,7 +173,12 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
       <label className="ui-field" htmlFor={noteId}>Ghi chú (tối đa 500 ký tự)</label>
       <textarea id={noteId} className="ui-input cart-page__note" value={note} maxLength={500} disabled={submitting}
         onChange={(event) => setNote(event.target.value)} />
-      {valid ? <OrderSummary items={summaryItems} totalAmount={totalAmount} note={note} priceSource="preview" />
+      <label className="ui-field" htmlFor="cart-voucher-code">Mã voucher</label>
+      <div className="cart-page__voucher"><input id="cart-voucher-code" className="ui-input" value={voucherCode} maxLength={32} disabled={submitting || voucherBusy}
+        onChange={(event) => { setVoucherCode(event.target.value.toUpperCase()); setVoucherPreview(null); }} />
+        <button type="button" className="ui-button" disabled={submitting || voucherBusy || !voucherCode.trim() || !valid} onClick={applyVoucher}>{voucherBusy ? 'Đang kiểm tra…' : 'Áp dụng mã'}</button></div>
+      {voucherPreview && voucherPreview.subtotal !== totalAmount && <p role="status">Tổng giỏ đã thay đổi; áp dụng lại voucher để cập nhật mức giảm.</p>}
+      {valid ? <OrderSummary items={summaryItems} subtotalAmount={totalAmount} discountAmount={voucherPreview?.subtotal === totalAmount ? voucherPreview.discountAmount : 0} voucher={voucherPreview?.subtotal === totalAmount ? voucherPreview : null} totalAmount={totalAmount - (voucherPreview?.subtotal === totalAmount ? voucherPreview.discountAmount : 0)} note={note} priceSource="preview" />
         : <p role="alert">Số lượng chưa hợp lệ. Chưa thể tính tổng dự kiến.</p>}
       <div className="cart-page__actions">
         <button type="submit" className="ui-button ui-button--secondary" disabled={submitting}>Cập nhật giỏ</button>

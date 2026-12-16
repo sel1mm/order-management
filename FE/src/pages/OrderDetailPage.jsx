@@ -91,7 +91,7 @@ export default function OrderDetailPage({ mode }) {
     {loading ? <p role="status">Đang tải...</p> : order && <>
       <StatusBadge status={order.status} /><p>Ngày tạo: {new Date(order.createdAt).toLocaleString('vi-VN')}</p>
       {admin && <p>Khách: {order.customerType === 'GUEST' ? 'Khách vãng lai' : order.customer?.name ?? 'Tài khoản không còn tồn tại'} {order.customer?.email && `· ${order.customer.email}`}</p>}
-      <OrderSummary items={order.items} totalAmount={order.totalAmount} note={order.note} />
+      <OrderSummary items={order.items} totalAmount={order.totalAmount} subtotalAmount={order.subtotalAmount} discountAmount={order.discountAmount} voucher={order.voucher} note={order.note} />
       {!admin && order.id === id && <>
         <p role="status">{order.status === 'PENDING' ? 'Đang chờ cửa hàng xác nhận. Trạng thái được cập nhật tự động.' : 'Đã dừng tự động theo dõi.'} {tracking.updatedAt && `Dữ liệu cập nhật: ${new Date(tracking.updatedAt).toLocaleTimeString('vi-VN')}`}</p>
         {tracking.error && <p role="status">{tracking.error}</p>}

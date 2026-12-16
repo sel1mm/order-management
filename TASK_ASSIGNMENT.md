@@ -46,6 +46,10 @@ Branch `feature/vu-advanced-order-management` from actual main ff2f65f; all orig
 
 Tracker total46 approved tasks; API/page counts reflect actual PR29 baseline: final19 business APIs+health/12pages, not stale17/11. Acceptance per DESIGN advanced contract and latest user request.
 
+## VOUCHERS — approved by user (17/12/2026)
+
+Latest user authorization permits cross-module voucher implementation using the defaults recorded in DESIGN: admin CRUD and enable/disable, percentage/fixed discounts, validity window and optional usage limit, USER/Guest cart application and backend-priced order snapshots. Add Voucher Management page and `/admin/vouchers`, authenticated admin CRUD API plus public code validation API, and order subtotal/discount/payable snapshots. No dependency; add `vouchers` collection. Implementation status and evidence are tracked in PROGRESS; this authorization does not imply test/merge completion.
+
 ## 1. Team overview
 
 | Thành viên | Module / branch | Frontend | Backend / API | Độ khó, khối lượng tương đối | Dependencies |

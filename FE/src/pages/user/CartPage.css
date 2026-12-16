@@ -25,3 +25,6 @@
 .cart-page__actions button {
   min-height: 44px;
 }
+.cart-page__voucher { display: flex; gap: var(--spacing-sm, 8px); align-items: end; margin-block: var(--spacing-md, 12px); }
+.cart-page__voucher .ui-input { flex: 1; min-width: 0; }
+@media (max-width: 480px) { .cart-page__voucher { align-items: stretch; flex-direction: column; } }

@@ -29,8 +29,8 @@ export function validateOrderVersion(body) {
 }
 
 export function validateOrderInput(body, { editing = false } = {}) {
-  const keys = ['items', 'note', 'expectedTotalAmount', ...(editing ? ['version'] : [])];
-  exactObject(body, keys, editing ? keys : ['items', 'expectedTotalAmount']);
+  const keys = ['items', 'note', 'voucherCode', 'expectedTotalAmount', ...(editing ? ['version'] : [])];
+  exactObject(body, keys, editing ? ['items', 'note', 'expectedTotalAmount', 'version'] : ['items', 'expectedTotalAmount']);
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 20) reject();
   const ids = new Set();
   const items = body.items.map((item) => {
@@ -45,7 +45,10 @@ export function validateOrderInput(body, { editing = false } = {}) {
   });
   if (!Number.isSafeInteger(body.expectedTotalAmount) || body.expectedTotalAmount <= 0) reject();
   if (Object.hasOwn(body, 'note') && (typeof body.note !== 'string' || body.note.trim().length > 500)) reject();
+  if (Object.hasOwn(body, 'voucherCode') && body.voucherCode !== null
+    && (typeof body.voucherCode !== 'string' || !/^[A-Za-z0-9_-]{3,32}$/.test(body.voucherCode.trim()))) reject();
   const result = { items, note: body.note?.trim() ?? '', expectedTotalAmount: body.expectedTotalAmount };
+  if (body.voucherCode) result.voucherCode = body.voucherCode.trim().toUpperCase();
   if (editing) result.version = validateOrderVersion({ version: body.version }).version;
   return result;
 }

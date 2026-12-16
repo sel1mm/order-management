@@ -16,6 +16,7 @@ import OrderDetailPage from '../pages/OrderDetailPage.jsx';
 import OrderManagementPage from '../pages/admin/OrderManagementPage.jsx';
 import { getAdminOrders } from '../api/orderApi.js';
 import ProductManagementPage from '../pages/admin/ProductManagementPage.jsx';
+import VoucherManagementPage from '../pages/admin/VoucherManagementPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import UserLayout from '../layouts/UserLayout.jsx';
 import AdminLayout from '../layouts/AdminLayout.jsx';
@@ -61,6 +62,7 @@ export default function AppRoutes() {
     </Route>
     <Route element={<ProtectedRoute role="ADMIN" />}><Route element={<AdminLayout />}>
       <Route path="/admin/products" element={<ProductManagementPage />} />
+      <Route path="/admin/vouchers" element={<VoucherManagementPage />} />
       <Route path="/admin/orders" element={<OrderManagementPage loadOrders={getAdminOrders} />} />
       <Route path="/admin/orders/:id" element={<OrderDetailPage key="admin" mode="admin" />} />
     </Route></Route>

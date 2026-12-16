@@ -11,6 +11,8 @@ const SAFE_ERRORS = Object.freeze({
   ORDER_CONFLICT: Object.freeze({ status: 409, message: 'Đơn đã thay đổi hoặc không còn chờ xác nhận. Vui lòng tải lại.' }),
   PRICE_CHANGED: Object.freeze({ status: 409, message: 'Giá món đã thay đổi. Vui lòng tải lại menu và kiểm tra tổng tiền.' }),
   PRODUCT_UNAVAILABLE: Object.freeze({ status: 409, message: 'Món ăn hiện không khả dụng.' }),
+  VOUCHER_INVALID: Object.freeze({ status: 400, message: 'Mã voucher không hợp lệ, đã hết hạn hoặc hết lượt sử dụng.' }),
+  VOUCHER_CODE_EXISTS: Object.freeze({ status: 409, message: 'Mã voucher đã được sử dụng.' }),
 });
 
 export class AppError extends Error {

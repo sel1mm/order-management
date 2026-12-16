@@ -46,6 +46,13 @@ Baseline thực tế ff2f65f gồm PR29 Auth profile (18 business APIs, 11 pages
 - GET `/api/orders/my-orders/statistics` USER only before dynamic ID; `/orders/statistics` USER route/nav. Strict period7d/30d/90d/12m or paired custom YYYY-MM-DD≤366days; Asia/Ho_Chi_Minh inclusive start/exclusive end. Ownership/time $match first, facet status/confirmed summary/day or month series/top5 snapshot product IDs with deterministic name and stable tie ordering. No current Product lookup; zero safe. UI label Tổng giá trị đơn đã xác nhận, accessible HTML/CSS charts, no dependency.
 - Acceptance: recovered regression2530f2f against advanced runtime, new unit/Mongo concurrency/index/analytics/storage/polling/timeline, real BrowserRouter360/390/1440. Mandatory FAIL/SKIP block merge; archive before cleanup and repeat all6 advanced + legacy smoke. Demo read-only except approved index, test writes only guarded test DB explicit IDs.
 
+## VOUCHERS — approved by user (17/12/2026)
+
+- ADMIN quản lý voucher tại `/admin/vouchers`: tạo, xem danh sách, sửa, xóa mềm và bật/tắt. Mã duy nhất, chuẩn hóa uppercase; loại giảm `PERCENT` hoặc `FIXED`; giá trị hợp lệ, ngày bắt đầu/kết thúc, giới hạn lượt dùng tùy chọn.
+- Khách USER và Guest nhập mã tại giỏ. `POST /api/vouchers/validate` chỉ trả preview giảm giá cho subtotal; không giữ chỗ/lượt dùng. Khi tạo đơn, backend tự kiểm tra lại hiệu lực và tính số tiền giảm, giữ tổng phải trả tối thiểu 1 VND; client chỉ gửi mã cùng subtotal món dự kiến, không gửi discount/payable làm nguồn tin cậy.
+- Một voucher cho mỗi đơn, không cộng dồn. `totalAmount` lưu số phải trả; order lưu subtotal, discount và snapshot mã/loại/giá trị voucher để lịch sử không đổi khi voucher được sửa hoặc vô hiệu hóa. Admin giới hạn lượt dùng bằng bộ đếm nguyên tử; lỗi tạo đơn phải hoàn lại lượt giữ chỗ. Lượt đã dùng không tự hoàn khi đơn bị hủy/từ chối. Xóa voucher là soft delete để giữ quan hệ lịch sử.
+- Không thêm dependency. Phạm vi này bổ sung collection `vouchers`, một endpoint validate công khai và bốn endpoint ADMIN (list/create/update/soft-delete); UI tiếng Việt. Các quy định lịch sử phía dưới ghi 3 collections/16 endpoints/không giảm giá được thay thế trong scope đã duyệt này.
+
 ## 1. Tổng quan, yêu cầu và phạm vi
 
 ### 1.1. Yêu cầu gốc và cách đáp ứng

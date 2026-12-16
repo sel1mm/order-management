@@ -38,11 +38,22 @@ const orderSchema = new mongoose.Schema({
       validator(value) {
         // Update validators receive a Query, not the hydrated document.
         const items = this instanceof mongoose.Query ? this.get('items') : this.items;
-        return safeInteger(value) && Array.isArray(items)
-          && value === items.reduce((sum, item) => sum + item.subtotal, 0);
+        const subtotal = this instanceof mongoose.Query ? this.get('subtotalAmount') : this.subtotalAmount;
+        const discount = this instanceof mongoose.Query ? this.get('discountAmount') : this.discountAmount;
+        const itemTotal = Array.isArray(items) ? items.reduce((sum, item) => sum + item.subtotal, 0) : 0;
+        const actualSubtotal = Number.isSafeInteger(subtotal) ? subtotal : itemTotal;
+        return safeInteger(value) && actualSubtotal === itemTotal
+          && value === actualSubtotal - (discount ?? 0);
       },
       message: 'Invalid order total.',
     },
+  },
+  subtotalAmount: { type: Number, min: 1, validate: safeInteger },
+  discountAmount: { type: Number, min: 0, default: 0, validate: safeInteger },
+  voucher: {
+    code: { type: String, trim: true, uppercase: true, maxlength: 32 },
+    discountType: { type: String, enum: ['PERCENT', 'FIXED'] },
+    discountValue: { type: Number, min: 1, validate: safeInteger },
   },
   status: { type: String, required: true, enum: ORDER_STATUSES, default: 'PENDING' },
   note: { type: String, trim: true, maxlength: 500, default: '' },

@@ -8,6 +8,7 @@ import { paginate } from '../utils/pagination.js';
 import Product from '../models/productModel.js';
 import { appError } from '../utils/appError.js';
 import User from '../models/userModel.js';
+import { reserveVoucher, releaseVoucher, calculateDiscount } from './voucherService.js';
 import { isOrderId, validateOrderInput, validateOrderVersion, validateOrderStatus } from '../validators/orderValidator.js';
 
 function requireAdmin(actor) {
@@ -99,7 +100,24 @@ async function priceItems(input) {
   const totalAmount = items.reduce((sum, item) => sum + item.subtotal, 0);
   if (!Number.isSafeInteger(totalAmount) || totalAmount <= 0) throw appError(400, 'INVALID_INPUT');
   if (input.expectedTotalAmount !== totalAmount) throw appError(409, 'PRICE_CHANGED');
-  return { items, totalAmount, note: input.note };
+  return { items, subtotalAmount: totalAmount, note: input.note };
+}
+
+async function priceOrder(input) {
+  const priced = await priceItems(input);
+  const discount = await reserveVoucher(input.voucherCode, priced.subtotalAmount);
+  return { ...priced, ...discount };
+}
+
+async function createPricedOrder(values) {
+  const reservationId = values.reservationId;
+  delete values.reservationId;
+  try { return await insertOrder(values); }
+  catch (error) {
+    // Release only definite failed inserts; an unknown DB outcome must keep the reservation.
+    if (error.name === 'ValidationError' || error.code === 11000) await releaseVoucher(reservationId);
+    throw error;
+  }
 }
 
 async function insertOrder(values) {
@@ -133,7 +151,7 @@ export async function createGuestOrder(body, key, token) {
   const existing = await replay();
   if (existing) return existing;
   try {
-    return await insertOrder({ ...await priceItems(input), customerType: 'GUEST', guestTokenHash, guestIdempotencyKey, requestFingerprint, status: 'PENDING' });
+    return await createPricedOrder({ ...await priceOrder(input), customerType: 'GUEST', guestTokenHash, guestIdempotencyKey, requestFingerprint, status: 'PENDING' });
   } catch (error) {
     if (error.code !== 11000 || error.keyPattern?.guestTokenHash !== 1 || error.keyPattern?.guestIdempotencyKey !== 1) throw error;
     const winner = await replay();
@@ -153,7 +171,7 @@ export async function createOrder(actor, body, key) {
   requireUser(actor);
   const input = validateOrderInput(body);
   const idempotencyKey = validateIdempotencyKey(key);
-  if (!idempotencyKey) return insertOrder({ ...await priceItems(input), userId: actor.id, status: 'PENDING' });
+  if (!idempotencyKey) return createPricedOrder({ ...await priceOrder(input), userId: actor.id, status: 'PENDING' });
   const requestFingerprint = orderFingerprint(input);
   const replay = async () => {
     const existing = await Order.findOne({ userId: actor.id, idempotencyKey }).select('+requestFingerprint');
@@ -165,7 +183,7 @@ export async function createOrder(actor, body, key) {
   const existing = await replay();
   if (existing) return existing;
   try {
-    return await insertOrder({ ...await priceItems(input), userId: actor.id, status: 'PENDING', idempotencyKey, requestFingerprint });
+    return await createPricedOrder({ ...await priceOrder(input), userId: actor.id, status: 'PENDING', idempotencyKey, requestFingerprint });
   } catch (error) {
     if (error.code !== 11000 || error.keyPattern?.userId !== 1 || error.keyPattern?.idempotencyKey !== 1
       || Object.keys(error.keyPattern).length !== 2) throw error;
@@ -224,6 +242,14 @@ export async function updateMyOrder(actor, id, body) {
   const order = await getMyOrder(actor, id);
   checkPending(order, input.version);
   const values = await priceItems(input);
+  if (order.voucher?.code) {
+    values.voucher = order.voucher;
+    values.discountAmount = calculateDiscount(order.voucher, values.subtotalAmount);
+    values.totalAmount = values.subtotalAmount - values.discountAmount;
+  } else {
+    values.discountAmount = 0;
+    values.totalAmount = values.subtotalAmount;
+  }
   const updated = await Order.findOneAndUpdate(
     { _id: id, userId: actor.id, status: 'PENDING', __v: input.version },
     { $set: values, $inc: { __v: 1 } },

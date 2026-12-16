@@ -25,6 +25,7 @@ export default function Navbar() {
         {authenticated && user.role === 'ADMIN' ? <>
           <NavLink to="/admin/orders">Quản lý đơn</NavLink>
           <NavLink to="/admin/products">Quản lý món</NavLink>
+          <NavLink to="/admin/vouchers">Voucher</NavLink>
         </> : <>
           <NavLink to="/" end>Thực đơn</NavLink>
           <NavLink to="/cart">Giỏ ({itemCount})</NavLink>
