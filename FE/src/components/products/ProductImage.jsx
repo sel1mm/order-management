@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 export default function ProductImage({ src, alt, className = '', ...props }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
-  let safeSource = /^\/images\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(src ?? '');
+  let safeSource = /^\/images\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:svg|jpg|jpeg|png|webp)$/.test(src ?? '');
   if (!safeSource && src) {
     try {
       const url = new URL(src);

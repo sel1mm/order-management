@@ -7,6 +7,7 @@ import Product from '../src/models/productModel.js';
 import Order from '../src/models/orderModel.js';
 
 export function assertSeedUri(uri) {
+  if (process.env.NODE_ENV === 'production') throw new Error('Không seed trong production.');
   let parsed;
   try { parsed = new URL(uri); } catch { throw new Error('Seed yêu cầu MongoDB local được cho phép.'); }
   if (parsed.protocol !== 'mongodb:' || !['localhost', '127.0.0.1'].includes(parsed.hostname)
@@ -36,7 +37,7 @@ export async function seedDemo({ uri, password }) {
     const products = [...foods, ...drinks].map((name, index) => ({
       _id: id('02', index), name, description: `Món demo: ${name}`, category: index < 15 ? 'FOOD' : 'DRINK',
       price: index < 15 ? 35000 + (index % 5) * 5000 : 15000 + (index % 5) * 5000,
-      imageUrl: `/images/products/${imageNames[index]}.svg`, isActive: true, isAvailable: index !== 14 && index !== 29,
+      imageUrl: `/images/products/${imageNames[index]}.jpg`, isActive: true, isAvailable: index !== 14 && index !== 29,
     }));
     // Preflight collisions before any write; only verified seed product images may change.
     for (const user of users) {
@@ -61,20 +62,28 @@ export async function seedDemo({ uri, password }) {
       const existing = await Order.findById(order._id);
       if (existing && (String(existing.userId) !== String(order.userId) || existing.note !== order.note)) throw new Error('Seed order collision; không ghi đè.');
     }
-    for (const user of users) if (!await User.exists({ _id: user._id })) await User.create({ ...user, passwordHash: await bcrypt.hash(password, 12) });
+    for (const user of users) {
+      const existing = await User.findById(user._id).select('+passwordHash');
+      if (!existing) await User.create({ ...user, passwordHash: await bcrypt.hash(password, 12) });
+      else if (!await bcrypt.compare(password, existing.passwordHash)) {
+        // Only preflight-verified local DEMO identities; preserve all other fields.
+        await User.collection.updateOne({ _id: user._id, email: user.email, role: user.role,
+          passwordHash: existing.passwordHash }, { $set: { passwordHash: await bcrypt.hash(password, 12) } });
+      }
+    }
     for (const product of products) {
       if (!await Product.exists({ _id: product._id })) await Product.create(product);
       else {
         // Native collection update deliberately preserves timestamps and every other field.
         await Product.collection.updateOne({
           _id: product._id, name: product.name, description: product.description,
-          category: product.category, imageUrl: { $ne: product.imageUrl },
+          category: product.category, imageUrl: `/images/products/${imageNames[products.indexOf(product)]}.svg`,
         }, { $set: { imageUrl: product.imageUrl } });
       }
     }
     for (const order of orders) if (!await Order.exists({ _id: order._id })) await Order.create(order);
     const counts = { users: await User.countDocuments({ _id: { $in: users.map((entry) => entry._id) } }), products: await Product.countDocuments({ _id: { $in: products.map((entry) => entry._id) } }), orders: await Order.countDocuments({ _id: { $in: orders.map((entry) => entry._id) } }) };
-    console.log(JSON.stringify({ database: 'order_management', seedOwned: counts, policy: 'insert missing; update verified seed product images only; no deletes' }));
+    console.log(JSON.stringify({ database: 'order_management', seedOwned: counts, policy: 'insert missing; update verified local DEMO password hashes and legacy seed images only; no deletes' }));
     return counts;
   } finally { await mongoose.disconnect(); }
 }

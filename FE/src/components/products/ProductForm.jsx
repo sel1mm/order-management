@@ -37,14 +37,14 @@ export function validateProductForm(values) {
     || Number(priceText) < 1 || Number(priceText) > 10000000) {
     errors.price = 'Giá phải là số nguyên từ 1 đến 10.000.000 ₫.';
   }
-  if (imageUrl && !/^\/images\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(imageUrl)) {
+  if (imageUrl && !/^\/images\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:svg|jpg|jpeg|png|webp)$/.test(imageUrl)) {
     try {
       const url = new URL(imageUrl);
       if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
-        errors.imageUrl = 'Ảnh phải là HTTPS hoặc /images/products/ten-anh.svg.';
+        errors.imageUrl = 'Ảnh phải là HTTPS hoặc /images/products/ten-anh.jpg (hoặc svg/png/webp).';
       }
     } catch {
-      errors.imageUrl = 'Ảnh phải là HTTPS hoặc /images/products/ten-anh.svg.';
+      errors.imageUrl = 'Ảnh phải là HTTPS hoặc /images/products/ten-anh.jpg (hoặc svg/png/webp).';
     }
   }
   if (typeof values.isAvailable !== 'boolean') errors.isAvailable = 'Tình trạng bán không hợp lệ.';
@@ -153,7 +153,7 @@ export default function ProductForm({
       </div>
 
       <div className="ui-field">
-        <label htmlFor="product-form-imageUrl">Ảnh HTTPS hoặc /images/products/ten-anh.svg (không bắt buộc)</label>
+        <label htmlFor="product-form-imageUrl">Ảnh HTTPS hoặc /images/products/ten-anh.jpg (hoặc svg/png/webp) (không bắt buộc)</label>
         <input className="ui-input" type="text" autoComplete="url" maxLength={2048}
           {...fieldProps('imageUrl')} value={values.imageUrl} onChange={updateField} />
         {renderFieldError('imageUrl')}
