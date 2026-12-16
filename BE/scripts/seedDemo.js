@@ -18,6 +18,7 @@ export function assertSeedUri(uri) {
 const id = (type, index) => new mongoose.Types.ObjectId(`d3e02026${type}${index.toString(16).padStart(14, '0')}`);
 const foods = ['Cơm gà', 'Cơm sườn', 'Phở bò', 'Bún chả', 'Bánh mì', 'Mì xào', 'Bún bò', 'Cơm cá', 'Gỏi cuốn', 'Chả giò', 'Bánh cuốn', 'Xôi gà', 'Cháo thịt', 'Bún thịt nướng', 'Cơm chay'];
 const drinks = ['Trà đào', 'Trà chanh', 'Cà phê đen', 'Cà phê sữa', 'Nước cam', 'Sinh tố xoài', 'Trà sen', 'Sữa đậu nành', 'Nước dừa', 'Trà sữa', 'Cacao', 'Sữa tươi', 'Nước chanh', 'Trà gừng', 'Nước suối'];
+const imageNames = ['com-ga', 'com-suon', 'pho-bo', 'bun-cha', 'banh-mi', 'mi-xao', 'bun-bo', 'com-ca', 'goi-cuon', 'cha-gio', 'banh-cuon', 'xoi-ga', 'chao-thit', 'bun-thit-nuong', 'com-chay', 'tra-dao', 'tra-chanh', 'ca-phe-den', 'ca-phe-sua', 'nuoc-cam', 'sinh-to-xoai', 'tra-sen', 'sua-dau-nanh', 'nuoc-dua', 'tra-sua', 'cacao', 'sua-tuoi', 'nuoc-chanh', 'tra-gung', 'nuoc-suoi'];
 
 export async function seedDemo({ uri, password }) {
   assertSeedUri(uri);
@@ -35,16 +36,17 @@ export async function seedDemo({ uri, password }) {
     const products = [...foods, ...drinks].map((name, index) => ({
       _id: id('02', index), name, description: `Món demo: ${name}`, category: index < 15 ? 'FOOD' : 'DRINK',
       price: index < 15 ? 35000 + (index % 5) * 5000 : 15000 + (index % 5) * 5000,
-      imageUrl: '', isActive: true, isAvailable: index !== 14 && index !== 29,
+      imageUrl: `/images/products/${imageNames[index]}.svg`, isActive: true, isAvailable: index !== 14 && index !== 29,
     }));
-    // Preflight collisions before any write; existing records are never overwritten.
+    // Preflight collisions before any write; only verified seed product images may change.
     for (const user of users) {
       const existing = await User.findOne({ $or: [{ _id: user._id }, { email: user.email }] });
       if (existing && (String(existing._id) !== String(user._id) || existing.email !== user.email || existing.role !== user.role)) throw new Error('Seed user collision; không ghi đè.');
     }
     for (const product of products) {
       const existing = await Product.findById(product._id);
-      if (existing && existing.description !== product.description) throw new Error('Seed product collision; không ghi đè.');
+      if (existing && (existing.name !== product.name || existing.description !== product.description
+        || existing.category !== product.category)) throw new Error('Seed product collision; không ghi đè.');
     }
     const orders = Array.from({ length: 60 }, (_, index) => {
       const product = products[index % 14];
@@ -60,10 +62,19 @@ export async function seedDemo({ uri, password }) {
       if (existing && (String(existing.userId) !== String(order.userId) || existing.note !== order.note)) throw new Error('Seed order collision; không ghi đè.');
     }
     for (const user of users) if (!await User.exists({ _id: user._id })) await User.create({ ...user, passwordHash: await bcrypt.hash(password, 12) });
-    for (const product of products) if (!await Product.exists({ _id: product._id })) await Product.create(product);
+    for (const product of products) {
+      if (!await Product.exists({ _id: product._id })) await Product.create(product);
+      else {
+        // Native collection update deliberately preserves timestamps and every other field.
+        await Product.collection.updateOne({
+          _id: product._id, name: product.name, description: product.description,
+          category: product.category, imageUrl: { $ne: product.imageUrl },
+        }, { $set: { imageUrl: product.imageUrl } });
+      }
+    }
     for (const order of orders) if (!await Order.exists({ _id: order._id })) await Order.create(order);
     const counts = { users: await User.countDocuments({ _id: { $in: users.map((entry) => entry._id) } }), products: await Product.countDocuments({ _id: { $in: products.map((entry) => entry._id) } }), orders: await Order.countDocuments({ _id: { $in: orders.map((entry) => entry._id) } }) };
-    console.log(JSON.stringify({ database: 'order_management', seedOwned: counts, policy: 'insert missing only; no overwrites or deletes' }));
+    console.log(JSON.stringify({ database: 'order_management', seedOwned: counts, policy: 'insert missing; update verified seed product images only; no deletes' }));
     return counts;
   } finally { await mongoose.disconnect(); }
 }

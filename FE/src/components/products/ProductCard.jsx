@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import ProductImage from './ProductImage.jsx';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import './ProductCard.css';
 
@@ -9,14 +10,9 @@ export default function ProductCard({
   onAdd,
   onLogin,
   onManage,
+  hideActions = false,
 }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = product.imageUrl ?? '';
   const isAvailable = product.isActive === true && product.isAvailable === true;
-
-  useEffect(() => {
-    setImageFailed(false);
-  }, [imageUrl]);
 
   function handleAdd() {
     if (role === 'USER' && isAvailable && onAdd) onAdd(product);
@@ -25,23 +21,21 @@ export default function ProductCard({
   return (
     <article className="product-card" aria-labelledby={`product-card-${product.id}-name`}>
       <div className="product-card__image-frame">
-        {imageUrl && !imageFailed
-          ? <img className="product-card__image" src={imageUrl} alt={product.name} loading="lazy"
-            onError={() => setImageFailed(true)} />
-          : <div className="product-card__image-fallback" role="img" aria-label={`Chưa có ảnh cho ${product.name}`}>
-            Chưa có ảnh
-          </div>}
+        <Link to={`/products/${product.id}`} aria-label={`Chi tiết ${product.name}`}>
+          <ProductImage className="product-card__image" src={product.imageUrl} alt={product.name} />
+        </Link>
       </div>
 
       <div className="product-card__content">
-        <h3 className="product-card__name" id={`product-card-${product.id}-name`}>{product.name}</h3>
+        <h3 className="product-card__name" id={`product-card-${product.id}-name`}><Link to={`/products/${product.id}`}>{product.name}</Link></h3>
+        <p className="product-card__category">{product.category === 'FOOD' ? 'Đồ ăn' : 'Đồ uống'}</p>
         {product.description && <p className="product-card__description">{product.description}</p>}
         <p className="product-card__price">{formatCurrency(product.price)}</p>
         <p className={`product-card__availability${isAvailable ? '' : ' product-card__availability--paused'}`}>
           {isAvailable ? 'Còn bán' : product.isActive ? 'Tạm ngừng bán' : 'Đã ngừng kinh doanh'}
         </p>
 
-        {role === 'USER' && <div className="product-card__actions">
+        {!hideActions && role === 'USER' && <div className="product-card__actions">
           <button className="ui-button ui-button--primary" type="button" onClick={handleAdd}
             disabled={!isAvailable || !onAdd}>
             Thêm vào giỏ

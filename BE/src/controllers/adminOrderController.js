@@ -1,7 +1,7 @@
 import * as orders from '../services/orderService.js';
 
 export async function getAdminOrders(req, res) {
-  res.json({ success: true, data: await orders.getAdminOrders(req.actor, { status: req.query.status }) });
+  res.json({ success: true, ...await orders.getAdminOrders(req.actor, req.query) });
 }
 export async function getAdminOrder(req, res) {
   res.json({ success: true, data: await orders.getAdminOrder(req.actor, req.params.id) });

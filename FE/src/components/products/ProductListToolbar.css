@@ -1,0 +1,5 @@
+.product-list-toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-block: 1.5rem; }
+.product-list-toolbar .ui-field { flex: 1 1 150px; min-width: 0; }
+.product-list-pagination { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: center; margin-block: 1.5rem; }
+.product-image--thumbnail { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.product-image--preview { width: 160px; height: 120px; object-fit: cover; border-radius: 8px; }

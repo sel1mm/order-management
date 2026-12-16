@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './ProductForm.css';
+import ProductImage from './ProductImage.jsx';
+import './ProductListToolbar.css';
 
 const emptyValues = {
   name: '',
@@ -35,14 +37,14 @@ export function validateProductForm(values) {
     || Number(priceText) < 1 || Number(priceText) > 10000000) {
     errors.price = 'Giá phải là số nguyên từ 1 đến 10.000.000 ₫.';
   }
-  if (imageUrl) {
+  if (imageUrl && !/^\/images\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(imageUrl)) {
     try {
       const url = new URL(imageUrl);
       if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
-        errors.imageUrl = 'Ảnh phải dùng đường dẫn HTTPS hợp lệ.';
+        errors.imageUrl = 'Ảnh phải là HTTPS hoặc /images/products/ten-anh.svg.';
       }
     } catch {
-      errors.imageUrl = 'Ảnh phải dùng đường dẫn HTTPS hợp lệ.';
+      errors.imageUrl = 'Ảnh phải là HTTPS hoặc /images/products/ten-anh.svg.';
     }
   }
   if (typeof values.isAvailable !== 'boolean') errors.isAvailable = 'Tình trạng bán không hợp lệ.';
@@ -151,10 +153,11 @@ export default function ProductForm({
       </div>
 
       <div className="ui-field">
-        <label htmlFor="product-form-imageUrl">Đường dẫn ảnh HTTPS (không bắt buộc)</label>
-        <input className="ui-input" type="url" autoComplete="url" maxLength={2048}
+        <label htmlFor="product-form-imageUrl">Ảnh HTTPS hoặc /images/products/ten-anh.svg (không bắt buộc)</label>
+        <input className="ui-input" type="text" autoComplete="url" maxLength={2048}
           {...fieldProps('imageUrl')} value={values.imageUrl} onChange={updateField} />
         {renderFieldError('imageUrl')}
+        <ProductImage src={values.imageUrl.trim()} alt="Xem trước ảnh món" className="product-image--preview" />
       </div>
 
       <div className="ui-field product-form__description">
