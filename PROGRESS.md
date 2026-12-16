@@ -4,7 +4,9 @@
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
-## GUEST ORDER EXPERIENCE — VŨ (DONE / PR PREPARATION, 16/12/2026)
+## GUEST ORDER EXPERIENCE — VŨ (IN_REVIEW / PR33 OPEN, 16/12/2026)
+
+Implementation `c2b27b8` pushed; PR https://github.com/sel1mm/order-management/pull/33 targets main. No self-merge; original main unchanged. Active BE/FE suites retained in repository. No design/dependency expansion beyond approved Guest task.
 
 Branch `feature/guest-order-experience` from verified `origin/main` `1b63e0c`. Scope: separate Guest checkout/cart, item notes, readable order codes, customer copy; preserve PR30 advanced flows and original owners. No self-merge. Final acceptance PASS; not merged. Historical PASS below remains separate from this task. Current gates: final BE acceptance rerun62/62 PASS0FAIL0SKIP (including expanded Guest ADMIN/isolation cases); new Guest HTTP/Mongo concurrency/privacy/ADMIN/USER-isolation PASS; FE state15/15 PASS; full App Guest+USER+ADMIN E2E at360/390/1440 PASS with12 persisted outcomes and explicit cleanup. Full FE26/26 PASS0FAIL0SKIP. BrowserRouter102PASS2FAIL: old harness assumed logout cleared USER cart, so close/reopen fixture retained previous cart and logout assertion contradicted new contract. Harness explicitly isolates its close/reopen fixture, verifies account-cart preservation and adds Guest F5/lost-response replay/ADMIN cases; final BrowserRouter107/107 PASS0FAIL at360/390/1440, including actual graceful Chrome close/reopen, scoped restoration, corrupted storage, USER recovery and Guest capability tracking. Evidence external `extension-3f6e0912-de2d-49fd-8558-93ec251665a0/report.json`; explicit cleanup9orders/14products/2users,0remaining. First long browser runs hit execution timeout (not PASS), reissued with adequate limits. Demo read-only audit11users/30products/61orders with unchanged SHA256 records PASS. Demo data/accounts must remain unchanged; test writes only in guarded `order_management_test`.
 
