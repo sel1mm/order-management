@@ -87,7 +87,7 @@ export async function checkKeyboardAndScreenshots(chrome, directory, html, evide
       assert.ok(await evaluate('document.activeElement.matches("textarea")'), 'Tab reaches note');
       await send('Input.insertText', { text: 'Ghi chú bàn phím' });
       await key('Tab', 'Tab', 9);
-      assert.equal(await evaluate('document.activeElement.textContent'), 'Cập nhật giỏ');
+      assert.equal(await evaluate('document.activeElement.textContent'), 'Gửi đơn');
       await key('Enter', 'Enter', 13);
       assert.ok(await evaluate('document.querySelector("[role=status]")?.textContent.includes("Đã cập nhật")'), 'keyboard submits quantity');
       await key('Tab', 'Tab', 9);

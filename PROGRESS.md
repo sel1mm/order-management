@@ -4,6 +4,12 @@
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
+## Cart direct edit / price confirmation — IN_REVIEW / PR36 OPEN (17/12/2026)
+
+Implementation `185ccd7` pushed on `fix/cart-direct-edit-checkout`; PR https://github.com/sel1mm/order-management/pull/36 OPEN, not merged. Prior merge permission applied to parked features only; awaiting authorization for this Cart change.
+
+Vũ requests removing update-cart/reload-price/apply-price buttons; persist valid edits directly, check latest prices on send, name changed products and require another deliberate send after review. Branch `fix/cart-direct-edit-checkout`; preserve immutable checkout recovery, server pricing/CAS and parked features. Build168modules/diff-check PASS; First FE run26PASS1FAIL (Auth server startup15s timeout; full-App price-change/no-POST E2E PASS). Second full FE27/27 PASS0FAIL0SKIP (`direct-cart-fe-2.txt`,143s), including price-GET503/no-POST, named old/new-price review without POST, actual server409 price-race/released recovery and explicit second-send success at360/390/1440. Direct quantity/note navigation persistence and existing unknown-outcome recovery PASS. Build168modules/diff-check PASS. Demo audit users/products unchanged; orders differs from old61-record SHA256 baseline, cause unverified; no demo writes/cleanup performed by this task. Tests configured to order_management_test only. No acceptance/commit/merge yet.
+
 ## Optional order features parked — MERGED / PR35 (16/12/2026)
 
 PR https://github.com/sel1mm/order-management/pull/35 merged normally as `ccdee68570e3fe9655f3406e8bde55ccd19c0e89`, source `35ad558`; Vũ authorized merge when eligible. GitHub CLEAN/MERGEABLE, unchanged accepted head/base, no configured CI checks or bypass. Post-merge main build168modules PASS; runtime identical to accepted head, full suites not rerun post-merge. Statistics/reorder remain parked until explicit uncomment request.

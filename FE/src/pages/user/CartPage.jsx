@@ -8,7 +8,12 @@ import { createGuestToken, saveGuestOrder } from '../../contexts/guestOrderStora
 import { useCart } from '../../contexts/CartContext.jsx';
 import OrderItemsForm from '../../components/orders/OrderItemsForm.jsx';
 import OrderSummary from '../../components/orders/OrderSummary.jsx';
+import { formatCurrency } from '../../utils/formatCurrency.js';
 import './CartPage.css';
+
+function messageIsPriceConflict(failure) {
+  return failure.response?.data?.message === 'Giá món đã thay đổi. Vui lòng tải lại menu và kiểm tra tổng tiền.';
+}
 
 function CartDraft({ items, setQuantity, setItemNote, removeItem, completeCheckout, identity }) {
   const navigate = useNavigate();
@@ -40,7 +45,7 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
       try { return await getProduct(id, { signal: controller.signal }); }
       catch (failure) { if (failure.response?.status === 404) return null; throw failure; }
     })).then((result) => { if (!controller.signal.aborted) setProducts(result.filter(Boolean)); })
-      .catch(() => { if (!controller.signal.aborted) setError('Không thể đối chiếu thực đơn. Vui lòng tải lại giá.'); })
+      .catch(() => { if (!controller.signal.aborted) setError('Chưa thể đối chiếu thực đơn. Khi bạn bấm Gửi đơn, hệ thống sẽ kiểm tra lại.'); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [revision, itemIds]);
@@ -52,7 +57,7 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
     setDraftItems((draft) => items.map((item) => {
       const old = previous.find((entry) => entry.productId === item.productId);
       const current = draft.find((entry) => entry.productId === item.productId);
-      return { ...item, quantity: old?.quantity === item.quantity && current ? current.quantity : String(item.quantity), note: old?.note === item.note && current ? current.note : item.note };
+      return { ...item, unitPrice: current?.unitPrice ?? item.unitPrice, quantity: old?.quantity === item.quantity && current ? current.quantity : String(item.quantity), note: old?.note === item.note && current ? current.note : item.note };
     }));
   }, [items]);
   const [note, setNote] = useState('');
@@ -64,20 +69,40 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
   const summaryItems = valid ? draftItems.map((item) => ({ ...item, subtotal: item.unitPrice * Number(item.quantity) })) : [];
   const totalAmount = summaryItems.reduce((sum, item) => sum + item.subtotal, 0);
 
-  function applyDraft(event) {
-    event.preventDefault();
-    setMessage('');
-    if (!valid || note.length > 500) {
-      setError('Kiểm tra số lượng từ 1 đến 99 và ghi chú tối đa 500 ký tự.');
-      return;
-    }
+  function changeDraft(next) {
+    setDraftItems(next); setMessage('');
     try {
-      draftItems.forEach((item) => { setQuantity(item.productId, Number(item.quantity)); setItemNote(item.productId, item.note ?? ''); });
+      next.forEach((item) => {
+        const previous = draftItems.find((entry) => entry.productId === item.productId);
+        if (item.quantity !== previous?.quantity && /^\d+$/.test(item.quantity) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99) {
+          setQuantity(item.productId, Number(item.quantity));
+        }
+        if (item.note !== previous?.note && (item.note ?? '').trim().length <= 200) setItemNote(item.productId, item.note ?? '');
+      });
       setError('');
-      setMessage('Đã cập nhật giỏ hàng. Chưa gửi đơn.');
-    } catch (actionError) {
-      setError(actionError.message);
+    } catch (actionError) { setError(actionError.message); }
+  }
+
+  async function checkPrices(snapshot) {
+    const latest = await Promise.all(snapshot.map(async (item) => {
+      try { return await getProduct(item.productId); }
+      catch (failure) { if (failure.response?.status === 404) return null; throw failure; }
+    }));
+    if (!active.current) return false;
+    setProducts(latest.filter(Boolean));
+    const unavailable = snapshot.filter((item, index) => !latest[index]?.isActive || !latest[index]?.isAvailable);
+    if (unavailable.length) {
+      setError(`Món không còn bán: ${unavailable.map((item) => item.productName).join(', ')}. Vui lòng bỏ hoặc thay món trước khi gửi.`);
+      return false;
     }
+    const changes = snapshot.filter((item, index) => item.unitPrice !== latest[index].price);
+    if (!changes.length) return true;
+    setDraftItems((current) => current.map((item) => ({ ...item, unitPrice: latest.find((product) => product.id === item.productId)?.price ?? item.unitPrice })));
+    setError(`Giá đã thay đổi: ${changes.map((item) => {
+      const product = latest.find((entry) => entry.id === item.productId);
+      return `${item.productName}: ${formatCurrency(item.unitPrice)} → ${formatCurrency(product.price)}`;
+    }).join('; ')}. Vui lòng kiểm tra tổng tiền và bấm Gửi đơn lần nữa nếu đồng ý.`);
+    return false;
   }
 
   function remove(productId) {
@@ -92,18 +117,23 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
   }
 
   async function submitOrder() {
-    if (lock.current || !valid || !products || loading || attempt) {
+    if (lock.current || !valid || loading || attempt) {
       if (attempt) setError('Chưa xác định được kết quả đặt hàng. Hãy dùng Thử lại cùng yêu cầu.');
       return;
     }
     if (note.length > 500) { setError('Ghi chú tối đa 500 ký tự.'); return; }
-    const current = draftItems.map((item) => ({ ...item, product: products.find((product) => product.id === item.productId) }));
-    if (current.some((item) => !item.product?.isActive || !item.product.isAvailable)) {
-      setError('Món không còn khả dụng. Hãy bỏ hoặc thay món trước khi gửi.'); return;
+    // Lock the preflight too: repeated clicks must not race price checks or create attempts.
+    lock.current = true; setSubmitting(true); setError('');
+    try {
+      if (!await checkPrices(draftItems)) return;
+    } catch {
+      if (active.current) setError('Không thể kiểm tra giá hiện tại. Vui lòng thử Gửi đơn lại. Chưa gửi đơn đến cửa hàng.');
+      return;
+    } finally {
+      lock.current = false;
+      if (active.current) setSubmitting(false);
     }
-    if (current.some((item) => item.unitPrice !== item.product.price)) {
-      setError('Giá đã thay đổi. Kiểm tra và bấm Áp dụng giá hiện tại trước khi gửi.'); return;
-    }
+    if (!active.current) return;
     const existingAttempt = readAttempt(identity);
     if (existingAttempt) { setAttempt(existingAttempt); setError('Lần đặt trước chưa rõ kết quả. Hãy thử lại lần đặt đó trước khi đặt mới.'); return; }
     const next = { version: 1, idempotencyKey: crypto.randomUUID(), createdAt: Date.now(), ...(guest ? { guestToken: createGuestToken() } : {}), payload: {
@@ -136,12 +166,16 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
           'Giá món đã thay đổi. Vui lòng tải lại menu và kiểm tra tổng tiền.', 'Món ăn hiện không khả dụng.',
         ].includes(message))) { clearAttempt(identity); setAttempt(null); }
       }
+      if (status === 409 && messageIsPriceConflict(failure)) {
+        try { await checkPrices(saved.payload.items.map((item) => ({ ...item, productName: draftItems.find((entry) => entry.productId === item.productId)?.productName ?? 'Món', unitPrice: draftItems.find((entry) => entry.productId === item.productId)?.unitPrice }))); }
+        catch { setError('Giá món đã thay đổi. Vui lòng bấm Gửi đơn để kiểm tra lại; đơn chưa được tạo.'); }
+      }
       if (failure.response?.status === 409) setRevision((value) => value + 1);
     } finally { lock.current = false; setSubmitting(false); }
   }
 
   return (
-    <form onSubmit={applyDraft} noValidate>
+    <form onSubmit={(event) => { event.preventDefault(); void submitOrder(); }} noValidate>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       {recoveryWarning && <p role="alert">{recoveryWarning}</p>}
@@ -153,22 +187,16 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
         }}>Bắt đầu lại (có thể trùng đơn)</button>
       </section>}
       {loading && <p role="status">Đang đối chiếu thực đơn...</p>}
-      <OrderItemsForm draftItems={draftItems} products={products} onNoteSave={setItemNote} disabled={submitting} onChange={(next) => { setDraftItems(next); setMessage(''); }} onRemove={remove} />
+      <OrderItemsForm draftItems={draftItems} products={products} disabled={submitting} onChange={changeDraft} onRemove={remove} />
       <label className="ui-field" htmlFor={noteId}>Ghi chú (tối đa 500 ký tự)</label>
       <textarea id={noteId} className="ui-input cart-page__note" value={note} maxLength={500} disabled={submitting}
         onChange={(event) => setNote(event.target.value)} />
       {valid ? <OrderSummary items={summaryItems} totalAmount={totalAmount} note={note} priceSource="preview" />
         : <p role="alert">Số lượng chưa hợp lệ. Chưa thể tính tổng dự kiến.</p>}
       <div className="cart-page__actions">
-        <button type="submit" className="ui-button ui-button--secondary" disabled={submitting}>Cập nhật giỏ</button>
-        <button type="button" className="ui-button ui-button--primary" disabled={submitting || loading || !products || !valid || !!attempt} onClick={submitOrder}>{submitting ? 'Đang gửi...' : 'Gửi đơn'}</button>
-        <button type="button" className="ui-button" disabled={loading || submitting} onClick={() => { setProducts(null); setRevision((value) => value + 1); }}>Tải lại giá</button>
-        <button type="button" className="ui-button" disabled={loading || submitting || !products} onClick={() => {
-          setDraftItems((current) => current.map((item) => ({ ...item, unitPrice: products.find((product) => product.id === item.productId)?.price ?? item.unitPrice })));
-          setMessage('Đã cập nhật giá dự kiến. Hãy kiểm tra tổng trước khi gửi.');
-        }}>Áp dụng giá hiện tại</button>
+        <button type="submit" className="ui-button ui-button--primary" disabled={submitting || loading || !valid || !!attempt}>{submitting ? 'Đang kiểm tra và gửi...' : 'Gửi đơn'}</button>
       </div>
-      <p>Giá dự kiến cần được kiểm tra lại khi thực đơn thay đổi. Không tự động gửi lại đơn.</p>
+      <p>Số lượng và ghi chú món hợp lệ được tự lưu. Giá được kiểm tra khi gửi; nếu thay đổi, bạn sẽ được xem lại trước khi xác nhận.</p>
       {!guest && <Link to="/orders">Đơn của tôi — kiểm tra trước khi gửi lại nếu mất kết nối</Link>}
     </form>
   );
