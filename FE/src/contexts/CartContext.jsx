@@ -39,7 +39,8 @@ function SessionCartProvider({ identity, children }) {
   }
 
   const value = {
-    items, storageWarning,
+    items, storageWarning, identity,
+    setItemNote: (productId, note) => updateCart({ type: 'setNote', productId, note }),
     mergeItems: (entries) => updateCart({ type: 'merge', entries }),
     completeCheckout: (snapshot) => updateCart({ type: 'complete', snapshot }),
     ...getCartTotals(items),

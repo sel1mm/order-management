@@ -1,5 +1,14 @@
 import * as orders from '../services/orderService.js';
 
+export async function createGuestOrder(req, res) {
+  const order = await orders.createGuestOrder(req.body, req.get('Idempotency-Key'), req.get('Guest-Order-Token'));
+  res.status(order.$locals.replayed ? 200 : 201).json({ success: true, data: order });
+}
+
+export async function getGuestOrder(req, res) {
+  res.json({ success: true, data: await orders.getGuestOrder(req.params.id, req.get('Guest-Order-Token')) });
+}
+
 export async function createOrder(req, res) {
   const order = await orders.createOrder(req.actor, req.body, req.get('Idempotency-Key'));
   res.status(order.$locals.replayed ? 200 : 201).json({ success: true, data: order });

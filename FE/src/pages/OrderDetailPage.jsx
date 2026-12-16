@@ -79,19 +79,19 @@ export default function OrderDetailPage({ mode }) {
     return { ...item, unitPrice: product?.price ?? item.unitPrice, subtotal: (product?.price ?? item.unitPrice) * Number(item.quantity) };
   });
   const valid = products && draft.length > 0 && draft.length <= 20 && note.length <= 500
-    && draft.every((item) => /^\d+$/.test(item.quantity) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99
+    && draft.every((item) => (item.note ?? '').trim().length <= 200 && /^\d+$/.test(item.quantity) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99
       && products.some((product) => product.id === item.productId && product.isActive && product.isAvailable));
   const total = valid ? currentItems.reduce((sum, item) => sum + item.subtotal, 0) : 0;
-  return <main className="order-detail"><h1>Chi tiết đơn</h1><p className="order-detail__id">{id}</p>
+  return <main className="order-detail"><h1>Chi tiết đơn</h1><p className="order-detail__id" data-order-id={order?.id}>{order?.orderCode ?? `CU-${id.toUpperCase()}`}</p>
     <Link to={admin ? '/admin/orders' : '/orders'}>Quay lại danh sách</Link>
     {error && <p role="alert">{error}</p>}
     <button className="ui-button" disabled={busy || loading} onClick={() => { setError(''); setRevision((value) => value + 1); }}>Tải lại</button>
     {loading ? <p role="status">Đang tải...</p> : order && <>
-      <StatusBadge status={order.status} /><p>Ngày tạo: {new Date(order.createdAt).toLocaleString('vi-VN')} · Phiên bản {order.version}</p>
-      {admin && <p>Khách: {order.customer?.name} · {order.customer?.email}</p>}
+      <StatusBadge status={order.status} /><p>Ngày tạo: {new Date(order.createdAt).toLocaleString('vi-VN')}</p>
+      {admin && <p>Khách: {order.customerType === 'GUEST' ? 'Khách vãng lai' : order.customer?.name ?? 'Tài khoản không còn tồn tại'} {order.customer?.email && `· ${order.customer.email}`}</p>}
       <OrderSummary items={order.items} totalAmount={order.totalAmount} note={order.note} />
       {!admin && order.id === id && <>
-        <p role="status">{order.status === 'PENDING' ? 'Đang tự động theo dõi mỗi 5 giây khi tab hiển thị.' : 'Đã dừng tự động theo dõi.'} {tracking.updatedAt && `Dữ liệu cập nhật: ${new Date(tracking.updatedAt).toLocaleTimeString('vi-VN')}`}</p>
+        <p role="status">{order.status === 'PENDING' ? 'Đang chờ cửa hàng xác nhận. Trạng thái được cập nhật tự động.' : 'Đã dừng tự động theo dõi.'} {tracking.updatedAt && `Dữ liệu cập nhật: ${new Date(tracking.updatedAt).toLocaleTimeString('vi-VN')}`}</p>
         {tracking.error && <p role="status">{tracking.error}</p>}
         {trackingMessage && <p role="status">{trackingMessage}</p>}
         <OrderTimeline order={order} />
@@ -109,10 +109,10 @@ export default function OrderDetailPage({ mode }) {
       </div>}
       {editing && <form onSubmit={(event) => {
         event.preventDefault(); if (!valid || order.status !== 'PENDING') return;
-        void mutate(() => orders.updateMyOrder(id, { items: draft.map((item) => ({ productId: item.productId, quantity: Number(item.quantity) })), note, version: editVersion, expectedTotalAmount: total }));
+        void mutate(() => orders.updateMyOrder(id, { items: draft.map((item) => ({ productId: item.productId, quantity: Number(item.quantity), note: item.note?.trim() ?? '' })), note, version: editVersion, expectedTotalAmount: total }));
       }}>
         <h2>Chỉnh sửa toàn bộ đơn</h2><p>Mọi món, kể cả chỉ sửa ghi chú, được định giá lại theo giá hiện tại. Kiểm tra tổng trước khi lưu. Khi xung đột bản nháp được giữ để đối chiếu, không tự gửi lại.</p>
-        {editVersion !== order.version && <p role="alert">Đơn đã đổi sang phiên bản {order.version}. Đối chiếu snapshot phía trên trước khi tiếp tục. <button type="button" className="ui-button" disabled={busy || order.status !== 'PENDING'} onClick={() => setEditVersion(order.version)}>Đã đối chiếu, dùng phiên bản mới</button></p>}
+        {editVersion !== order.version && <p role="alert">Đơn đã được cập nhật. Hãy đối chiếu thông tin mới phía trên trước khi tiếp tục. <button type="button" className="ui-button" disabled={busy || order.status !== 'PENDING'} onClick={() => setEditVersion(order.version)}>Đã kiểm tra, tiếp tục chỉnh sửa</button></p>}
         {!products && <p role="status">Đang tải giá hiện tại...</p>}
         <OrderItemsForm draftItems={draft} products={products} disabled={busy} onChange={setDraft} onRemove={(removed) => { if (window.confirm('Bỏ món khỏi bản nháp?')) setDraft(draft.filter((item) => item.productId !== removed)); }} />
         <label htmlFor="detail-product">Thêm hoặc thay món</label><select className="ui-input" id="detail-product" value={productId} disabled={busy || !products} onChange={(event) => setProductId(event.target.value)}>

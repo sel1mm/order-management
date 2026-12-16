@@ -4,6 +4,8 @@ import { requireAuth, requireRole } from '../middlewares/authMiddleware.js';
 import { noBody, noQuery } from '../middlewares/requestValidation.js';
 
 const router = Router();
+router.post('/guest', noQuery, controller.createGuestOrder);
+router.get('/guest/:id', noQuery, noBody, controller.getGuestOrder);
 router.use(requireAuth, requireRole('USER'));
 router.post('/', noQuery, controller.createOrder);
 router.get('/my-orders', noBody, controller.getMyOrders);

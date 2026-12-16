@@ -7,6 +7,7 @@ const itemSchema = new mongoose.Schema({
   productName: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
   unitPrice: { type: Number, required: true, min: 1, max: 10000000, validate: safeInteger },
   quantity: { type: Number, required: true, min: 1, max: 99, validate: safeInteger },
+  note: { type: String, trim: true, maxlength: 200, default: '' },
   subtotal: {
     type: Number, required: true, min: 1, validate: {
       validator(value) { return safeInteger(value) && value === this.unitPrice * this.quantity; },
@@ -16,7 +17,11 @@ const itemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required() { return this.customerType !== 'GUEST'; } },
+  customerType: { type: String, enum: ['USER', 'GUEST'], default: 'USER' },
+  orderCode: { type: String, match: /^DH-[A-F\d]{12}$/ },
+  guestTokenHash: { type: String, select: false, match: /^[a-f\d]{64}$/ },
+  guestIdempotencyKey: { type: String, select: false },
   idempotencyKey: { type: String, select: false, match: /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/ },
   requestFingerprint: { type: String, select: false, match: /^[a-f\d]{64}$/ },
   items: {
@@ -47,13 +52,21 @@ orderSchema.index({ userId: 1, idempotencyKey: 1 }, {
   name: 'user_idempotency_unique', unique: true,
   partialFilterExpression: { idempotencyKey: { $type: 'string' } },
 });
+orderSchema.index({ orderCode: 1 }, { unique: true, name: 'order_code_unique', partialFilterExpression: { orderCode: { $type: 'string' } } });
+orderSchema.index({ guestTokenHash: 1, guestIdempotencyKey: 1 }, {
+  unique: true, name: 'guest_idempotency_unique',
+  partialFilterExpression: { guestTokenHash: { $type: 'string' }, guestIdempotencyKey: { $type: 'string' } },
+});
 orderSchema.index({ userId: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 // Map the internal version key at serialization; never persist a duplicate version field.
 orderSchema.set('toJSON', {
   transform(document, result) {
     result.id = String(result._id);
-    result.userId = String(result.userId);
+    result.userId = result.userId ? String(result.userId) : null;
+    result.orderCode = result.orderCode || `CU-${result.id.toUpperCase()}`;
+    delete result.guestTokenHash;
+    delete result.guestIdempotencyKey;
     result.items = result.items.map((item) => ({ ...item, productId: String(item.productId) }));
     result.version = result.__v ?? 0;
     delete result._id;

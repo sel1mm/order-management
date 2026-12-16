@@ -6,6 +6,10 @@
 
 Contract hệ thống: [DESIGN.md](DESIGN.md). Quy tắc làm việc: [AGENTS.md](AGENTS.md). Setup skeleton: [README.md](README.md). Đường dẫn trong tài liệu đều tính từ project root.
 
+## Guest order experience — 16/12/2026
+
+Latest Vũ request authorizes cross-module integration on `feature/guest-order-experience`: Guest checkout/cart and capability tracking, item notes, readable codes and customer copy. Original owners/history unchanged; preserve PR30 advanced behavior. Restore and retain active regression suites, run guarded DB/HTTP/browser acceptance, prepare PR only; **do not self-merge**. Contract: DESIGN Guest section; actual evidence/state: PROGRESS.
+
 ## FEATURE EXTENSION — 16/12/2026
 
 Original 32 tasks and owners/contribution history remain unchanged. Latest user authorizes Vũ-assisted cross-module implementation/integration and PR merge on `feature/product-order-enhancements`; this is assistance, not reassignment of original ownership.

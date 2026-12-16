@@ -4,6 +4,15 @@
 
 > Kiến trúc, stack và phạm vi được giữ nguyên theo review. Vũ đã phê duyệt toàn bộ thiết kế, scope, schema, API Contract, UI Design System, business rules và mặc định/trade-offs (§15) ngày 10/12/2026. Các từ “đề xuất/dự kiến” trong mô tả là phương án thiết kế đã duyệt, không phải implementation hiện hữu. Nghiệp vụ chưa triển khai. Phân công và shared ownership chỉ tham chiếu [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md); setup hiện tại xem [README.md](README.md). Phê duyệt tài liệu không tự động cho phép code: cần task triển khai cụ thể.
 
+## Guest order experience — approved scope implementation contract (16/12/2026)
+
+- Public `POST /api/orders/guest` and `GET /api/orders/guest/:id`; `Guest-Order-Token` is a browser-generated 256-bit random capability, sent only as a header. Server stores SHA-256 only, never returns it in order DTOs. GET requires ObjectId plus matching token (404 otherwise). No Guest list/edit/cancel/reorder/statistics. Authenticated USER checkout retains existing endpoints; no input identity fields accepted.
+- Guest orders have `customerType: GUEST`, no user reference; legacy missing customerType means USER. ADMIN sees Guest label and uses unchanged lifecycle/CAS. Guest idempotency is isolated by capability hash/key, separate from existing USER unique index. Same intent/key/token replays original order/code; changed payload conflicts.
+- New orders receive `DH-` plus 12 uppercase random hex digits, backed by partial unique Mongo index and bounded collision retries. Legacy display fallback is `CU-` plus full ObjectId (no rewrite/backfill). ObjectId remains route identifier and is never an access credential.
+- One line per Product remains (20 products, quantity 1–99). Optional item `note` is trimmed, maximum 200 characters. Incoming batch/reorder notes differing from existing line reject the entire merge; adding a plain Menu unit preserves existing line note. Checkout fingerprint includes nonempty item notes while empty notes preserve historical fingerprint compatibility.
+- Guest cart scope `guest` and USER scopes never merge; explicit logout preserves account cart. Auth bootstrap cannot expose any cart until resolved. Checkout recovery is scope-specific, immutable, and retains Guest capability for safe retry after response loss. Guest current-order capability is kept in browser storage, never in URL or log.
+- No demo migration, new customer fields, dependency, account or collection. Acceptance requires guarded Mongo/HTTP/browser and prior advanced regression evidence; no self-merge.
+
 ## FEATURE EXTENSION — approved implementation contract (16/12/2026)
 
 Latest user approval extends the completed original scope; historical sections below remain unchanged. Runtime stays React/Vite/BrowserRouter + Express/Mongoose; 16 business endpoints (+ health), 3 collections; pages increase 9 → 10 with public `/products/:id`.

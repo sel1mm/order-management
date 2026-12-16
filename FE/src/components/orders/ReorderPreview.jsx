@@ -32,12 +32,12 @@ export default function ReorderPreview({ orderId, onClose }) {
     {rows && <ul>{rows.map((row) => <li key={row.productId}>
       {row.product?.name ?? row.productName} · Số lượng cũ: {row.quantity} · Giá cũ: {formatCurrency(row.unitPrice)}
       {row.product && <> · Hiện tại: {formatCurrency(row.product.price)} · Chênh lệch: {row.product.price < row.unitPrice ? '−' : '+'}{formatCurrency(Math.abs(row.product.price - row.unitPrice))}</>}
-      {' · '}{row.reason || 'Có thể đặt'}
+      {' · '}{row.reason || 'Có thể đặt'}{row.note && <p>Ghi chú món: {row.note}</p>}
     </li>)}</ul>}
     <p>Tổng mua lại dự kiến: {formatCurrency(valid.reduce((sum, row) => sum + row.product.price * row.quantity, 0))}</p>
     <p>Gộp vào giỏ hiện tại; tối đa 20 món khác nhau và 99 mỗi món. Không tạo đơn mới.</p>
     <button type="button" className="ui-button ui-button--primary" disabled={!valid.length} onClick={() => {
-      try { mergeItems(valid.map((row) => ({ product: row.product, quantity: row.quantity }))); onClose(); }
+      try { mergeItems(valid.map((row) => ({ product: row.product, quantity: row.quantity, note: row.note ?? '' }))); onClose(); }
       catch (failure) { setError(failure.message); }
     }}>Xác nhận thêm vào giỏ</button>
     <button type="button" className="ui-button" onClick={onClose}>Đóng xem trước</button>

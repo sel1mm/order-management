@@ -8,7 +8,7 @@ export function validateIdempotencyKey(value) {
 }
 
 export function orderFingerprint(input) {
-  const items = input.items.map(({ productId, quantity }) => ({ productId: productId.toLowerCase(), quantity }))
+  const items = input.items.map(({ productId, quantity, note }) => ({ productId: productId.toLowerCase(), quantity, ...(note?.trim() ? { note: note.trim() } : {}) }))
     .sort((a, b) => a.productId.localeCompare(b.productId));
   return createHash('sha256').update(JSON.stringify({ items, note: input.note.trim(), expectedTotalAmount: input.expectedTotalAmount })).digest('hex');
 }

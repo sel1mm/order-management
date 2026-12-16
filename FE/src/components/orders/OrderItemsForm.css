@@ -1,3 +1,12 @@
+.order-items-form__image {
+  display: block;
+  width: 72px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
 .order-items-form__scroll {
   max-width: 100%;
   overflow-x: auto;

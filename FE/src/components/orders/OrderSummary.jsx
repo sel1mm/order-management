@@ -7,8 +7,8 @@ export default function OrderSummary({ items, totalAmount, note = '', priceSourc
   return (
     <section className="order-summary" aria-label={preview ? 'Tổng dự kiến' : 'Giá đã lưu của đơn'}>
       <h2>{preview ? 'Tổng dự kiến' : 'Giá đã lưu của đơn'}</h2>
-      {preview && <p>Giá cuối cùng do máy chủ kiểm tra khi gửi đơn.</p>}
-      <ul>{items.map((item) => <li key={item.productId}>{item.productName} × {item.quantity}: {formatCurrency(item.subtotal)}</li>)}</ul>
+      {preview && <p>Giá được kiểm tra lại khi bạn gửi đơn.</p>}
+      <ul>{items.map((item) => <li key={item.productId}>{item.productName} × {item.quantity}: {formatCurrency(item.subtotal)}{item.note && <p>Ghi chú món: {item.note}</p>}</li>)}</ul>
       <p><strong>{preview ? 'Tổng dự kiến' : 'Tổng đã lưu'}: {formatCurrency(totalAmount)}</strong></p>
       <p className="order-summary__note">Ghi chú: {note || 'Không có'}</p>
     </section>

@@ -10,6 +10,6 @@ export default function OrderTimeline({ order }) {
       {terminalLabels[order.status] && <li>{terminalLabels[order.status]}</li>}
     </ol>
     {order.updatedAt && <p>Cập nhật lần cuối: {new Date(order.updatedAt).toLocaleString('vi-VN')}</p>}
-    <small>Tiến trình từ trạng thái hiện tại, không phải nhật ký chỉnh sửa hay xác nhận thanh toán.</small>
+    <small>Trạng thái đơn không thay thế xác nhận thanh toán.</small>
   </section>;
 }

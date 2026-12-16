@@ -9,6 +9,7 @@ function validateQuantity(quantity) {
 }
 
 export function getCartIdentity(user, status) {
+  if (status === 'anonymous') return 'guest';
   return status === 'authenticated' && user?.role === 'USER'
     && typeof user.id === 'string' && user.id.length > 0 ? user.id : null;
 }
@@ -39,21 +40,24 @@ export function cartReducer(items, action) {
         productName: product.name.trim(),
         unitPrice: product.price,
         quantity: 1,
+        note: '',
       }];
     }
     case 'merge': {
       // Reduce into a private copy; any invalid line rejects the entire batch.
       let next = items.map((item) => ({ ...item }));
       if (!Array.isArray(action.entries) || !action.entries.length) throw new Error('Không có món hợp lệ để thêm.');
-      for (const { product, quantity } of action.entries) {
+      for (const { product, quantity, note = '' } of action.entries) {
+        if (typeof note !== 'string' || note.trim().length > 200) throw new Error('Ghi chú món tối đa 200 ký tự.');
         validateQuantity(quantity);
         // Validate even when the Product already exists; do not trust batch callers.
         cartReducer([], { type: 'add', product });
         const existing = next.find((item) => item.productId === product.id);
+        if (existing && (existing.note ?? '').trim() !== note.trim()) throw new Error(`Món ${product.name} có ghi chú khác trong giỏ. Hãy kiểm tra ghi chú trước khi thêm.`);
         const total = (existing?.quantity ?? 0) + quantity;
         validateQuantity(total);
         if (!existing) next = cartReducer(next, { type: 'add', product });
-        next = next.map((item) => item.productId === product.id ? { ...item, quantity: total } : item);
+        next = next.map((item) => item.productId === product.id ? { ...item, quantity: total, note: note.trim() } : item);
       }
       return next;
     }
@@ -63,6 +67,10 @@ export function cartReducer(items, action) {
         const quantity = item.quantity - (purchased?.quantity ?? 0);
         return quantity > 0 ? [{ ...item, quantity }] : [];
       });
+    case 'setNote': {
+      if (typeof action.note !== 'string' || action.note.trim().length > 200) throw new Error('Ghi chú món tối đa 200 ký tự.');
+      return items.map((item) => item.productId === action.productId ? { ...item, note: action.note } : item);
+    }
     case 'setQuantity': {
       validateQuantity(action.quantity);
       return items.map((item) => item.productId === action.productId

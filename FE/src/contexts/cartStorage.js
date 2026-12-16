@@ -9,8 +9,9 @@ export function validateCartItems(items) {
       || typeof item.productName !== 'string' || !item.productName.trim() || item.productName.length > 100
       || !Number.isSafeInteger(item.unitPrice) || item.unitPrice < 1 || item.unitPrice > 10000000
       || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) throw new Error('Giỏ lưu không hợp lệ.');
+    if (item.note !== undefined && (typeof item.note !== 'string' || item.note.trim().length > 200)) throw new Error('Ghi chú món không hợp lệ.');
     ids.add(item.productId.toLowerCase());
-    return { productId: item.productId.toLowerCase(), productName: item.productName.trim(), unitPrice: item.unitPrice, quantity: item.quantity };
+    return { productId: item.productId.toLowerCase(), productName: item.productName.trim(), unitPrice: item.unitPrice, quantity: item.quantity, note: item.note?.trim() ?? '' };
   });
 }
 
@@ -23,7 +24,7 @@ export function readCart(userId) {
     if (data.version !== 1 || !Number.isFinite(data.updatedAt)) throw new Error();
     return { items: validateCartItems(data.items), warning: '' };
   } catch {
-    return { items: [], warning: 'Không thể đọc giỏ lưu (storage bị chặn hoặc dữ liệu hỏng). Giỏ hiện tại chỉ được bảo đảm trong phiên này.' };
+    return { items: [], warning: 'Không thể đọc giỏ đã lưu. Trình duyệt có thể đang chặn lưu dữ liệu; hãy kiểm tra lại các món trước khi đặt.' };
   }
 }
 
@@ -32,7 +33,7 @@ export function writeCart(userId, items) {
     if (!items.length) localStorage.removeItem(cartKey(userId));
     else localStorage.setItem(cartKey(userId), JSON.stringify({ version: 1, items: validateCartItems(items), updatedAt: Date.now() }));
     return '';
-  } catch { return 'Không thể lưu giỏ trên trình duyệt. Reload có thể mất thay đổi trong phiên này.'; }
+  } catch { return 'Không thể lưu giỏ trên trình duyệt. Tải lại hoặc đóng trang có thể làm mất thay đổi.'; }
 }
 
 export function removeStoredCart(userId) {

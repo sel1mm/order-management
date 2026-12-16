@@ -46,7 +46,7 @@ export default function ProductDetailPage() {
         try { addItem(product); setActionMessage('Đã thêm món vào giỏ.'); }
         catch (failure) { setActionMessage(failure.message); }
       }} />
-      {user?.role === 'USER' && <form onSubmit={(event) => {
+      {user?.role !== 'ADMIN' && <form onSubmit={(event) => {
         event.preventDefault();
         try {
           const count = Number(quantity);
