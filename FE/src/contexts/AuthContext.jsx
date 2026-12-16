@@ -42,6 +42,10 @@ export default function AuthProvider({ children }) {
   }, []);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
+  const updateUser = useCallback((user) => {
+    setIdentity(current => current.status === 'authenticated' && current.user?.id === user.id
+      ? { ...current, user } : current);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -67,7 +71,7 @@ export default function AuthProvider({ children }) {
     return () => { controller.abort(); unsubscribe(); };
   }, [attempt, logout]);
 
-  return <AuthContext.Provider value={{ ...identity, login, logout, retry }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...identity, login, logout, retry, updateUser }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

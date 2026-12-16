@@ -29,7 +29,7 @@ export default function Navbar() {
           </>}
         </>}
         {authenticated ? <>
-          <span className="auth-navbar__name">{user.name}</span>
+          <NavLink className="auth-navbar__name" to="/profile">{user.name} · Hồ sơ</NavLink>
           <button className="ui-button ui-button--secondary" type="button" onClick={handleLogout}>Đăng xuất</button>
         </> : status === 'anonymous' ? <>
           <NavLink to="/login">Đăng nhập</NavLink>

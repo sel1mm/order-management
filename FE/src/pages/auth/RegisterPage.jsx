@@ -1,15 +1,11 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { loginDestination, validateCredentials } from './LoginPage.jsx';
+import { loginDestination } from './LoginPage.jsx';
 import './RegisterPage.css';
+import PasswordInput from '../../components/common/PasswordInput.jsx';
 
-export function validateRegistration(values) {
-  const errors = validateCredentials(values);
-  const name = values.name.trim();
-  if (name.length < 2 || name.length > 80) errors.name = 'Tên phải từ 2 đến 80 ký tự.';
-  if (values.confirmPassword !== values.password) errors.confirmPassword = 'Mật khẩu xác nhận không khớp.';
-  return errors;
-}
+import { validateRegistration } from '../../utils/authValidation.js';
+export { validateRegistration } from '../../utils/authValidation.js';
 
 export default function RegisterPage({ onSubmit, user = null }) {
   const [values, setValues] = useState({ name: '', email: '', password: '', confirmPassword: '' });
@@ -39,7 +35,10 @@ export default function RegisterPage({ onSubmit, user = null }) {
       setValues({ name: '', email: '', password: '', confirmPassword: '' });
       navigate('/login', { replace: true, state: { registered: true } });
     } catch (failure) {
-      setError(failure?.response?.status === 409
+      if (failure.response?.status === 400) {
+        setErrors(failure.response.data?.errors ?? {});
+        setError(failure.response.data?.message ?? 'Thông tin đăng ký không hợp lệ. Vui lòng kiểm tra lại.');
+      } else setError(failure?.response?.status === 409
         ? 'Email đã được sử dụng.' : 'Không thể đăng ký. Vui lòng thử lại.');
     } finally {
       pending.current = false;
@@ -61,7 +60,7 @@ export default function RegisterPage({ onSubmit, user = null }) {
         {fields.map(([name, label, type, autoComplete]) => (
           <div className="ui-field" key={name}>
             <label htmlFor={`register-${name}`}>{label}</label>
-            <input id={`register-${name}`} name={name} className="ui-input" type={type} autoComplete={autoComplete}
+            <PasswordInput id={`register-${name}`} name={name} label={label.toLowerCase()} className="ui-input" type={type} autoComplete={autoComplete}
               required disabled={submitting} value={values[name]}
               onChange={(event) => setValues({ ...values, [name]: event.target.value })}
               aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `register-${name}-error` : undefined} />
