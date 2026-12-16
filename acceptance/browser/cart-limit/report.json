@@ -1,0 +1,112 @@
+{
+  "run": "5b0ac2e4-eeb7-4147-bd04-28dba73fa5e8",
+  "dir": "APPROVED_TEMP/extension-limit-5b0ac2e4-eeb7-4147-bd04-28dba73fa5e8",
+  "environment": {
+    "frontend": "http://localhost:5174",
+    "backend": "http://localhost:5001/api",
+    "database": "order_management_test"
+  },
+  "results": [
+    {
+      "name": "20 distinct cart limit rejects detail quantity atomically",
+      "pass": true,
+      "detail": {
+        "distinctProducts": 20,
+        "unchanged": true
+      }
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 0
+  },
+  "cleanup": {
+    "orders": {
+      "ids": [
+        "6b21f4f0a32ceb64fd2a9bba"
+      ],
+      "deleted": 1,
+      "remaining": 0
+    },
+    "products": {
+      "ids": [
+        "6b21f4f0a32ceb64fd2a9bad",
+        "6b21f4f0a32ceb64fd2a9bae",
+        "6b21f4f0a32ceb64fd2a9baf",
+        "6b21f4f0a32ceb64fd2a9bb0",
+        "6b21f4f0a32ceb64fd2a9bb1",
+        "6b21f4f0a32ceb64fd2a9bb2",
+        "6b21f4f0a32ceb64fd2a9bb3",
+        "6b21f4f0a32ceb64fd2a9bb4",
+        "6b21f4f0a32ceb64fd2a9bb5",
+        "6b21f4f0a32ceb64fd2a9bb6",
+        "6b21f4f0a32ceb64fd2a9bb7",
+        "6b21f4f0a32ceb64fd2a9bb8",
+        "6b21f4f0a32ceb64fd2a9bb9",
+        "6b21f4f5a32ceb64fd2a9bbb",
+        "6b21f4f5a32ceb64fd2a9bbc",
+        "6b21f4f5a32ceb64fd2a9bbd",
+        "6b21f4f5a32ceb64fd2a9bbe",
+        "6b21f4f5a32ceb64fd2a9bbf",
+        "6b21f4f5a32ceb64fd2a9bc0",
+        "6b21f4f5a32ceb64fd2a9bc1",
+        "6b21f4f5a32ceb64fd2a9bc2",
+        "6b21f4f5a32ceb64fd2a9bc3",
+        "6b21f4f5a32ceb64fd2a9bc4",
+        "6b21f4f5a32ceb64fd2a9bc5",
+        "6b21f4f5a32ceb64fd2a9bc6",
+        "6b21f4f5a32ceb64fd2a9bc7",
+        "6b21f4f5a32ceb64fd2a9bc8",
+        "6b21f4f5a32ceb64fd2a9bc9",
+        "6b21f4f5a32ceb64fd2a9bca",
+        "6b21f4f5a32ceb64fd2a9bcb",
+        "6b21f4f5a32ceb64fd2a9bcc",
+        "6b21f4f5a32ceb64fd2a9bcd",
+        "6b21f4f5a32ceb64fd2a9bce",
+        "6b21f4f5a32ceb64fd2a9bcf",
+        "6b21f4f5a32ceb64fd2a9bd0",
+        "6b21f4f5a32ceb64fd2a9bd1",
+        "6b21f4f5a32ceb64fd2a9bd2",
+        "6b21f4f5a32ceb64fd2a9bd3",
+        "6b21f4f5a32ceb64fd2a9bd4",
+        "6b21f4f5a32ceb64fd2a9bd5",
+        "6b21f4f5a32ceb64fd2a9bd6",
+        "6b21f4f5a32ceb64fd2a9bd7",
+        "6b21f4f5a32ceb64fd2a9bd8",
+        "6b21f4f5a32ceb64fd2a9bd9",
+        "6b21f4f5a32ceb64fd2a9bda",
+        "6b21f4f5a32ceb64fd2a9bdb",
+        "6b21f4f5a32ceb64fd2a9bdc",
+        "6b21f4f5a32ceb64fd2a9bdd",
+        "6b21f4f5a32ceb64fd2a9bde",
+        "6b21f4f5a32ceb64fd2a9bdf",
+        "6b21f4f5a32ceb64fd2a9be0",
+        "6b21f4f5a32ceb64fd2a9be1",
+        "6b21f4f5a32ceb64fd2a9be2",
+        "6b21f4f5a32ceb64fd2a9be3",
+        "6b21f4f5a32ceb64fd2a9be4",
+        "6b21f4f5a32ceb64fd2a9be5",
+        "6b21f4f5a32ceb64fd2a9be6",
+        "6b21f4f5a32ceb64fd2a9be7",
+        "6b21f4f5a32ceb64fd2a9be8",
+        "6b21f4f5a32ceb64fd2a9be9",
+        "6b21f4f5a32ceb64fd2a9bea",
+        "6b21f4f5a32ceb64fd2a9beb",
+        "6b21f4f5a32ceb64fd2a9bec",
+        "6b21f4f5a32ceb64fd2a9bed",
+        "6b21f4f5a32ceb64fd2a9bee",
+        "6b21f4f5a32ceb64fd2a9bef"
+      ],
+      "deleted": 66,
+      "remaining": 0
+    },
+    "users": {
+      "ids": [
+        "6b21f4f0a32ceb64fd2a9bab",
+        "6b21f4f0a32ceb64fd2a9bac"
+      ],
+      "deleted": 2,
+      "remaining": 0
+    }
+  }
+}

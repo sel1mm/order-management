@@ -17,7 +17,7 @@ export function validateCredentials({ email, password }) {
 export function loginDestination(role, returnTo) {
   if (role === 'ADMIN') return '/admin/orders';
   return typeof returnTo === 'string' && (/^\/(?:cart|orders)$/.test(returnTo)
-    || /^\/orders\/[a-f\d]{24}$/i.test(returnTo)) ? returnTo : '/';
+    || /^\/(?:orders|products)\/[a-f\d]{24}$/i.test(returnTo)) ? returnTo : '/';
 }
 
 // onSubmit must perform real authentication/session setup when mounted by INT-04.

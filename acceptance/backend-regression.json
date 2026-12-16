@@ -1,0 +1,45 @@
+{
+  "suite": "Backend regression",
+  "result": "passed",
+  "command": "npm test",
+  "workingDirectory": "BE",
+  "resolvedScript": "node --test --test-concurrency=1",
+  "environment": {
+    "MONGODB_URI": "mongodb://localhost:27017/order_management",
+    "MONGODB_TEST_URI": "mongodb://localhost:27017/order_management_test"
+  },
+  "actualFinalRun": {
+    "tests": 56,
+    "passed": 56,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 95689.4623,
+    "execution": "Sequential test files; completed before this report was saved. No database suite rerun to create this report."
+  },
+  "databaseSafety": {
+    "allowedIntegrationDatabaseUri": "mongodb://localhost:27017/order_management_test",
+    "guard": "Test helper rejects alternate database names, hosts, ports, credentials and connection options, and rejects a development database identity matching the test database.",
+    "cleanup": "Requires explicit valid test-owned record IDs, a ready matching test connection, and confirmation of the connected test database name. No whole-collection cleanup.",
+    "demoDatabase": "Configured as development URI only; integration tests connect using MONGODB_TEST_URI. Seed behavioral tests mock connections and model/native collection operations; they do not connect to or write to demo data."
+  },
+  "coverage": [
+    "Recovered existing app, configuration, auth, CLI, HTTP, product, order, status and database-guard regression tests",
+    "Paginated service signatures and HTTP success/data/pagination envelopes",
+    "Strict scalar query allowlists, integer boundaries, duplicate/nested HTTP parameters and invalid dates",
+    "Product search, category, availability, active visibility authorization and inclusive price filters",
+    "Exact filtered counts, empty and out-of-range pages, repeatable tied-timestamp ordering with ID tie-break",
+    "Escaped literal regex search and case-insensitive search",
+    "Order ownership, status filters, order-ID search, immutable product snapshots and UTC date boundaries",
+    "Admin customer name/email search and safe customer DTO fields",
+    "Safe local SVG and HTTPS image validation; rejection of traversal, malformed names and unsafe URLs",
+    "Mocked seed idempotency, image-only native updates, preserved business fields/timestamps/users/orders, and collision preflight"
+  ],
+  "initialTransientFailure": {
+    "test": "createAdmin actual CLI: private input, hash, refuse duplicates and never upgrade USER",
+    "symptom": "Initial run returned Windows child-process exit code 3221226505 instead of 0.",
+    "resolution": "Targeted sequential rerun passed, followed by final full sequential suite passing all 56 tests. No business assertions were weakened."
+  },
+  "sanitization": "Result details only. No database snapshots, real password hashes, tokens, passwords or secrets are included."
+}

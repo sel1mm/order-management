@@ -1,8 +1,9 @@
 import Order from '../models/orderModel.js';
+import { validateListQuery, escapeSearch } from '../validators/listValidator.js';
+import { paginate } from '../utils/pagination.js';
 import Product from '../models/productModel.js';
 import { appError } from '../utils/appError.js';
 import User from '../models/userModel.js';
-import { ORDER_STATUSES } from '../constants/orderStatus.js';
 import { isOrderId, validateOrderInput, validateOrderVersion, validateOrderStatus } from '../validators/orderValidator.js';
 
 function requireAdmin(actor) {
@@ -15,11 +16,33 @@ async function adminDto(order) {
   return { ...order.toJSON(), customer: customer ? { id: String(customer._id), name: customer.name, email: customer.email } : null };
 }
 
-export async function getAdminOrders(actor, { status } = {}) {
+async function orderList(actor, query, admin) {
+  const input = validateListQuery(query, 'orders');
+  const filter = admin ? {} : { userId: actor.id };
+  if (input.status) filter.status = input.status;
+  if (input.fromDate || input.toDate) {
+    filter.createdAt = {};
+    if (input.fromDate) filter.createdAt.$gte = new Date(input.fromDate);
+    if (input.toDate) filter.createdAt.$lt = new Date(Date.parse(input.toDate) + 86400000);
+  }
+  if (input.search) {
+    const regex = { $regex: escapeSearch(input.search), $options: 'i' };
+    const alternatives = [{ 'items.productName': regex },
+      { $expr: { $regexMatch: { input: { $toString: '$_id' }, regex: escapeSearch(input.search), options: 'i' } } }];
+    if (admin) {
+      const users = await User.find({ $or: [{ name: regex }, { email: regex }] }).select('_id');
+      alternatives.push({ userId: { $in: users.map((user) => user._id) } });
+    }
+    filter.$or = alternatives;
+  }
+  const result = await paginate(Order, filter, input);
+  if (admin) result.data = await Promise.all(result.data.map(adminDto));
+  return result;
+}
+
+export async function getAdminOrders(actor, query = {}) {
   requireAdmin(actor);
-  if (status !== undefined && !ORDER_STATUSES.includes(status)) throw appError(400, 'INVALID_INPUT');
-  const orders = await Order.find(status === undefined ? {} : { status }).sort({ createdAt: -1, _id: -1 });
-  return Promise.all(orders.map(adminDto));
+  return orderList(actor, query, true);
 }
 
 export async function getAdminOrder(actor, id) {
@@ -81,9 +104,9 @@ export async function createOrder(actor, body) {
   return Order.create({ ...await priceItems(input), userId: actor.id, status: 'PENDING' });
 }
 
-export async function getMyOrders(actor) {
+export async function getMyOrders(actor, query = {}) {
   requireUser(actor);
-  return Order.find({ userId: actor.id }).sort({ createdAt: -1, _id: -1 });
+  return orderList(actor, query, false);
 }
 
 export async function getMyOrder(actor, id) {

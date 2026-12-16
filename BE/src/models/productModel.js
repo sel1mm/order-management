@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const safeInteger = (value) => Number.isSafeInteger(value);
 function validImageUrl(value) {
-  if (!value) return true;
+  if (!value || /^\/images\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(value)) return true;
   try {
     const url = new URL(value);
     return url.protocol === 'https:' && Boolean(url.hostname) && !url.username && !url.password;

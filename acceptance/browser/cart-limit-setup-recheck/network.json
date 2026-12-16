@@ -1,0 +1,42 @@
+{
+  "errors": [],
+  "responses": [],
+  "requests": [
+    {
+      "url": "http://localhost:5001/api/products?page=1&limit=10",
+      "time": 1797387287396
+    },
+    {
+      "url": "http://localhost:5001/api/products?page=1&limit=10",
+      "time": 1797387287402
+    },
+    {
+      "url": "http://localhost:5001/api/products?page=1&limit=10",
+      "time": 1797387288686
+    },
+    {
+      "url": "http://localhost:5001/api/products?isAvailable=true&page=1&limit=10",
+      "time": 1797387289196
+    },
+    {
+      "url": "http://localhost:5001/api/products?isAvailable=true&page=1&limit=10",
+      "time": 1797387289197
+    },
+    {
+      "url": "http://localhost:5001/api/products?isAvailable=true&page=1&limit=50",
+      "time": 1797387289272
+    },
+    {
+      "url": "http://localhost:5001/api/products?isAvailable=true&page=1&limit=50",
+      "time": 1797387289291
+    },
+    {
+      "url": "http://localhost:5001/api/products?search=EXTf60d843e&isAvailable=true&page=1&limit=50",
+      "time": 1797387289504
+    },
+    {
+      "url": "http://localhost:5001/api/products?search=EXTf60d843e&isAvailable=true&page=1&limit=50",
+      "time": 1797387289506
+    }
+  ]
+}

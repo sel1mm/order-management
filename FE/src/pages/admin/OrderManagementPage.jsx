@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react';
+import useOrderList from '../../hooks/useOrderList.js';
+import OrderListFilters from '../../components/common/OrderListFilters.jsx';
+import Pagination from '../../components/common/Pagination.jsx';
 import { Link } from 'react-router-dom';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import ErrorMessage from '../../components/common/ErrorMessage.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
-import {
-  ORDER_STATUSES,
-  ORDER_STATUS_PRESENTATION,
-} from '../../constants/orderStatus.js';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import './OrderManagementPage.css';
 
@@ -23,77 +21,12 @@ function formatOrderDate(value) {
   }).format(date);
 }
 
-/**
- * `loadOrders` follows getAdminOrders({ status, signal }) and returns AO[].
- * Injecting it keeps this UI testable with fixtures without pretending an API
- * exists before ADM-03 supplies the real client.
- */
+// The injected loader returns the API's { data, pagination } envelope.
 export default function OrderManagementPage({ loadOrders }) {
-  const [orders, setOrders] = useState([]);
-  const [statusFilter, setStatusFilter] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-
-    if (typeof loadOrders !== 'function') {
-      setLoading(false);
-      setError(true);
-      return () => {
-        active = false;
-        controller.abort();
-      };
-    }
-
-    setLoading(true);
-    setError(false);
-
-    Promise.resolve()
-      .then(() => loadOrders({
-        ...(statusFilter ? { status: statusFilter } : {}),
-        signal: controller.signal,
-      }))
-      .then((result) => {
-        if (!Array.isArray(result)) {
-          throw new TypeError('Order list response must be an array.');
-        }
-
-        if (active) {
-          setOrders(result);
-        }
-      })
-      .catch(() => {
-        if (active && !controller.signal.aborted) {
-          setOrders([]);
-          setError(true);
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [loadOrders, statusFilter, refreshKey]);
-
-  function handleStatusChange(event) {
-    const nextStatus = event.target.value;
-    setStatusFilter(ORDER_STATUSES.includes(nextStatus) ? nextStatus : '');
-  }
-
-  function reloadOrders() {
-    setRefreshKey((current) => current + 1);
-  }
-
-  const emptyMessage = statusFilter
-    ? `Không có đơn hàng ở trạng thái ${ORDER_STATUS_PRESENTATION[statusFilter].label}.`
+  const list = useOrderList(loadOrders);
+  const { orders, loading, error, reload: reloadOrders } = list;
+  const emptyMessage = Object.values(list.filters).some(Boolean)
+    ? 'Không có đơn hàng phù hợp với bộ lọc.'
     : 'Chưa có đơn hàng.';
 
   return (
@@ -101,27 +34,10 @@ export default function OrderManagementPage({ loadOrders }) {
       <header className="admin-orders__header">
         <div>
           <h1 id="admin-orders-title">Quản lý đơn hàng</h1>
-          <p>Xem đơn mới nhất và lọc theo trạng thái.</p>
+          <p>Tìm đơn theo mã, tên món, khách hàng, trạng thái và ngày tạo.</p>
         </div>
 
         <div className="admin-orders__controls">
-          <div className="admin-orders__field">
-            <label htmlFor="admin-orders-status">Trạng thái</label>
-            <select
-              id="admin-orders-status"
-              value={statusFilter}
-              onChange={handleStatusChange}
-              disabled={loading || typeof loadOrders !== 'function'}
-            >
-              <option value="">Tất cả trạng thái</option>
-              {ORDER_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {ORDER_STATUS_PRESENTATION[status].label}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <button
             type="button"
             className="admin-orders__refresh"
@@ -133,11 +49,12 @@ export default function OrderManagementPage({ loadOrders }) {
         </div>
       </header>
 
+      <OrderListFilters id="admin-orders" {...list} admin />
       {error ? (
         <ErrorMessage
           message={
             typeof loadOrders === 'function'
-              ? 'Không thể tải danh sách đơn hàng. Vui lòng thử lại.'
+              ? error
               : 'Danh sách đơn hàng chưa được kết nối với API.'
           }
           onRetry={typeof loadOrders === 'function' ? reloadOrders : undefined}
@@ -199,6 +116,7 @@ export default function OrderManagementPage({ loadOrders }) {
           </table>
         </div>
       )}
+      {!loading && !error && list.pagination && <Pagination pagination={list.pagination} onPageChange={list.setPage} />}
     </section>
   );
 }

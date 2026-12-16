@@ -1,6 +1,8 @@
 import Product from '../models/productModel.js';
 import { AppError } from '../utils/appError.js';
 import { isProductId } from '../validators/productValidator.js';
+import { validateListQuery, escapeSearch } from '../validators/listValidator.js';
+import { paginate } from '../utils/pagination.js';
 
 function requireAdmin(actor) {
   if (actor?.role !== 'ADMIN') throw new AppError(actor ? 403 : 401, actor ? 'FORBIDDEN' : 'UNAUTHENTICATED');
@@ -10,18 +12,22 @@ function validateId(id) {
   if (!isProductId(id)) throw new AppError(400, 'INVALID_INPUT');
 }
 
-export async function listProducts({ category, includeInactive = false, actor } = {}) {
-  if (category !== undefined && !['FOOD', 'DRINK'].includes(category)) {
-    throw new AppError(400, 'INVALID_INPUT');
-  }
-  if (includeInactive && actor?.role !== 'ADMIN') {
+export async function listProducts(query = {}, actor) {
+  const input = validateListQuery(query, 'products');
+  if ((input.includeInactive || input.isActive === false) && actor?.role !== 'ADMIN') {
     throw new AppError(actor ? 403 : 401, actor ? 'FORBIDDEN' : 'UNAUTHENTICATED');
   }
-
   const filter = {};
-  if (!includeInactive) filter.isActive = true;
-  if (category !== undefined) filter.category = category;
-  return Product.find(filter).sort({ createdAt: -1, _id: -1 });
+  if (!input.includeInactive) filter.isActive = true;
+  if (input.isActive !== undefined) filter.isActive = input.isActive;
+  if (input.category) filter.category = input.category;
+  if (input.isAvailable !== undefined) filter.isAvailable = input.isAvailable;
+  if (input.search) filter.name = { $regex: escapeSearch(input.search), $options: 'i' };
+  if (input.minPrice !== undefined || input.maxPrice !== undefined) {
+    filter.price = { ...(input.minPrice !== undefined ? { $gte: input.minPrice } : {}),
+      ...(input.maxPrice !== undefined ? { $lte: input.maxPrice } : {}) };
+  }
+  return paginate(Product, filter, input);
 }
 
 export async function getProduct(id, { actor } = {}) {

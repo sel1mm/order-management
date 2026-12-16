@@ -23,14 +23,6 @@
   object-fit: cover;
 }
 
-.product-card__image-fallback {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  color: var(--color-text-secondary);
-}
-
 .product-card__content {
   display: flex;
   min-width: 0;
@@ -42,6 +34,11 @@
 
 .product-card__name {
   overflow-wrap: anywhere;
+}
+
+.product-card__category {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--color-text-secondary);
 }
 
 .product-card__description {

@@ -1,0 +1,25 @@
+{
+  "scope": "Product/Order feature extension",
+  "status": "IN_PROGRESS_NOT_READY",
+  "historicalRecovery": "c81a490c8508e1908561188e1a93c772327464ca",
+  "baseMain": "790b5059e14b9d36ccfd985940e41dff39f26cf9",
+  "backendRegression": { "passed": 56, "failed": 0, "skipped": 0, "database": "order_management_test", "execution": "node --test --test-concurrency=1" },
+  "productionBuild": { "passed": true, "modules": 155, "resourceWorkaround": "GOMAXPROCS=2; node --max-old-space-size=384 --no-opt" },
+  "seedImageAcceptance": {
+    "demoCounts": { "users": 11, "products": 30, "orders": 61 },
+    "firstRun": { "changedFields": 30, "onlyField": "products.imageUrl", "inserted": 0, "deleted": 0, "otherFieldChanges": 0 },
+    "secondRun": { "changedFields": 0 },
+    "assets": { "originalProductSvg": 30, "fallbackSvg": 1, "totalBytes": 39361, "validXml": true },
+    "privacy": "Full BSON snapshot retained outside Git; no account hashes or credentials included."
+  },
+  "runtimeImportAudit": { "javascriptFiles": 71, "relativeImports": 166, "missing": 0 },
+  "dependencyAudit": { "backendProductionVulnerabilities": 0, "frontendVulnerabilities": 0 },
+  "reviewFixes": ["Product detail cart quantity uses canonical DTO ID for uppercase route compatibility", "Order invalid-page correction keeps loading and clears stale rows", "Product pending debounce disables stale pagination and resets page synchronously", "Order list generic loader errors are sanitized; date-validation message remains explicit"],
+  "frontendRegression": { "passed": 19, "failed": 0, "skipped": 0, "durationMs": 205728.2582, "realAppE2EWidths": [360, 390, 1440] },
+  "realBrowserAcceptance": {
+    "supplement": { "passed": 9, "failed": 0, "coverage": "actual >50-product aggregation, >10-order pagination, customer/date/status search, persisted repricing" },
+    "distinctCartLimit": { "passed": 1, "failed": 0, "coverage": "20 verified distinct products; 21st rejection leaves cart unchanged" },
+    "fullViewportMatrix": "final rerun pending; earlier failures preserved, not counted as acceptance PASS"
+  },
+  "cleanup": "pending recoverable test archive checkpoint"
+}

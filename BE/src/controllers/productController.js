@@ -2,12 +2,7 @@ import * as products from '../services/productService.js';
 import { validateProductInput } from '../validators/productValidator.js';
 
 export async function listProducts(req, res) {
-  const data = await products.listProducts({
-    category: req.query.category,
-    includeInactive: req.query.includeInactive === 'true',
-    actor: req.actor,
-  });
-  res.json({ success: true, data });
+  res.json({ success: true, ...await products.listProducts(req.query, req.actor) });
 }
 
 export async function getProduct(req, res) {

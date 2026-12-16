@@ -37,7 +37,7 @@ function validateField(field, value) {
   if (field === 'imageUrl') {
     if (typeof value !== 'string' || value.length > 2048) reject();
     const imageUrl = value.trim();
-    if (imageUrl) {
+    if (imageUrl && !/^\/images\/products\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(imageUrl)) {
       try {
         const url = new URL(imageUrl);
         if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) reject();

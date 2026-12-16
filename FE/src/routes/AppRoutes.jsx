@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Route, Routes, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useCart } from '../contexts/CartContext.jsx';
 import * as authApi from '../api/authApi.js';
-import { listProducts } from '../api/productApi.js';
+import ProductDetailPage from '../pages/user/ProductDetailPage.jsx';
 import LoginPage from '../pages/auth/LoginPage.jsx';
 import RegisterPage from '../pages/auth/RegisterPage.jsx';
 import MenuPage from '../pages/user/MenuPage.jsx';
@@ -22,24 +22,14 @@ function MenuRoute() {
   const { user } = useAuth();
   const { addItem, items } = useCart();
   const navigate = useNavigate();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    listProducts({ signal: controller.signal }).then((data) => { setProducts(data); setError(''); })
-      .catch(() => { if (!controller.signal.aborted) setError('Không thể tải thực đơn.'); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, [revision]);
-  return <MenuPage products={products} role={user?.role ?? 'PUBLIC'} loading={loading} error={error}
-    quantities={Object.fromEntries(items.map((item) => [item.productId, item.quantity]))}
-    onRetry={() => setRevision((value) => value + 1)} onLogin={() => navigate('/login')}
-    onManage={() => navigate('/admin/products')} onAdd={(product) => {
-      try { addItem(product); } catch (failure) { setError(failure.message); }
-    }} />;
+  return <>{error && <p className="app-container ui-message ui-message--error" role="alert">{error}</p>}
+    <MenuPage role={user?.role ?? 'PUBLIC'}
+      quantities={Object.fromEntries(items.map((item) => [item.productId, item.quantity]))}
+      onLogin={(product) => navigate('/login', { state: { returnTo: `/products/${product.id}` } })}
+      onManage={() => navigate('/admin/products')} onAdd={(product) => {
+        try { addItem(product); setError(''); } catch (failure) { setError(failure.message); }
+      }} /></>;
 }
 
 export default function AppRoutes() {
@@ -49,6 +39,7 @@ export default function AppRoutes() {
   return <Routes>
     <Route element={<UserLayout />}>
       <Route path="/" element={<MenuRoute />} />
+      <Route path="/products/:id" element={<ProductDetailPage />} />
       <Route path="/login" element={<LoginPage user={auth.user} onSubmit={async (input) => { const result = await authApi.login(input); auth.login(result); return result; }} />} />
       <Route path="/register" element={<RegisterPage user={auth.user} onSubmit={authApi.register} />} />
       <Route element={<ProtectedRoute role="USER" />}>

@@ -1,0 +1,259 @@
+{
+  "run": "4b1ee391-8dbd-41f0-b802-cf79505f077a",
+  "dir": "APPROVED_TEMP/extension-supplement-4b1ee391-8dbd-41f0-b802-cf79505f077a",
+  "environment": {
+    "frontend": "http://localhost:5174",
+    "backend": "http://localhost:5001/api",
+    "database": "order_management_test"
+  },
+  "results": [
+    {
+      "name": "USER orders pagination 24 count next prev bounds stable and filter reset",
+      "pass": true,
+      "detail": {
+        "page1": [
+          "6b21f21ba7c1958eea59dc7a",
+          "6b21f21ba7c1958eea59dc79",
+          "6b21f21ba7c1958eea59dc78",
+          "6b21f21ba7c1958eea59dc77",
+          "6b21f21ba7c1958eea59dc76",
+          "6b21f21ba7c1958eea59dc75",
+          "6b21f21ba7c1958eea59dc74",
+          "6b21f21ba7c1958eea59dc73",
+          "6b21f21ba7c1958eea59dc72",
+          "6b21f21ba7c1958eea59dc71"
+        ],
+        "page2": [
+          "6b21f21ba7c1958eea59dc70",
+          "6b21f21ba7c1958eea59dc6f",
+          "6b21f21ba7c1958eea59dc6e",
+          "6b21f21ba7c1958eea59dc6d",
+          "6b21f21ba7c1958eea59dc6c",
+          "6b21f21ba7c1958eea59dc6b",
+          "6b21f21ba7c1958eea59dc6a",
+          "6b21f21ba7c1958eea59dc69",
+          "6b21f21ba7c1958eea59dc68",
+          "6b21f21ba7c1958eea59dc67"
+        ],
+        "page3": [
+          "6b21f21ba7c1958eea59dc66",
+          "6b21f21ba7c1958eea59dc65",
+          "6b21f21ba7c1958eea59dc64",
+          "6b21f214a7c1958eea59dc2e"
+        ]
+      }
+    },
+    {
+      "name": "USER snapshot-name literal and order ID searches",
+      "pass": true,
+      "detail": {
+        "snapshotMatches": 23,
+        "orderId": "6b21f21ba7c1958eea59dc64"
+      }
+    },
+    {
+      "name": "ADMIN orders pagination 24 count next prev bounds stable and filter reset",
+      "pass": true,
+      "detail": {
+        "page1": [
+          "6b21f21ba7c1958eea59dc7a",
+          "6b21f21ba7c1958eea59dc79",
+          "6b21f21ba7c1958eea59dc78",
+          "6b21f21ba7c1958eea59dc77",
+          "6b21f21ba7c1958eea59dc76",
+          "6b21f21ba7c1958eea59dc75",
+          "6b21f21ba7c1958eea59dc74",
+          "6b21f21ba7c1958eea59dc73",
+          "6b21f21ba7c1958eea59dc72",
+          "6b21f21ba7c1958eea59dc71"
+        ],
+        "page2": [
+          "6b21f21ba7c1958eea59dc70",
+          "6b21f21ba7c1958eea59dc6f",
+          "6b21f21ba7c1958eea59dc6e",
+          "6b21f21ba7c1958eea59dc6d",
+          "6b21f21ba7c1958eea59dc6c",
+          "6b21f21ba7c1958eea59dc6b",
+          "6b21f21ba7c1958eea59dc6a",
+          "6b21f21ba7c1958eea59dc69",
+          "6b21f21ba7c1958eea59dc68",
+          "6b21f21ba7c1958eea59dc67"
+        ],
+        "page3": [
+          "6b21f21ba7c1958eea59dc66",
+          "6b21f21ba7c1958eea59dc65",
+          "6b21f21ba7c1958eea59dc64",
+          "6b21f214a7c1958eea59dc2e"
+        ]
+      }
+    },
+    {
+      "name": "ADMIN snapshot-name literal and order ID searches",
+      "pass": true,
+      "detail": {
+        "snapshotMatches": 23,
+        "orderId": "6b21f21ba7c1958eea59dc64"
+      }
+    },
+    {
+      "name": "ADMIN customer name/email date status combined searches",
+      "pass": true,
+      "detail": {
+        "customerName": "Extension EXT4b1ee391",
+        "combinedMatches": 5
+      }
+    },
+    {
+      "name": "detail quantity overflow no partial cart mutation",
+      "pass": true,
+      "detail": {
+        "quantityRetained": 98
+      }
+    },
+    {
+      "name": "cart reconciliation beyond first50 real request and persisted create",
+      "pass": true,
+      "detail": {
+        "oid": "6b21f2439f709701c3f5416f",
+        "productId": "6b21f214a7c1958eea59dc21"
+      }
+    },
+    {
+      "name": "order edit selects product beyond first API page and reprices existing snapshot",
+      "pass": true,
+      "detail": {
+        "orderId": "6b21f21ba7c1958eea59dc64",
+        "prices": [
+          11000,
+          17000
+        ],
+        "total": 28000
+      }
+    },
+    {
+      "name": "real ADMIN reject and terminal readonly persisted",
+      "pass": true,
+      "detail": {
+        "order": "6b21f214a7c1958eea59dc2e",
+        "status": "REJECTED"
+      }
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 0
+  },
+  "cleanup": {
+    "orders": {
+      "ids": [
+        "6b21f214a7c1958eea59dc2e",
+        "6b21f21ba7c1958eea59dc64",
+        "6b21f21ba7c1958eea59dc65",
+        "6b21f21ba7c1958eea59dc66",
+        "6b21f21ba7c1958eea59dc67",
+        "6b21f21ba7c1958eea59dc68",
+        "6b21f21ba7c1958eea59dc69",
+        "6b21f21ba7c1958eea59dc6a",
+        "6b21f21ba7c1958eea59dc6b",
+        "6b21f21ba7c1958eea59dc6c",
+        "6b21f21ba7c1958eea59dc6d",
+        "6b21f21ba7c1958eea59dc6e",
+        "6b21f21ba7c1958eea59dc6f",
+        "6b21f21ba7c1958eea59dc70",
+        "6b21f21ba7c1958eea59dc71",
+        "6b21f21ba7c1958eea59dc72",
+        "6b21f21ba7c1958eea59dc73",
+        "6b21f21ba7c1958eea59dc74",
+        "6b21f21ba7c1958eea59dc75",
+        "6b21f21ba7c1958eea59dc76",
+        "6b21f21ba7c1958eea59dc77",
+        "6b21f21ba7c1958eea59dc78",
+        "6b21f21ba7c1958eea59dc79",
+        "6b21f21ba7c1958eea59dc7a",
+        "6b21f2439f709701c3f5416f"
+      ],
+      "deleted": 25,
+      "remaining": 0
+    },
+    "products": {
+      "ids": [
+        "6b21f214a7c1958eea59dc21",
+        "6b21f214a7c1958eea59dc22",
+        "6b21f214a7c1958eea59dc23",
+        "6b21f214a7c1958eea59dc24",
+        "6b21f214a7c1958eea59dc25",
+        "6b21f214a7c1958eea59dc26",
+        "6b21f214a7c1958eea59dc27",
+        "6b21f214a7c1958eea59dc28",
+        "6b21f214a7c1958eea59dc29",
+        "6b21f214a7c1958eea59dc2a",
+        "6b21f214a7c1958eea59dc2b",
+        "6b21f214a7c1958eea59dc2c",
+        "6b21f214a7c1958eea59dc2d",
+        "6b21f21aa7c1958eea59dc2f",
+        "6b21f21aa7c1958eea59dc30",
+        "6b21f21aa7c1958eea59dc31",
+        "6b21f21aa7c1958eea59dc32",
+        "6b21f21aa7c1958eea59dc33",
+        "6b21f21aa7c1958eea59dc34",
+        "6b21f21aa7c1958eea59dc35",
+        "6b21f21aa7c1958eea59dc36",
+        "6b21f21ba7c1958eea59dc37",
+        "6b21f21ba7c1958eea59dc38",
+        "6b21f21ba7c1958eea59dc39",
+        "6b21f21ba7c1958eea59dc3a",
+        "6b21f21ba7c1958eea59dc3b",
+        "6b21f21ba7c1958eea59dc3c",
+        "6b21f21ba7c1958eea59dc3d",
+        "6b21f21ba7c1958eea59dc3e",
+        "6b21f21ba7c1958eea59dc3f",
+        "6b21f21ba7c1958eea59dc40",
+        "6b21f21ba7c1958eea59dc41",
+        "6b21f21ba7c1958eea59dc42",
+        "6b21f21ba7c1958eea59dc43",
+        "6b21f21ba7c1958eea59dc44",
+        "6b21f21ba7c1958eea59dc45",
+        "6b21f21ba7c1958eea59dc46",
+        "6b21f21ba7c1958eea59dc47",
+        "6b21f21ba7c1958eea59dc48",
+        "6b21f21ba7c1958eea59dc49",
+        "6b21f21ba7c1958eea59dc4a",
+        "6b21f21ba7c1958eea59dc4b",
+        "6b21f21ba7c1958eea59dc4c",
+        "6b21f21ba7c1958eea59dc4d",
+        "6b21f21ba7c1958eea59dc4e",
+        "6b21f21ba7c1958eea59dc4f",
+        "6b21f21ba7c1958eea59dc50",
+        "6b21f21ba7c1958eea59dc51",
+        "6b21f21ba7c1958eea59dc52",
+        "6b21f21ba7c1958eea59dc53",
+        "6b21f21ba7c1958eea59dc54",
+        "6b21f21ba7c1958eea59dc55",
+        "6b21f21ba7c1958eea59dc56",
+        "6b21f21ba7c1958eea59dc57",
+        "6b21f21ba7c1958eea59dc58",
+        "6b21f21ba7c1958eea59dc59",
+        "6b21f21ba7c1958eea59dc5a",
+        "6b21f21ba7c1958eea59dc5b",
+        "6b21f21ba7c1958eea59dc5c",
+        "6b21f21ba7c1958eea59dc5d",
+        "6b21f21ba7c1958eea59dc5e",
+        "6b21f21ba7c1958eea59dc5f",
+        "6b21f21ba7c1958eea59dc60",
+        "6b21f21ba7c1958eea59dc61",
+        "6b21f21ba7c1958eea59dc62",
+        "6b21f21ba7c1958eea59dc63"
+      ],
+      "deleted": 66,
+      "remaining": 0
+    },
+    "users": {
+      "ids": [
+        "6b21f214a7c1958eea59dc1f",
+        "6b21f214a7c1958eea59dc20"
+      ],
+      "deleted": 2,
+      "remaining": 0
+    }
+  }
+}

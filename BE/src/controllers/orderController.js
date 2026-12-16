@@ -5,7 +5,7 @@ export async function createOrder(req, res) {
 }
 
 export async function getMyOrders(req, res) {
-  res.json({ success: true, data: await orders.getMyOrders(req.actor) });
+  res.json({ success: true, ...await orders.getMyOrders(req.actor, req.query) });
 }
 
 export async function getMyOrder(req, res) {
