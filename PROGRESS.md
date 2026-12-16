@@ -4,6 +4,12 @@
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
+## Order action buttons/dialogs — IN_REVIEW / PR37 OPEN (17/12/2026)
+
+Implementation `cfaf5b1` pushed on fix/order-actions-dialogs; PR https://github.com/sel1mm/order-management/pull/37 OPEN, not merged; awaiting explicit merge authorization.
+
+Vũ requests button presentation for marked navigation/note actions, separated detail toolbar/status, edit/cancel dialogs in USER history/detail. Branch fix/order-actions-dialogs; preserve business APIs/version/owner rules and parked features. Native dialog modal with Escape/focus restoration; edit validation/draft/errors retained, cancel requires explicit confirmation in history/detail. Navigation keeps SPA Link semantics with button classes, summary styled as button. Build170modules PASS; FE27/27 PASS0FAIL0SKIP (`order-dialogs-fe.txt`,143s), including full-App real HTTP/Mongo Chrome E2E360/390/1440 with modal-open/focus/cancel-dismiss/confirm checks. Latest build170modules/diff-check PASS after route-reset cleanup. No five-width visual/full accessibility audit claim; BE unchanged. Commit/PR pending, not merged.
+
 ## Cart direct edit / price confirmation — MERGED / PR36 (17/12/2026)
 
 Vũ explicitly authorized merge. PR https://github.com/sel1mm/order-management/pull/36 merged normally as `069dfc5e96f8a90e7af4824632b9d37d0c1bcba4`; implementation `185ccd7`, handover `47006f2`. Verified CLEAN/MERGEABLE, unchanged accepted head/base, clean tree; no configured CI checks or bypass. Post-merge main build168modules PASS; FE/BE runtime identical to accepted head, full suites not rerun after merge. Earlier pending/unmerged notes below are historical.

@@ -25,3 +25,5 @@
 .cart-page__actions button {
   min-height: 44px;
 }
+
+.cart-page__back { margin-top: var(--spacing-md); }

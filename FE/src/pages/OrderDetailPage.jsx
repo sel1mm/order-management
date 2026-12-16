@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import * as orders from '../api/orderApi.js';
 import { listProducts } from '../api/productApi.js';
 import OrderCode from '../components/common/OrderCode.jsx';
+import ActionDialog from '../components/common/ActionDialog.jsx';
 import StatusBadge from '../components/common/StatusBadge.jsx';
 import OrderSummary from '../components/orders/OrderSummary.jsx';
 import OrderItemsForm from '../components/orders/OrderItemsForm.jsx';
@@ -24,6 +25,7 @@ export default function OrderDetailPage({ mode }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [draft, setDraft] = useState([]);
   const [editVersion, setEditVersion] = useState(null);
   const [note, setNote] = useState('');
@@ -48,7 +50,7 @@ export default function OrderDetailPage({ mode }) {
     return () => controller.abort();
   }, [id, admin, revision, user?.id]);
   useEffect(() => {
-    if (!admin) { setOrder(null); setEditing(false); /* PARKED BY VU: setReordering(false); */ setTrackingMessage(''); }
+    if (!admin) { setOrder(null); setEditing(false); setCancelling(false); /* PARKED BY VU: setReordering(false); */ setTrackingMessage(''); }
   }, [id, user?.id, admin]);
   useEffect(() => {
     if (!editing) return undefined;
@@ -64,7 +66,7 @@ export default function OrderDetailPage({ mode }) {
     try {
       const updated = await action();
       if (scope !== requestScope.current) return;
-      setOrder(updated); setEditing(false);
+      setOrder(updated); setEditing(false); setCancelling(false);
     }
     catch (failure) {
       if (scope !== requestScope.current) return;
@@ -85,9 +87,11 @@ export default function OrderDetailPage({ mode }) {
       && products.some((product) => product.id === item.productId && product.isActive && product.isAvailable));
   const total = valid ? currentItems.reduce((sum, item) => sum + item.subtotal, 0) : 0;
   return <main className="order-detail"><h1>Chi tiết đơn</h1><div className="order-detail__id" data-order-id={order?.id}><OrderCode code={order?.orderCode} /></div>
-    <Link to={admin ? '/admin/orders' : '/orders'}>Quay lại danh sách</Link>
-    {error && <p role="alert">{error}</p>}
-    <button className="ui-button" disabled={busy || loading} onClick={() => { setError(''); setRevision((value) => value + 1); }}>Tải lại</button>
+    <div className="order-detail__toolbar">
+      <Link className="ui-button ui-button--secondary" to={admin ? '/admin/orders' : '/orders'}>Quay lại danh sách</Link>
+      <button className="ui-button" disabled={busy || loading} onClick={() => { setError(''); setRevision((value) => value + 1); }}>Tải lại</button>
+    </div>
+    {error && !editing && !cancelling && <p role="alert">{error}</p>}
     {loading ? <p role="status">Đang tải...</p> : order && <>
       <StatusBadge status={order.status} /><p>Ngày tạo: {new Date(order.createdAt).toLocaleString('vi-VN')}</p>
       {admin && <p>Khách: {order.customerType === 'GUEST' ? 'Khách vãng lai' : order.customer?.name ?? 'Tài khoản không còn tồn tại'} {order.customer?.email && `· ${order.customer.email}`}</p>}
@@ -107,11 +111,18 @@ export default function OrderDetailPage({ mode }) {
           if (window.confirm(status === 'CONFIRMED' ? 'Xác nhận đơn này?' : 'Từ chối đơn này?')) void mutate(() => orders.updateOrderStatus(id, { status, version: order.version }));
         }}>{status === 'CONFIRMED' ? 'Xác nhận' : 'Từ chối'}</button>) : <>
           <button className="ui-button" disabled={busy} onClick={beginEdit}>Sửa đơn</button>
-          <button className="ui-button ui-button--danger" disabled={busy} onClick={() => {
-            if (window.confirm('Hủy đơn này? Không thể khôi phục.')) void mutate(() => orders.cancelMyOrder(id, { version: order.version }));
-          }}>Hủy đơn</button></>}
+          <button className="ui-button ui-button--danger" disabled={busy} onClick={() => { setError(''); setCancelling(true); }}>Hủy đơn</button></>}
       </div>}
-      {editing && <form onSubmit={(event) => {
+      {cancelling && <ActionDialog title="Hủy đơn hàng" busy={busy} onClose={() => setCancelling(false)}>
+        <p>Bạn muốn hủy đơn {order.orderCode}? Thao tác này không thể khôi phục.</p>
+        {error && <p role="alert">{error}</p>}
+        {order.status !== 'PENDING' && <p role="alert">Đơn không còn chờ xác nhận, không thể hủy.</p>}
+        <div className="action-dialog__actions"><button type="button" className="ui-button" disabled={busy} onClick={() => setCancelling(false)}>Giữ đơn</button>
+          <button type="button" className="ui-button ui-button--danger" disabled={busy || order.status !== 'PENDING'} onClick={() => void mutate(() => orders.cancelMyOrder(id, { version: order.version }))}>Xác nhận hủy</button></div>
+      </ActionDialog>}
+      {editing && <ActionDialog title="Chỉnh sửa đơn hàng" busy={busy} onClose={() => setEditing(false)}>
+        {error && <p role="alert">{error}</p>}
+        <form onSubmit={(event) => {
         event.preventDefault(); if (!valid || order.status !== 'PENDING') return;
         void mutate(() => orders.updateMyOrder(id, { items: draft.map((item) => ({ productId: item.productId, quantity: Number(item.quantity), note: item.note?.trim() ?? '' })), note, version: editVersion, expectedTotalAmount: total }));
       }}>
@@ -129,7 +140,7 @@ export default function OrderDetailPage({ mode }) {
         {valid && <OrderSummary items={currentItems} totalAmount={total} note={note} priceSource="preview" />}
         <button className="ui-button ui-button--primary" disabled={busy || !valid || order.status !== 'PENDING'}>Lưu đơn</button>
         <button type="button" className="ui-button" disabled={busy} onClick={() => setEditing(false)}>Bỏ chỉnh sửa</button>
-      </form>}
+      </form></ActionDialog>}
     </>}
   </main>;
 }

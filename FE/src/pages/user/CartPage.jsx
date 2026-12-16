@@ -197,7 +197,7 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
         <button type="submit" className="ui-button ui-button--primary" disabled={submitting || loading || !valid || !!attempt}>{submitting ? 'Đang kiểm tra và gửi...' : 'Gửi đơn'}</button>
       </div>
       <p>Số lượng và ghi chú món hợp lệ được tự lưu. Giá được kiểm tra khi gửi; nếu thay đổi, bạn sẽ được xem lại trước khi xác nhận.</p>
-      {!guest && <Link to="/orders">Đơn của tôi — kiểm tra trước khi gửi lại nếu mất kết nối</Link>}
+      {!guest && <Link className="ui-button ui-button--secondary" to="/orders">Đơn của tôi — kiểm tra trước khi gửi lại nếu mất kết nối</Link>}
     </form>
   );
 }
@@ -214,7 +214,7 @@ export default function CartPage() {
       {cart.storageWarning && <p role="alert">{cart.storageWarning}</p>}
       {!cart.items.length && <section className="cart-page__empty"><span aria-hidden="true">＋</span><h2>Giỏ hàng đang trống</h2><p>Hãy chọn món từ thực đơn.</p><Link className="ui-button ui-button--primary" to="/">Khám phá thực đơn</Link></section>}
       {cart.identity && <CartDraft key={cart.identity} {...cart} />}
-      <Link to="/">Quay lại thực đơn</Link>
+      <Link className="ui-button ui-button--secondary cart-page__back" to="/">Quay lại thực đơn</Link>
     </div>
   );
 }

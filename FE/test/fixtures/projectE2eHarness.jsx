@@ -122,7 +122,10 @@ async function run() {
   checks.guestCheckoutNotesAndAdmin = true; checks.guestUserIsolation = true;
   await login(settings.userEmail);
   const first = await place(); checks.createAndClear = true;
-  await click('Sửa đơn'); await wait(() => document.querySelector('.order-items-form input') && button('Lưu đơn') && !button('Lưu đơn').disabled, 'edit ready');
+  await click('Sửa đơn');
+  await wait(() => document.querySelector('dialog[open]'), 'edit modal');
+  if (!document.querySelector('dialog').contains(document.activeElement)) throw new Error('Focus not inside edit modal');
+  await wait(() => document.querySelector('.order-items-form input') && button('Lưu đơn') && !button('Lưu đơn').disabled, 'edit ready');
   await fill('.order-items-form__quantity', '2'); await fill('#detail-note', 'Ít cay');
   await fetch(`${settings.base.replace('/api', '')}/test/fault/conflict`, { method: 'POST' });
   await click('Lưu đơn'); await wait(() => text().includes('Đơn đã thay đổi.'), 'conflict');
@@ -130,7 +133,11 @@ async function run() {
   if (document.querySelector('#detail-note')?.value !== 'Ít cay') throw new Error('Draft lost on409');
   checks.conflictDraft = true;
   await click('Lưu đơn'); await wait(() => text().includes('Chi tiết đơn') && !text().includes('Chỉnh sửa toàn bộ đơn'), 'edit saved'); checks.edit = true;
-  await click('Hủy đơn'); await wait(() => !button('Sửa đơn') && text().includes('Khách đã hủy'), 'cancel'); checks.cancel = true;
+  await click('Hủy đơn');
+  await wait(() => document.querySelector('dialog[open]') && button('Xác nhận hủy'), 'cancel modal');
+  await click('Giữ đơn');
+  if (document.querySelector('dialog[open]')) throw new Error('Cancel dismissal failed');
+  await click('Hủy đơn'); await click('Xác nhận hủy'); await wait(() => !button('Sửa đơn') && text().includes('Khách đã hủy'), 'cancel'); checks.cancel = true;
   const second = await place();
   await go('/orders', 'Đơn của tôi');
   await wait(() => !!document.querySelector(`a[href="/orders/${second}"]`), 'own list'); checks.myOrders = true;
