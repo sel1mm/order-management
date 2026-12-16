@@ -4,6 +4,14 @@
 
 > Kiến trúc, stack và phạm vi được giữ nguyên theo review. Vũ đã phê duyệt toàn bộ thiết kế, scope, schema, API Contract, UI Design System, business rules và mặc định/trade-offs (§15) ngày 10/12/2026. Các từ “đề xuất/dự kiến” trong mô tả là phương án thiết kế đã duyệt, không phải implementation hiện hữu. Nghiệp vụ chưa triển khai. Phân công và shared ownership chỉ tham chiếu [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md); setup hiện tại xem [README.md](README.md). Phê duyệt tài liệu không tự động cho phép code: cần task triển khai cụ thể.
 
+## USER order actions — modal UX approval (17/12/2026)
+
+Vũ requests marked detail/history/cart navigation and optional note disclosure look like buttons with clear spacing. Navigation retains SPA Link semantics; native note summary remains keyboard-operable. USER edit and cancellation use native modal dialog (focus containment, Escape dismissal, focus restoration); pending-state/version/ownership validation unchanged. Destructive cancellation requires explicit modal confirmation, busy blocks dismissal, errors/drafts stay in modal. No dependency, no change to ADMIN transition rules or parked features.
+
+## Cart UX override — direct edits / submit-time prices (16/12/2026)
+
+Vũ approves direct persistence of valid item quantity/note edits without Update Cart. Remove Reload Price / Apply Current Price actions. On deliberate Send, fetch current products; unavailable items or changed prices stop before POST. Name changed items with old/new prices, update displayed draft totals and require another explicit Send; never auto-submit at a different price. Backend expected-total validation remains final authority for races; a definitive price409 refreshes named-price review, while uncertain POST outcomes retain immutable recovery intent. No new endpoint/dependency, no enabling parked features.
+
 ## Demo scope override — statistics/reorder parked (16/12/2026)
 
 Vũ requests Thống kê mua hàng and Mua lại be absent from the standard demo. Integration imports/state/nav/actions and statistics HTTP registration are commented with `PARKED BY VU`; optional source and service/unit tests retained, not deleted. `/orders/statistics` renders NotFound rather than matching an order ID. Restore only on explicit Vũ uncomment request, including the original HTTP assertions. Historical approved advanced scope below remains implementation history, not permission to re-enable.

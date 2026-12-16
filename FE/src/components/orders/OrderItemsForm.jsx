@@ -25,7 +25,7 @@ export default function OrderItemsForm({ draftItems, products = null, onChange, 
                   <th scope="row"><ProductImage src={product?.imageUrl} alt={product?.name ?? item.productName} className="order-items-form__image" />{product?.name ?? item.productName}{unavailable && <p>Món hiện không thể đặt. Vui lòng bỏ hoặc thay món.</p>}
                     {item.note && <p className="order-items-form__saved-note">{item.note}</p>}
                     <details className="order-items-form__note">
-                    <summary>{item.note ? 'Sửa ghi chú' : 'Thêm ghi chú'}</summary>
+                    <summary className="ui-button ui-button--secondary">{item.note ? 'Sửa ghi chú' : 'Thêm ghi chú'}</summary>
                     <label className="ui-field" htmlFor={`${quantityId}-note`}>Ghi chú món</label>
                     <input id={`${quantityId}-note`} className="ui-input" placeholder="Ví dụ: ít đá, không hành" maxLength={200} value={item.note ?? ''} disabled={disabled}
                       onChange={(event) => { onChange(draftItems.map((entry) => entry.productId === item.productId ? { ...entry, note: event.target.value } : entry)); onNoteSave?.(item.productId, event.target.value); }} />

@@ -5,3 +5,5 @@
 .order-detail form { margin-top: 28px; }
 .order-detail form > label { display: block; margin-top: 16px; }
 .order-detail form > .ui-button { margin: 8px 8px 8px 0; }
+
+.order-detail__toolbar { display: flex; flex-wrap: wrap; gap: var(--spacing-md); margin-block: var(--spacing-lg); }

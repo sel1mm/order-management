@@ -40,9 +40,26 @@ test('Full App browser E2E with production routes/API/Mongo: register, Product C
   const { default: express } = await import('../../BE/node_modules/express/index.js');
   const wrapper = express();
   let fault = '';
-  wrapper.post('/test/fault/:type', (req, res) => { fault = req.params.type; res.set('Access-Control-Allow-Origin', 'null').json({ success: true }); });
+  let orderPosts = 0;
+  wrapper.post('/test/fault/:type', async (req, res) => {
+    if (req.params.type === 'price') {
+      assertConnectedTestDatabase();
+      await Product.updateOne({ _id: owned.products.at(-1) }, { $set: { price: 35000 } });
+    } else fault = req.params.type;
+    res.set('Access-Control-Allow-Origin', 'null').json({ success: true, orderPosts });
+  });
+  wrapper.get('/test/order-posts', (req, res) => res.set('Access-Control-Allow-Origin', 'null').json({ orderPosts }));
   wrapper.use((req, res, next) => {
     res.set('Access-Control-Allow-Origin', 'null');
+    if (req.method === 'POST' && ['/api/orders', '/api/orders/guest'].includes(req.path)) orderPosts += 1;
+    if (fault === 'price-race' && req.path === '/api/orders/guest' && req.method === 'POST') {
+      fault = '';
+      Product.updateOne({ _id: owned.products.at(-1) }, { $set: { price: 40000 } }).then(() => next(), next);
+      return;
+    }
+    if (fault === 'price-network' && req.path.startsWith('/api/products/') && req.method === 'GET') {
+      fault = ''; return res.status(503).json({ success: false, message: 'Dịch vụ tạm thời không khả dụng.' });
+    }
     if (fault === 'products' && req.path === '/api/products' && req.method === 'GET') {
       fault = ''; return res.status(503).json({ success: false, message: 'Dịch vụ tạm thời không khả dụng.' });
     }

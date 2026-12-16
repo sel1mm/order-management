@@ -102,8 +102,7 @@ try {
   flushSync(() => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   check(cart.itemCount === 1 && input.value === '', 'invalid apply never changes cart');
   flushSync(() => { setter.call(input, '3'); input.dispatchEvent(new Event('input', { bubbles: true })); });
-  flushSync(() => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-  check(cart.itemCount === 3, 'valid draft applies');
+  check(cart.itemCount === 3, 'valid quantity saves immediately without applying or submitting');
   check([...document.querySelectorAll('button')].find((button) => button.textContent.startsWith('Gửi đơn')).disabled, 'no fake submit');
   window.confirm = () => false;
   flushSync(() => document.querySelector('button[aria-label^="Bỏ"]').click());

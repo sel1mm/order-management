@@ -1,3 +1,5 @@
 .my-orders .ui-table { min-width: 650px; }
 .my-orders td { overflow-wrap: anywhere; }
 .my-orders td .ui-button { margin: 4px 8px; }
+
+.my-orders .ui-table td:last-child { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); align-items: center; }
