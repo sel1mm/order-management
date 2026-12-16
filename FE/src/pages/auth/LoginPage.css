@@ -1,6 +1,11 @@
 .auth-page {
   width: 100%;
-  max-width: 420px;
+  max-width: 480px;
+  background: var(--color-surface);
+  padding: var(--spacing-xl);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   margin: var(--spacing-section) auto;
   overflow-wrap: anywhere;
 }
@@ -19,3 +24,7 @@
 .auth-page__success {
   color: var(--color-success);
 }
+.auth-page dl { padding: var(--spacing-md); background: var(--color-canvas); border-radius: var(--radius-md); }
+.auth-page dt { font-size: 14px; color: var(--color-text-secondary); }
+.auth-page dd { margin: 0 0 var(--spacing-md); font-weight: 600; }
+@media (max-width: 640px) { .auth-page { padding: var(--spacing-lg); } }

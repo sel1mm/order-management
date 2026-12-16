@@ -32,7 +32,10 @@ async function login(email) {
   await fill('input[type="email"]', email); await fill('input[type="password"]', settings.password);
   await click('Đăng nhập'); await wait(() => text().includes('Đăng xuất'), 'login');
 }
-async function logout() { await go('/', 'Thực đơn'); await click('Đăng xuất'); await wait(() => text().includes('Đăng nhập'), 'logout'); }
+async function logout() { await go('/', 'Thực đơn');
+  const toggle = document.querySelector('.auth-navbar__toggle');
+  if (toggle && getComputedStyle(toggle).display !== 'none' && toggle.getAttribute('aria-expanded') === 'false') toggle.click();
+  await click('Đăng xuất'); await wait(() => text().includes('Đăng nhập'), 'logout'); }
 async function place() {
   await go('/', 'Thực đơn');
   await wait(() => [...document.querySelectorAll('article')].some((entry) => entry.textContent.includes(settings.label)), 'menu product');
@@ -78,6 +81,7 @@ async function run() {
   guestCard.querySelector('button').click(); await delay();
   await go('/cart', 'Giỏ hàng');
   await wait(() => button('Gửi đơn') && !button('Gửi đơn').disabled, 'guest cart');
+  document.querySelector('.order-items-form__note summary').click();
   await fill('input[placeholder="Ví dụ: ít đá, không hành"]', 'Không hành');
   document.querySelector('input[placeholder="Ví dụ: ít đá, không hành"]').dispatchEvent(new FocusEvent('blur', { bubbles: true }));
   await click('Cập nhật giỏ');

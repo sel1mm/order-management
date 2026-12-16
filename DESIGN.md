@@ -4,6 +4,10 @@
 
 > Kiến trúc, stack và phạm vi được giữ nguyên theo review. Vũ đã phê duyệt toàn bộ thiết kế, scope, schema, API Contract, UI Design System, business rules và mặc định/trade-offs (§15) ngày 10/12/2026. Các từ “đề xuất/dự kiến” trong mô tả là phương án thiết kế đã duyệt, không phải implementation hiện hữu. Nghiệp vụ chưa triển khai. Phân công và shared ownership chỉ tham chiếu [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md); setup hiện tại xem [README.md](README.md). Phê duyệt tài liệu không tự động cho phép code: cần task triển khai cụ thể.
 
+## UI/UX redesign — approved presentation scope (16/12/2026)
+
+Latest Vũ request permits cross-module presentation updates only, based on merged PR30/31/33 implementation. Preserve §10–11 blue/white primary palette, font stack, status colors and native controls; extend shared tokens with canvas, spacing, radii and restrained shadows consistently. Responsive navigation, optional collapsed item-note editor, quantity controls, backend-code copy and clearer layouts are presentation interactions; no new business routes/API/schema/security/cart persistence/tracking/reorder/calculation changes. Verify actual interactions and visual evidence at360/390/768/1024/1440; no full WCAG claim without audit. Keep real product image URLs/fallback and original owners. Prepare review before merge.
+
 ## Guest order experience — approved scope implementation contract (16/12/2026)
 
 - Public `POST /api/orders/guest` and `GET /api/orders/guest/:id`; `Guest-Order-Token` is a browser-generated 256-bit random capability, sent only as a header. Server stores SHA-256 only, never returns it in order DTOs. GET requires ObjectId plus matching token (404 otherwise). No Guest list/edit/cancel/reorder/statistics. Authenticated USER checkout retains existing endpoints; no input identity fields accepted.

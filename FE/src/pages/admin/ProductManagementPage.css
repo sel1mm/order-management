@@ -1,4 +1,8 @@
-.product-management__form { margin: 28px 0; }
+.product-management__form { margin: var(--spacing-section) 0; }
+.product-management__form > h2 { margin-top: 0; }
+.product-management .product-image--thumbnail { vertical-align: middle; margin-right: var(--spacing-sm); object-fit: contain; }
+.product-management .ui-table td:first-child { min-width: 220px; }
+.product-management__actions .ui-button { font-size: 14px; }
 .product-management__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .product-management .ui-table { min-width: 700px; }
 .product-management td { overflow-wrap: anywhere; }

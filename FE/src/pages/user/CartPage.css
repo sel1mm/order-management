@@ -1,6 +1,11 @@
 .cart-page {
   min-width: 0;
 }
+.cart-page__empty { text-align: center; padding: var(--spacing-2xl) var(--spacing-lg); margin-block: var(--spacing-lg); background: var(--color-surface); border-radius: var(--radius-lg); }
+.cart-page__empty > span { display: inline-grid; place-items: center; width: 64px; height: 64px; background: var(--color-selected); color: var(--color-primary); border-radius: 50%; font-size: 32px; }
+.cart-page__actions { align-items: stretch; }
+.cart-page__actions .ui-button--primary { padding-inline: var(--spacing-xl); }
+@media (max-width: 640px) { .cart-page__actions > button { flex: 1 1 45%; } }
 
 .cart-page__note {
   display: block;

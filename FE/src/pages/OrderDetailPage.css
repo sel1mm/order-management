@@ -1,5 +1,7 @@
 .order-detail__id { overflow-wrap: anywhere; }
-.order-detail__actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.order-detail__actions { display: flex; flex-wrap: wrap; gap: var(--spacing-md); margin: var(--spacing-lg) 0; padding: var(--spacing-lg); background: var(--color-surface); border-radius: var(--radius-md); }
+.order-detail > .status-badge { margin-top: var(--spacing-lg); }
+@media (max-width: 640px) { .order-detail__actions > button { flex: 1; } }
 .order-detail form { margin-top: 28px; }
 .order-detail form > label { display: block; margin-top: 16px; }
 .order-detail form > .ui-button { margin: 8px 8px 8px 0; }

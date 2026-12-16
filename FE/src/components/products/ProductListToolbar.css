@@ -2,4 +2,10 @@
 .product-list-toolbar .ui-field { flex: 1 1 150px; min-width: 0; }
 .product-list-pagination { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: center; margin-block: 1.5rem; }
 .product-image--thumbnail { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
-.product-image--preview { width: 160px; height: 120px; object-fit: cover; border-radius: 8px; }
+.product-image--preview { width: 160px; height: 120px; object-fit: contain; border-radius: var(--radius-md); }
+.product-list-toolbar .ui-field:first-child { flex: 2 1 240px; }
+.product-list-pagination { padding: var(--spacing-md); color: var(--color-text-secondary); }
+@media (max-width: 640px) {
+  .product-list-toolbar .ui-field { flex: 1 1 calc(50% - var(--spacing-md)); width: auto; }
+  .product-list-toolbar .ui-field:first-child { flex-basis: 100%; }
+}

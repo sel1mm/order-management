@@ -9,7 +9,7 @@ import './MenuPage.css';
 export default function MenuPage({ role = 'PUBLIC', quantities = {}, onAdd, onLogin, onManage }) {
   const list = useProductList();
   return <main className="app-container menu-page">
-    <header className="menu-page__header"><h1>Thực đơn</h1></header>
+    <header className="menu-page__header"><div><p className="ui-eyebrow">Tươi ngon mỗi ngày</p><h1>Thực đơn</h1><p className="ui-lead">Món ngon, đồ uống yêu thích — chọn ngay, thưởng thức tại quầy.</p></div><span className="menu-page__welcome">{role === 'ADMIN' ? 'Thực đơn tại cửa hàng' : 'Đặt món không cần tài khoản'}</span></header>
     <ProductListToolbar list={list} />
     {list.loading && <p role="status">Đang tải thực đơn…</p>}
     {!list.loading && list.error && <ErrorMessage message={list.error} onRetry={list.reload} />}

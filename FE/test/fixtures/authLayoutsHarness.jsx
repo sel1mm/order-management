@@ -77,7 +77,10 @@ function Harness() {
       document.querySelector('[role="alert"] button').click();
       await waitFor(() => document.getElementById('private-admin'));
       result.retryButton = state().auth.status === 'authenticated';
-      document.querySelector('header button').click();
+      const menuToggle = document.querySelector('.auth-navbar__toggle');
+      if (menuToggle && getComputedStyle(menuToggle).display !== 'none') menuToggle.click();
+      await waitFor(() => [...document.querySelectorAll('header button')].some((button) => button.textContent === 'Đăng xuất'));
+      [...document.querySelectorAll('header button')].find((button) => button.textContent === 'Đăng xuất').click();
       await waitFor(() => state().location.pathname === '/login' && state().auth.status === 'anonymous');
       result.logoutClearsCart = state().cart.itemCount === 0 && !sessionStorage.getItem('orderManagement.authToken');
       // Leave an ADMIN layout visible for viewport/screenshots evidence.

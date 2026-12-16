@@ -146,7 +146,7 @@ function CartDraft({ items, setQuantity, setItemNote, removeItem, completeChecko
       {message && <p role="status">{message}</p>}
       {recoveryWarning && <p role="alert">{recoveryWarning}</p>}
       {storageUnavailable && <p role="alert">Trình duyệt không cho lưu lần đặt này. Đừng đóng trang khi chưa rõ kết quả; gửi lại đơn mới có thể bị trùng.</p>}
-      {attempt && <section aria-label="Khôi phục đặt hàng">{attempt.invalid && <p role="alert">Không thể đọc lần đặt trước. Hãy kiểm tra với cửa hàng trước khi đặt lại để tránh trùng đơn.</p>}<p role="alert">Chưa xác định được kết quả đặt hàng. Lần đặt trước được giữ trên trình duyệt này để bạn có thể thử lại mà không tạo thêm đơn.</p>
+      {attempt && <section aria-label="Khôi phục đặt hàng">{attempt.invalid && <p role="alert">Không thể đọc lần đặt trước. Hãy kiểm tra với cửa hàng trước khi đặt lại để tránh trùng đơn.</p>}<p role="alert">Chưa xác định được kết quả đặt hàng. Hãy thử lại lần đặt trước để tránh tạo thêm đơn.</p>
         <button type="button" className="ui-button" disabled={submitting || attempt.invalid} onClick={() => sendAttempt(attempt)}>Thử lại cùng yêu cầu</button>
         <button type="button" className="ui-button" disabled={submitting} onClick={() => {
           if (window.confirm('Đơn cũ có thể đã được tạo. Bắt đầu yêu cầu mới có nguy cơ đặt trùng. Bạn đã kiểm tra với cửa hàng hoặc trong Đơn của tôi và chấp nhận rủi ro?')) { clearAttempt(identity); setAttempt(null); }
@@ -181,10 +181,10 @@ export default function CartPage() {
   return (
     <div className="cart-page">
       <h1>Giỏ hàng</h1>
-      <p>{cart.identity === 'guest' ? 'Bạn có thể đặt món ngay, không cần đăng nhập. Giỏ khách được giữ riêng trên trình duyệt này.' : 'Giỏ hàng được lưu riêng cho tài khoản của bạn.'}</p>
+      <p className="ui-lead">{cart.identity === 'guest' ? 'Chọn món và đặt ngay, không cần đăng nhập.' : 'Những món yêu thích đã sẵn sàng. Kiểm tra trước khi đặt nhé.'}</p>
       <Link className="ui-button" to="/">Thêm món</Link>
       {cart.storageWarning && <p role="alert">{cart.storageWarning}</p>}
-      {!cart.items.length && <p>Giỏ hàng đang trống. Hãy chọn món từ thực đơn.</p>}
+      {!cart.items.length && <section className="cart-page__empty"><span aria-hidden="true">＋</span><h2>Giỏ hàng đang trống</h2><p>Hãy chọn món từ thực đơn.</p><Link className="ui-button ui-button--primary" to="/">Khám phá thực đơn</Link></section>}
       {cart.identity && <CartDraft key={cart.identity} {...cart} />}
       <Link to="/">Quay lại thực đơn</Link>
     </div>

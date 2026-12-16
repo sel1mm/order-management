@@ -55,7 +55,7 @@ export default function OrderManagementPage({ loadOrders }) {
           message={
             typeof loadOrders === 'function'
               ? error
-              : 'Danh sách đơn hàng chưa được kết nối với API.'
+              : 'Chưa thể tải danh sách đơn hàng. Vui lòng thử lại.'
           }
           onRetry={typeof loadOrders === 'function' ? reloadOrders : undefined}
         />
@@ -90,6 +90,7 @@ export default function OrderManagementPage({ loadOrders }) {
                   <td className="admin-orders__id">{order.orderCode ?? `CU-${order.id.toUpperCase()}`}</td>
                   <td>{formatOrderDate(order.createdAt)}</td>
                   <td>
+                    <small className="ui-eyebrow">{order.customerType === 'GUEST' ? 'Khách vãng lai' : 'Có tài khoản'}</small>
                     <span className="admin-orders__customer-name">
                       {order.customerType === 'GUEST' ? 'Khách vãng lai' : order.customer?.name || '—'}
                     </span>

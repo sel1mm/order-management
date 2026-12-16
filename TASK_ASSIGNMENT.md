@@ -6,6 +6,10 @@
 
 Contract hệ thống: [DESIGN.md](DESIGN.md). Quy tắc làm việc: [AGENTS.md](AGENTS.md). Setup skeleton: [README.md](README.md). Đường dẫn trong tài liệu đều tính từ project root.
 
+## Full system UI/UX redesign — 16/12/2026
+
+Vũ authorizes presentation-only work across current modules/shared FE files on `feature/system-ui-redesign`; original module ownership/contribution history stays unchanged. Preserve PR30/31/33 behavior and actual contracts; no backend/dependency/business changes. Five-width responsive, real browser/visual/keyboard and regression evidence required. Tracker: PROGRESS; sole implementation report outside root. No new merge permission assumed.
+
 ## Guest order experience — 16/12/2026
 
 Latest Vũ request authorizes cross-module integration on `feature/guest-order-experience`: Guest checkout/cart and capability tracking, item notes, readable codes and customer copy. Original owners/history unchanged; preserve PR30 advanced behavior. Restore and retain active regression suites, run guarded DB/HTTP/browser acceptance, prepare PR only; **do not self-merge**. Contract: DESIGN Guest section; actual evidence/state: PROGRESS.

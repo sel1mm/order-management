@@ -55,7 +55,8 @@ export default function RegisterPage({ onSubmit, user = null }) {
 
   return (
     <main className="auth-page" aria-labelledby="register-title">
-      <h1 id="register-title">Đăng ký</h1>
+      <p className="ui-eyebrow">Gắn kết cùng món ngon</p><h1 id="register-title">Đăng ký</h1>
+      <p className="ui-lead">Lưu lịch sử đơn và dễ dàng đặt lại món yêu thích.</p>
       <form className="auth-page__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         {fields.map(([name, label, type, autoComplete]) => (
           <div className="ui-field" key={name}>
@@ -67,7 +68,7 @@ export default function RegisterPage({ onSubmit, user = null }) {
             {errors[name] && <span id={`register-${name}-error`} className="auth-page__error">{errors[name]}</span>}
           </div>
         ))}
-        <p className="auth-register__help">Mật khẩu từ 8 đến 72 ký tự, tối đa 72 byte UTF-8.</p>
+        <p className="auth-register__help">Mật khẩu từ 8 đến 72 ký tự. Với ký tự có dấu, độ dài tối đa có thể ngắn hơn.</p>
         {error && <p className="auth-page__error" role="alert">{error}</p>}
         <button className="ui-button ui-button--primary" type="submit" disabled={submitting}>
           {submitting ? 'Đang đăng ký...' : 'Đăng ký'}

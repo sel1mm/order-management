@@ -29,7 +29,7 @@ export default function MyOrdersPage() {
     <OrderListFilters id="my-orders" {...list} />
     {error && <ErrorMessage message={error} onRetry={reload} />}
     {loading ? <p role="status">Đang tải...</p> : error ? null : !orders.length ? <p>Không có đơn phù hợp. <Link to="/">Chọn món</Link></p>
-      : <div className="ui-table-scroll" tabIndex={0} role="region" aria-label="Đơn của tôi"><table className="ui-table"><thead><tr>{['ID đơn', 'Ngày tạo', 'Tổng', 'Trạng thái', 'Thao tác'].map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
+      : <div className="ui-table-scroll" tabIndex={0} role="region" aria-label="Đơn của tôi"><table className="ui-table"><thead><tr>{['Mã đơn', 'Ngày tạo', 'Tổng', 'Trạng thái', 'Thao tác'].map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody>{orders.map((order) => <tr key={order.id}><td>{order.orderCode ?? `CU-${order.id.toUpperCase()}`}</td><td>{new Date(order.createdAt).toLocaleString('vi-VN')}</td><td>{formatCurrency(order.totalAmount)}</td><td><StatusBadge status={order.status} /></td>
           <td><Link to={`/orders/${order.id}`}>Chi tiết</Link><button className="ui-button" onClick={() => setReorderId(order.id)}>Mua lại</button>{order.status === 'PENDING' && <button className="ui-button ui-button--danger" disabled={busy} onClick={() => cancel(order)}>Hủy đơn</button>}</td></tr>)}</tbody></table></div>}
     {!loading && !error && list.pagination && <Pagination pagination={list.pagination} onPageChange={list.setPage} />}

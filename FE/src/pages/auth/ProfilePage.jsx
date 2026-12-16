@@ -48,7 +48,7 @@ export default function ProfilePage() {
 
   return <main className="auth-page" aria-labelledby="profile-title">
     <h1 id="profile-title">Hồ sơ cá nhân</h1>
-    <dl><dt>Email</dt><dd>{user.email}</dd><dt>Vai trò</dt><dd>{user.role}</dd></dl>
+    <dl><dt>Email</dt><dd>{user.email}</dd><dt>Vai trò</dt><dd>{user.role === 'ADMIN' ? 'Quản trị viên' : 'Khách hàng'}</dd></dl>
     {error && <p role="alert" className="auth-page__error">{error}</p>}
     {message && <p role="status" className="auth-page__success">{message}</p>}
     <form className="auth-page__form" noValidate onSubmit={event => submit(event, 'name')} aria-busy={busy}>

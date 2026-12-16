@@ -1,0 +1,8 @@
+.product-detail > h1 { margin-top: var(--spacing-lg); }
+.product-detail__body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: var(--spacing-lg); }
+.product-detail__body > form { padding: var(--spacing-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.product-detail .product-card__image-frame { aspect-ratio: 4 / 3; }
+.product-detail .product-card__name { font-size: 26px; }
+.product-detail .product-card__description { font-size: 16px; }
+.product-detail form .ui-button { width: 100%; }
+@media (max-width: 767px) { .product-detail__body { grid-template-columns: minmax(0, 1fr); } }

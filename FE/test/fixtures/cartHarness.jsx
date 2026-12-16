@@ -112,7 +112,7 @@ try {
   flushSync(() => document.querySelector('button[aria-label^="Bỏ"]').click());
   check(cart.items.length === 0, 'confirmed removal empties cart');
   flushSync(() => nextRoot.render(<OrderSummary items={[{ productId: 'x', productName: 'Snapshot', quantity: 2, subtotal: 7 }]} totalAmount={9} note="<script>test</script>" />));
-  check(document.getElementById('root').textContent.includes('Tổng đã lưu: 9') && document.getElementById('root').textContent.includes('7'), 'snapshot supplied totals not recalculated');
+  check(document.getElementById('root').textContent.includes('Tổng tiền: 9') && document.getElementById('root').textContent.includes('7'), 'snapshot supplied totals not recalculated');
   check(document.querySelector('.order-summary__note').textContent.includes('<script>test</script>')
     && document.querySelector('.order-summary__note script') === null, 'note escaped');
   const draftItems = [{ productId: product.id, productName: product.name, unitPrice: product.price, quantity: '2' }];
