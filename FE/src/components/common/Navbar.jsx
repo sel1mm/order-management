@@ -30,7 +30,7 @@ export default function Navbar() {
           <NavLink to="/cart">Giỏ ({itemCount})</NavLink>
           {authenticated && user.role === 'USER' && <>
             <NavLink to="/orders" end>Đơn của tôi</NavLink>
-            <NavLink to="/orders/statistics">Thống kê mua hàng</NavLink>
+            {/* PARKED BY VU: <NavLink to="/orders/statistics">Thống kê mua hàng</NavLink> */}
           </>}
         </>}
         {authenticated ? <>

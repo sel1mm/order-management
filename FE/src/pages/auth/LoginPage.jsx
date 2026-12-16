@@ -57,7 +57,7 @@ export default function LoginPage({ onSubmit, user = null }) {
   return (
     <main className="auth-page" aria-labelledby="login-title">
       <p className="ui-eyebrow">Chào mừng trở lại</p><h1 id="login-title">Đăng nhập</h1>
-      <p className="ui-lead">Theo dõi đơn, mua lại món yêu thích và quản lý tài khoản.</p>
+      <p className="ui-lead">Theo dõi đơn hàng và quản lý tài khoản của bạn.</p>
       {location.state?.registered === true && <p className="auth-page__success" role="status">Đăng ký thành công. Vui lòng đăng nhập.</p>}
       {location.state?.passwordChanged === true && <p className="auth-page__success" role="status">Đã đổi mật khẩu. Vui lòng đăng nhập lại.</p>}
       <form className="auth-page__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>

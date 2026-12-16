@@ -10,7 +10,8 @@ import MenuPage from '../pages/user/MenuPage.jsx';
 import CartPage from '../pages/user/CartPage.jsx';
 import GuestOrderPage from '../pages/user/GuestOrderPage.jsx';
 import MyOrdersPage from '../pages/user/MyOrdersPage.jsx';
-import OrderStatisticsPage from '../pages/user/OrderStatisticsPage.jsx';
+// PARKED BY VU: restore statistics only on explicit uncomment request.
+// import OrderStatisticsPage from '../pages/user/OrderStatisticsPage.jsx';
 import OrderDetailPage from '../pages/OrderDetailPage.jsx';
 import OrderManagementPage from '../pages/admin/OrderManagementPage.jsx';
 import { getAdminOrders } from '../api/orderApi.js';
@@ -52,7 +53,8 @@ export default function AppRoutes() {
       <Route path="/guest/orders/:id" element={<GuestOrderPage />} />
       <Route element={<ProtectedRoute role="USER" />}>
         <Route path="/orders" element={<MyOrdersPage />} />
-        <Route path="/orders/statistics" element={<OrderStatisticsPage />} />
+        {/* PARKED BY VU: <Route path="/orders/statistics" element={<OrderStatisticsPage />} /> */}
+        <Route path="/orders/statistics" element={<NotFoundPage />} />
         <Route path="/orders/:id" element={<OrderDetailPage key="user" mode="user" />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
