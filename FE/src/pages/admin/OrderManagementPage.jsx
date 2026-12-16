@@ -87,11 +87,11 @@ export default function OrderManagementPage({ loadOrders }) {
             <tbody>
               {orders.map((order) => (
                 <tr key={order.id}>
-                  <td className="admin-orders__id">{order.id}</td>
+                  <td className="admin-orders__id">{order.orderCode ?? `CU-${order.id.toUpperCase()}`}</td>
                   <td>{formatOrderDate(order.createdAt)}</td>
                   <td>
                     <span className="admin-orders__customer-name">
-                      {order.customer?.name || '—'}
+                      {order.customerType === 'GUEST' ? 'Khách vãng lai' : order.customer?.name || '—'}
                     </span>
                     {order.customer?.email && (
                       <span className="admin-orders__customer-email">

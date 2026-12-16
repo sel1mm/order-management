@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { createHash, randomBytes } from 'node:crypto';
 import { validateStatisticsQuery } from '../validators/orderStatisticsValidator.js';
 import Order from '../models/orderModel.js';
 import { validateIdempotencyKey, orderFingerprint } from '../utils/orderIdempotency.js';
@@ -15,7 +16,7 @@ function requireAdmin(actor) {
 }
 
 async function adminDto(order) {
-  const customer = await User.findById(order.userId).select('name email');
+  const customer = order.userId ? await User.findById(order.userId).select('name email') : null;
   return { ...order.toJSON(), customer: customer ? { id: String(customer._id), name: customer.name, email: customer.email } : null };
 }
 
@@ -30,7 +31,7 @@ async function orderList(actor, query, admin) {
   }
   if (input.search) {
     const regex = { $regex: escapeSearch(input.search), $options: 'i' };
-    const alternatives = [{ 'items.productName': regex },
+    const alternatives = [{ orderCode: regex }, { 'items.productName': regex },
       { $expr: { $regexMatch: { input: { $toString: '$_id' }, regex: escapeSearch(input.search), options: 'i' } } }];
     if (admin) {
       const users = await User.find({ $or: [{ name: regex }, { email: regex }] }).select('_id');
@@ -88,12 +89,12 @@ async function priceItems(input) {
   // One batch read defines snapshot-at-read; later Product writes do not reprice this request.
   const products = await Product.find({ _id: { $in: input.items.map((item) => item.productId) } });
   const byId = new Map(products.map((product) => [String(product._id), product]));
-  const items = input.items.map(({ productId, quantity }) => {
+  const items = input.items.map(({ productId, quantity, note }) => {
     const product = byId.get(productId);
     if (!product?.isActive || !product.isAvailable) throw appError(409, 'PRODUCT_UNAVAILABLE');
     const subtotal = product.price * quantity;
     if (!Number.isSafeInteger(subtotal) || subtotal <= 0) throw appError(400, 'INVALID_INPUT');
-    return { productId, productName: product.name, unitPrice: product.price, quantity, subtotal };
+    return { productId, productName: product.name, unitPrice: product.price, quantity, subtotal, note };
   });
   const totalAmount = items.reduce((sum, item) => sum + item.subtotal, 0);
   if (!Number.isSafeInteger(totalAmount) || totalAmount <= 0) throw appError(400, 'INVALID_INPUT');
@@ -101,11 +102,58 @@ async function priceItems(input) {
   return { items, totalAmount, note: input.note };
 }
 
+async function insertOrder(values) {
+  // Retry only code collisions, never arbitrary DB failures or idempotency conflicts.
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try { return await Order.create({ ...values, orderCode: `DH-${randomBytes(6).toString('hex').toUpperCase()}` }); }
+    catch (error) {
+      if (error.code !== 11000 || error.keyPattern?.orderCode !== 1 || attempt === 4) throw error;
+    }
+  }
+}
+
+function guestHash(token) {
+  if (typeof token !== 'string' || !/^[a-f\d]{64}$/.test(token)) throw appError(404, 'ORDER_NOT_FOUND');
+  return createHash('sha256').update(token).digest('hex');
+}
+
+export async function createGuestOrder(body, key, token) {
+  const guestTokenHash = guestHash(token);
+  const input = validateOrderInput(body);
+  const guestIdempotencyKey = validateIdempotencyKey(key);
+  if (!guestIdempotencyKey) throw appError(400, 'INVALID_INPUT');
+  const requestFingerprint = orderFingerprint(input);
+  const replay = async () => {
+    const existing = await Order.findOne({ customerType: 'GUEST', guestTokenHash, guestIdempotencyKey }).select('+requestFingerprint');
+    if (!existing) return null;
+    if (existing.requestFingerprint !== requestFingerprint) throw appError(409, 'ORDER_CONFLICT');
+    existing.$locals.replayed = true;
+    return existing;
+  };
+  const existing = await replay();
+  if (existing) return existing;
+  try {
+    return await insertOrder({ ...await priceItems(input), customerType: 'GUEST', guestTokenHash, guestIdempotencyKey, requestFingerprint, status: 'PENDING' });
+  } catch (error) {
+    if (error.code !== 11000 || error.keyPattern?.guestTokenHash !== 1 || error.keyPattern?.guestIdempotencyKey !== 1) throw error;
+    const winner = await replay();
+    if (!winner) throw error;
+    return winner;
+  }
+}
+
+export async function getGuestOrder(id, token) {
+  if (!isOrderId(id)) throw appError(404, 'ORDER_NOT_FOUND');
+  const order = await Order.findOne({ _id: id, customerType: 'GUEST', guestTokenHash: guestHash(token) });
+  if (!order) throw appError(404, 'ORDER_NOT_FOUND');
+  return order;
+}
+
 export async function createOrder(actor, body, key) {
   requireUser(actor);
   const input = validateOrderInput(body);
   const idempotencyKey = validateIdempotencyKey(key);
-  if (!idempotencyKey) return Order.create({ ...await priceItems(input), userId: actor.id, status: 'PENDING' });
+  if (!idempotencyKey) return insertOrder({ ...await priceItems(input), userId: actor.id, status: 'PENDING' });
   const requestFingerprint = orderFingerprint(input);
   const replay = async () => {
     const existing = await Order.findOne({ userId: actor.id, idempotencyKey }).select('+requestFingerprint');
@@ -117,7 +165,7 @@ export async function createOrder(actor, body, key) {
   const existing = await replay();
   if (existing) return existing;
   try {
-    return await Order.create({ ...await priceItems(input), userId: actor.id, status: 'PENDING', idempotencyKey, requestFingerprint });
+    return await insertOrder({ ...await priceItems(input), userId: actor.id, status: 'PENDING', idempotencyKey, requestFingerprint });
   } catch (error) {
     if (error.code !== 11000 || error.keyPattern?.userId !== 1 || error.keyPattern?.idempotencyKey !== 1
       || Object.keys(error.keyPattern).length !== 2) throw error;

@@ -8,14 +8,13 @@ export default function ProductCard({
   role = 'PUBLIC',
   quantity = 0,
   onAdd,
-  onLogin,
   onManage,
   hideActions = false,
 }) {
   const isAvailable = product.isActive === true && product.isAvailable === true;
 
   function handleAdd() {
-    if (role === 'USER' && isAvailable && onAdd) onAdd(product);
+    if (role !== 'ADMIN' && isAvailable && onAdd) onAdd(product);
   }
 
   return (
@@ -35,7 +34,7 @@ export default function ProductCard({
           {isAvailable ? 'Còn bán' : product.isActive ? 'Tạm ngừng bán' : 'Đã ngừng kinh doanh'}
         </p>
 
-        {!hideActions && role === 'USER' && <div className="product-card__actions">
+        {!hideActions && role !== 'ADMIN' && <div className="product-card__actions">
           <button className="ui-button ui-button--primary" type="button" onClick={handleAdd}
             disabled={!isAvailable || !onAdd}>
             Thêm vào giỏ
@@ -50,11 +49,7 @@ export default function ProductCard({
           </button>
           : <a className="ui-button ui-button--secondary product-card__link" href="/admin/products">Quản lý món</a>)}
 
-        {role !== 'USER' && role !== 'ADMIN' && isAvailable && (onLogin
-          ? <button className="ui-button ui-button--primary" type="button" onClick={onLogin}>
-            Đăng nhập để đặt món
-          </button>
-          : <a className="ui-button ui-button--primary product-card__link" href="/login">Đăng nhập để đặt món</a>)}
+
       </div>
     </article>
   );

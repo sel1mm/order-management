@@ -5,12 +5,11 @@ import './Navbar.css';
 
 export default function Navbar() {
   const { user, status, logout } = useAuth();
-  const { itemCount, clearCart } = useCart();
+  const { itemCount } = useCart();
   const navigate = useNavigate();
   const authenticated = status === 'authenticated' && user;
 
   function handleLogout() {
-    if (user?.role === 'USER') clearCart();
     logout();
     navigate('/login', { replace: true });
   }
@@ -24,8 +23,8 @@ export default function Navbar() {
           <NavLink to="/admin/products">Quản lý món</NavLink>
         </> : <>
           <NavLink to="/" end>Thực đơn</NavLink>
+          <NavLink to="/cart">Giỏ ({itemCount})</NavLink>
           {authenticated && user.role === 'USER' && <>
-            <NavLink to="/cart">Giỏ ({itemCount})</NavLink>
             <NavLink to="/orders" end>Đơn của tôi</NavLink>
             <NavLink to="/orders/statistics">Thống kê mua hàng</NavLink>
           </>}

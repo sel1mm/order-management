@@ -34,13 +34,14 @@ export function validateOrderInput(body, { editing = false } = {}) {
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 20) reject();
   const ids = new Set();
   const items = body.items.map((item) => {
-    exactObject(item, ['productId', 'quantity']);
+    exactObject(item, ['productId', 'quantity', 'note'], ['productId', 'quantity']);
+    if (Object.hasOwn(item, 'note') && (typeof item.note !== 'string' || item.note.trim().length > 200)) reject();
     if (!isOrderId(item.productId) || !Number.isSafeInteger(item.quantity)
       || item.quantity < 1 || item.quantity > 99) reject();
     const productId = item.productId.toLowerCase();
     if (ids.has(productId)) reject();
     ids.add(productId);
-    return { productId, quantity: item.quantity };
+    return { productId, quantity: item.quantity, note: item.note?.trim() ?? '' };
   });
   if (!Number.isSafeInteger(body.expectedTotalAmount) || body.expectedTotalAmount <= 0) reject();
   if (Object.hasOwn(body, 'note') && (typeof body.note !== 'string' || body.note.trim().length > 500)) reject();

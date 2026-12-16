@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getMyOrder } from '../api/orderApi.js';
 
-export default function useOrderPolling({ enabled, id, identity, onOrder }) {
+export default function useOrderPolling({ enabled, id, identity, onOrder, loadOrder = getMyOrder }) {
   const callback = useRef(onOrder);
   callback.current = onOrder;
   const [tracking, setTracking] = useState({ updatedAt: null, error: '' });
@@ -19,7 +19,7 @@ export default function useOrderPolling({ enabled, id, identity, onOrder }) {
       if (disposed || terminal || running || document.hidden) return;
       running = true; controller = new AbortController();
       try {
-        const order = await getMyOrder(id, { signal: controller.signal });
+        const order = await loadOrder(id, { signal: controller.signal });
         if (!disposed && !controller.signal.aborted) {
           failures = 0; callback.current(order);
           setTracking({ updatedAt: Date.now(), error: '' });
@@ -51,6 +51,6 @@ export default function useOrderPolling({ enabled, id, identity, onOrder }) {
     timer = setTimeout(refresh, 5000);
     document.addEventListener('visibilitychange', visibility);
     return () => { disposed = true; clearTimeout(timer); controller?.abort(); document.removeEventListener('visibilitychange', visibility); };
-  }, [enabled, id, identity]);
+  }, [enabled, id, identity, loadOrder]);
   return tracking;
 }

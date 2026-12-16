@@ -1,28 +1,29 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { getProduct } from '../../api/productApi.js';
-import { useAuth } from '../../contexts/AuthContext.jsx';
 import { readAttempt, saveAttempt, clearAttempt } from '../../contexts/checkoutAttemptStorage.js';
-import { createOrder } from '../../api/orderApi.js';
+import { createOrder, createGuestOrder } from '../../api/orderApi.js';
+import { createGuestToken, saveGuestOrder } from '../../contexts/guestOrderStorage.js';
 import { useCart } from '../../contexts/CartContext.jsx';
 import OrderItemsForm from '../../components/orders/OrderItemsForm.jsx';
 import OrderSummary from '../../components/orders/OrderSummary.jsx';
 import './CartPage.css';
 
-function CartDraft({ items, setQuantity, removeItem, completeCheckout }) {
+function CartDraft({ items, setQuantity, setItemNote, removeItem, completeCheckout, identity }) {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [attempt, setAttempt] = useState(() => readAttempt(user.id));
+  const guest = identity === 'guest';
+  const [attempt, setAttempt] = useState(() => readAttempt(identity));
   const [storageUnavailable] = useState(() => {
-    try { localStorage.getItem(`order-management:checkout:v1:${user.id}`); return false; } catch { return true; }
+    try { localStorage.getItem(`order-management:checkout:v1:${identity}`); return false; } catch { return true; }
   });
   useEffect(() => {
     const syncAttempt = (event) => {
-      if (event.key === `order-management:checkout:v1:${user.id}` && !lock.current) setAttempt(readAttempt(user.id));
+      if (event.key === `order-management:checkout:v1:${identity}` && !lock.current) setAttempt(readAttempt(identity));
     };
     window.addEventListener('storage', syncAttempt);
     return () => window.removeEventListener('storage', syncAttempt);
-  }, [user.id]);
+  }, [identity]);
   const [recoveryWarning, setRecoveryWarning] = useState('');
   const itemIds = items.map((item) => item.productId).sort().join(',');
   const [products, setProducts] = useState(null);
@@ -44,15 +45,22 @@ function CartDraft({ items, setQuantity, removeItem, completeCheckout }) {
     return () => controller.abort();
   }, [revision, itemIds]);
   const [draftItems, setDraftItems] = useState(() => items.map((item) => ({ ...item, quantity: String(item.quantity) })));
+  const previousItems = useRef(items);
   useEffect(() => {
-    setDraftItems(items.map((item) => ({ ...item, quantity: String(item.quantity) })));
+    const previous = previousItems.current;
+    previousItems.current = items;
+    setDraftItems((draft) => items.map((item) => {
+      const old = previous.find((entry) => entry.productId === item.productId);
+      const current = draft.find((entry) => entry.productId === item.productId);
+      return { ...item, quantity: old?.quantity === item.quantity && current ? current.quantity : String(item.quantity), note: old?.note === item.note && current ? current.note : item.note };
+    }));
   }, [items]);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const noteId = useId();
   const valid = draftItems.length > 0 && draftItems.every((item) => /^[0-9]+$/.test(item.quantity)
-    && Number.isSafeInteger(Number(item.quantity)) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99);
+    && Number.isSafeInteger(Number(item.quantity)) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99 && (item.note ?? '').trim().length <= 200);
   const summaryItems = valid ? draftItems.map((item) => ({ ...item, subtotal: item.unitPrice * Number(item.quantity) })) : [];
   const totalAmount = summaryItems.reduce((sum, item) => sum + item.subtotal, 0);
 
@@ -64,9 +72,9 @@ function CartDraft({ items, setQuantity, removeItem, completeCheckout }) {
       return;
     }
     try {
-      draftItems.forEach((item) => setQuantity(item.productId, Number(item.quantity)));
+      draftItems.forEach((item) => { setQuantity(item.productId, Number(item.quantity)); setItemNote(item.productId, item.note ?? ''); });
       setError('');
-      setMessage('Đã cập nhật số lượng trong giỏ. Chưa gửi đơn hàng.');
+      setMessage('Đã cập nhật giỏ hàng. Chưa gửi đơn.');
     } catch (actionError) {
       setError(actionError.message);
     }
@@ -77,7 +85,7 @@ function CartDraft({ items, setQuantity, removeItem, completeCheckout }) {
     try {
       removeItem(productId);
       setDraftItems((current) => current.filter((item) => item.productId !== productId));
-      setMessage('');
+      setMessage('Đã bỏ món khỏi giỏ.');
     } catch (actionError) {
       setError(actionError.message);
     }
@@ -96,14 +104,14 @@ function CartDraft({ items, setQuantity, removeItem, completeCheckout }) {
     if (current.some((item) => item.unitPrice !== item.product.price)) {
       setError('Giá đã thay đổi. Kiểm tra và bấm Áp dụng giá hiện tại trước khi gửi.'); return;
     }
-    const existingAttempt = readAttempt(user.id);
-    if (existingAttempt) { setAttempt(existingAttempt); setError('Có yêu cầu chưa xác định; kiểm tra recovery trước khi đặt mới.'); return; }
-    const next = { version: 1, idempotencyKey: crypto.randomUUID(), createdAt: Date.now(), payload: {
-      items: draftItems.map(({ productId, quantity }) => ({ productId, quantity: Number(quantity) })),
+    const existingAttempt = readAttempt(identity);
+    if (existingAttempt) { setAttempt(existingAttempt); setError('Lần đặt trước chưa rõ kết quả. Hãy thử lại lần đặt đó trước khi đặt mới.'); return; }
+    const next = { version: 1, idempotencyKey: crypto.randomUUID(), createdAt: Date.now(), ...(guest ? { guestToken: createGuestToken() } : {}), payload: {
+      items: draftItems.map(({ productId, quantity, note: itemNote }) => ({ productId, quantity: Number(quantity), note: itemNote?.trim() ?? '' })),
       note: note.trim(), expectedTotalAmount: totalAmount,
     } };
     setAttempt(next);
-    if (!saveAttempt(user.id, next)) setRecoveryWarning('Không thể lưu recovery. Không đóng hoặc reload trang khi chưa xác định kết quả.');
+    if (!saveAttempt(identity, next)) setRecoveryWarning('Không thể lưu lần đặt này trên trình duyệt. Đừng đóng hoặc tải lại trang khi chưa rõ kết quả.');
     await sendAttempt(next);
   }
 
@@ -111,21 +119,22 @@ function CartDraft({ items, setQuantity, removeItem, completeCheckout }) {
     if (lock.current) return;
     lock.current = true; setSubmitting(true); setError('');
     try {
-      const order = await createOrder(saved.payload, saved.idempotencyKey);
+      const order = guest ? await createGuestOrder(saved.payload, saved.idempotencyKey, saved.guestToken) : await createOrder(saved.payload, saved.idempotencyKey);
       if (!active.current) return;
-      clearAttempt(user.id); setAttempt(null);
-      completeCheckout(saved.payload.items); navigate(`/orders/${order.id}`);
+      if (guest) saveGuestOrder(order.id, saved.guestToken);
+      clearAttempt(identity); setAttempt(null);
+      completeCheckout(saved.payload.items); navigate(guest ? `/guest/orders/${order.id}` : `/orders/${order.id}`);
     } catch (failure) {
       if (!active.current) return;
       const status = failure.response?.status;
-      if (!status || status >= 500) setError('Chưa xác định được kết quả đặt hàng. Giữ nguyên yêu cầu để thử lại; kiểm tra Đơn của tôi.');
+      if (!status || status >= 500) setError('Chưa xác định được kết quả đặt hàng. Giữ nguyên lần đặt để thử lại; đừng đặt đơn mới để tránh trùng.');
       else {
         setError(failure.response.data?.message || 'Không thể gửi đơn. Giỏ hàng được giữ nguyên.');
         // Only definitive pre-insert failures release the immutable attempt.
         const message = failure.response.data?.message;
         if ([400, 403, 422].includes(status) || (status === 409 && [
           'Giá món đã thay đổi. Vui lòng tải lại menu và kiểm tra tổng tiền.', 'Món ăn hiện không khả dụng.',
-        ].includes(message))) { clearAttempt(user.id); setAttempt(null); }
+        ].includes(message))) { clearAttempt(identity); setAttempt(null); }
       }
       if (failure.response?.status === 409) setRevision((value) => value + 1);
     } finally { lock.current = false; setSubmitting(false); }
@@ -136,15 +145,15 @@ function CartDraft({ items, setQuantity, removeItem, completeCheckout }) {
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       {recoveryWarning && <p role="alert">{recoveryWarning}</p>}
-      {storageUnavailable && <p role="alert">Storage không khả dụng: chỉ giữ recovery trong phiên hiện tại. Sau reload hãy kiểm tra Đơn của tôi trước khi tạo đơn mới.</p>}
-      {attempt && <section aria-label="Khôi phục đặt hàng">{attempt.invalid && <p role="alert">Không thể đọc recovery (storage bị chặn hoặc dữ liệu hỏng). Kiểm tra Đơn của tôi trước khi chấp nhận bắt đầu mới.</p>}<p role="alert">Chưa xác định được kết quả đặt hàng. Yêu cầu gốc được giữ riêng trên trình duyệt cho tài khoản này, không chứa thông tin đăng nhập.</p>
+      {storageUnavailable && <p role="alert">Trình duyệt không cho lưu lần đặt này. Đừng đóng trang khi chưa rõ kết quả; gửi lại đơn mới có thể bị trùng.</p>}
+      {attempt && <section aria-label="Khôi phục đặt hàng">{attempt.invalid && <p role="alert">Không thể đọc lần đặt trước. Hãy kiểm tra với cửa hàng trước khi đặt lại để tránh trùng đơn.</p>}<p role="alert">Chưa xác định được kết quả đặt hàng. Lần đặt trước được giữ trên trình duyệt này để bạn có thể thử lại mà không tạo thêm đơn.</p>
         <button type="button" className="ui-button" disabled={submitting || attempt.invalid} onClick={() => sendAttempt(attempt)}>Thử lại cùng yêu cầu</button>
         <button type="button" className="ui-button" disabled={submitting} onClick={() => {
-          if (window.confirm('Đơn cũ có thể đã được tạo. Bắt đầu yêu cầu mới có nguy cơ đặt trùng. Bạn đã kiểm tra Đơn của tôi và chấp nhận rủi ro?')) { clearAttempt(user.id); setAttempt(null); }
-        }}>Bỏ recovery và chấp nhận nguy cơ trùng</button>
+          if (window.confirm('Đơn cũ có thể đã được tạo. Bắt đầu yêu cầu mới có nguy cơ đặt trùng. Bạn đã kiểm tra với cửa hàng hoặc trong Đơn của tôi và chấp nhận rủi ro?')) { clearAttempt(identity); setAttempt(null); }
+        }}>Bắt đầu lại (có thể trùng đơn)</button>
       </section>}
       {loading && <p role="status">Đang đối chiếu thực đơn...</p>}
-      <OrderItemsForm draftItems={draftItems} products={products} disabled={submitting} onChange={(next) => { setDraftItems(next); setMessage(''); }} onRemove={remove} />
+      <OrderItemsForm draftItems={draftItems} products={products} onNoteSave={setItemNote} disabled={submitting} onChange={(next) => { setDraftItems(next); setMessage(''); }} onRemove={remove} />
       <label className="ui-field" htmlFor={noteId}>Ghi chú (tối đa 500 ký tự)</label>
       <textarea id={noteId} className="ui-input cart-page__note" value={note} maxLength={500} disabled={submitting}
         onChange={(event) => setNote(event.target.value)} />
@@ -160,21 +169,23 @@ function CartDraft({ items, setQuantity, removeItem, completeCheckout }) {
         }}>Áp dụng giá hiện tại</button>
       </div>
       <p>Giá dự kiến cần được kiểm tra lại khi thực đơn thay đổi. Không tự động gửi lại đơn.</p>
-      <Link to="/orders">Đơn của tôi — kiểm tra trước khi gửi lại nếu mất kết nối</Link>
+      {!guest && <Link to="/orders">Đơn của tôi — kiểm tra trước khi gửi lại nếu mất kết nối</Link>}
     </form>
   );
 }
 
 export default function CartPage() {
   const cart = useCart();
-  const { user, status } = useAuth();
+  const { user } = useAuth();
+  if (user?.role === 'ADMIN') return <main className="app-container"><h1>Bạn không có quyền</h1><p>Hãy dùng trang quản lý đơn hàng.</p><Link to="/admin/orders">Quản lý đơn</Link></main>;
   return (
     <div className="cart-page">
       <h1>Giỏ hàng</h1>
-      <p>Giỏ lưu riêng theo tài khoản trên trình duyệt, giữ qua reload/đóng trình duyệt; đăng xuất chủ động xóa giỏ. Nhiều tab dùng last-write-wins. Storage không phải kho bí mật.</p>
+      <p>{cart.identity === 'guest' ? 'Bạn có thể đặt món ngay, không cần đăng nhập. Giỏ khách được giữ riêng trên trình duyệt này.' : 'Giỏ hàng được lưu riêng cho tài khoản của bạn.'}</p>
+      <Link className="ui-button" to="/">Thêm món</Link>
       {cart.storageWarning && <p role="alert">{cart.storageWarning}</p>}
       {!cart.items.length && <p>Giỏ hàng đang trống. Hãy chọn món từ thực đơn.</p>}
-      {status === 'authenticated' && user?.role === 'USER' && <CartDraft key={user.id} {...cart} />}
+      {cart.identity && <CartDraft key={cart.identity} {...cart} />}
       <Link to="/">Quay lại thực đơn</Link>
     </div>
   );

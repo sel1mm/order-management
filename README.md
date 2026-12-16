@@ -6,7 +6,9 @@
 
 - Xem thực đơn có ảnh, tìm kiếm, lọc và xem chi tiết sản phẩm.
 - Đăng ký, đăng nhập, quản lý hồ sơ và đổi mật khẩu.
-- Giỏ hàng lưu theo tài khoản, đặt món, mua lại, sửa hoặc hủy đơn đang chờ.
+- Khách chưa đăng nhập có thể đặt món; giỏ khách và giỏ từng tài khoản được lưu riêng, không tự gộp khi đăng nhập.
+- Ghi chú riêng từng món, mã đơn dễ đọc; khách theo dõi đơn trên trình duyệt đã đặt (không chia sẻ/xóa dữ liệu trình duyệt khi cần mở lại).
+- Tài khoản USER có mua lại, sửa hoặc hủy đơn đang chờ.
 - Theo dõi trạng thái, timeline và thống kê đơn hàng cá nhân; hỗ trợ khôi phục yêu cầu đặt hàng để tránh gửi trùng.
 - Quản trị sản phẩm, tình trạng bán và xác nhận hoặc từ chối đơn hàng.
 
@@ -68,6 +70,18 @@ npm run dev
 
 - Website: **http://localhost:5173**
 - API: **http://localhost:5000/api**
+
+## Kiểm thử
+
+Bộ regression được giữ trong `BE/test` và `FE/test`. Không chạy kiểm thử ghi vào database DEMO. Trong PowerShell, cấu hình môi trường riêng cho terminal test:
+
+```powershell
+$env:MONGODB_URI = 'mongodb://localhost:27017/order_management'
+$env:MONGODB_TEST_URI = 'mongodb://localhost:27017/order_management_test'
+$env:CART_TEST_CHROME = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+```
+
+Chạy `npm test` lần lượt tại `BE` và `FE` (không chạy song song các suite ghi DB). Guard buộc test DB khác DB ứng dụng; cleanup chỉ xóa ID do test sở hữu. FE browser tests dùng Chrome cài sẵn, không tải dependency. Chạy `npm run build` tại `FE` để kiểm tra bản production.
 
 ## Dữ liệu DEMO
 

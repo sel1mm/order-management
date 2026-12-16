@@ -3,6 +3,12 @@ import axiosClient from './axiosClient.js';
 export async function createOrder(input, idempotencyKey) {
   return (await axiosClient.post('/orders', input, { headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {} })).data.data;
 }
+export async function createGuestOrder(input, idempotencyKey, token) {
+  return (await axiosClient.post('/orders/guest', input, { headers: { 'Idempotency-Key': idempotencyKey, 'Guest-Order-Token': token } })).data.data;
+}
+export async function getGuestOrder(id, token, { signal } = {}) {
+  return (await axiosClient.get(`/orders/guest/${id}`, { signal, headers: { 'Guest-Order-Token': token } })).data.data;
+}
 export async function getMyOrderStatistics({ signal, ...params } = {}) {
   return (await axiosClient.get('/orders/my-orders/statistics', { params, signal })).data.data;
 }

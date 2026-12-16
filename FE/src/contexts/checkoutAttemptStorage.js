@@ -15,8 +15,10 @@ export function readAttempt(id) {
       || value.payload.items.some((item) => !/^[a-f\d]{24}$/.test(item.productId) || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99)
       || typeof value.payload.note !== 'string' || value.payload.note.length > 500
       || !Number.isSafeInteger(value.payload.expectedTotalAmount) || value.payload.expectedTotalAmount <= 0) throw new Error();
-    return { version: 1, idempotencyKey: value.idempotencyKey, createdAt: value.createdAt, payload: {
-      items: value.payload.items.map(({ productId, quantity }) => ({ productId, quantity })),
+    if (id === 'guest' && (typeof value.guestToken !== 'string' || !/^[a-f\d]{64}$/.test(value.guestToken))) throw new Error();
+    if (value.payload.items.some((item) => item.note !== undefined && (typeof item.note !== 'string' || item.note.trim().length > 200))) throw new Error();
+    return { version: 1, idempotencyKey: value.idempotencyKey, createdAt: value.createdAt, ...(id === 'guest' ? { guestToken: value.guestToken } : {}), payload: {
+      items: value.payload.items.map(({ productId, quantity, note }) => ({ productId, quantity, ...(note ? { note: note.trim() } : {}) })),
       note: value.payload.note, expectedTotalAmount: value.payload.expectedTotalAmount,
     } };
   } catch {

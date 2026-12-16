@@ -8,6 +8,7 @@ import LoginPage from '../pages/auth/LoginPage.jsx';
 import RegisterPage from '../pages/auth/RegisterPage.jsx';
 import MenuPage from '../pages/user/MenuPage.jsx';
 import CartPage from '../pages/user/CartPage.jsx';
+import GuestOrderPage from '../pages/user/GuestOrderPage.jsx';
 import MyOrdersPage from '../pages/user/MyOrdersPage.jsx';
 import OrderStatisticsPage from '../pages/user/OrderStatisticsPage.jsx';
 import OrderDetailPage from '../pages/OrderDetailPage.jsx';
@@ -47,8 +48,9 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
+      <Route path="/cart" element={<CartPage />} />
+      <Route path="/guest/orders/:id" element={<GuestOrderPage />} />
       <Route element={<ProtectedRoute role="USER" />}>
-        <Route path="/cart" element={<CartPage />} />
         <Route path="/orders" element={<MyOrdersPage />} />
         <Route path="/orders/statistics" element={<OrderStatisticsPage />} />
         <Route path="/orders/:id" element={<OrderDetailPage key="user" mode="user" />} />
