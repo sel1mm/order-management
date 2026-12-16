@@ -9,6 +9,7 @@ import RegisterPage from '../pages/auth/RegisterPage.jsx';
 import MenuPage from '../pages/user/MenuPage.jsx';
 import CartPage from '../pages/user/CartPage.jsx';
 import MyOrdersPage from '../pages/user/MyOrdersPage.jsx';
+import OrderStatisticsPage from '../pages/user/OrderStatisticsPage.jsx';
 import OrderDetailPage from '../pages/OrderDetailPage.jsx';
 import OrderManagementPage from '../pages/admin/OrderManagementPage.jsx';
 import { getAdminOrders } from '../api/orderApi.js';
@@ -49,6 +50,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute role="USER" />}>
         <Route path="/cart" element={<CartPage />} />
         <Route path="/orders" element={<MyOrdersPage />} />
+        <Route path="/orders/statistics" element={<OrderStatisticsPage />} />
         <Route path="/orders/:id" element={<OrderDetailPage key="user" mode="user" />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

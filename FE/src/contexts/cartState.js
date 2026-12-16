@@ -41,6 +41,28 @@ export function cartReducer(items, action) {
         quantity: 1,
       }];
     }
+    case 'merge': {
+      // Reduce into a private copy; any invalid line rejects the entire batch.
+      let next = items.map((item) => ({ ...item }));
+      if (!Array.isArray(action.entries) || !action.entries.length) throw new Error('Không có món hợp lệ để thêm.');
+      for (const { product, quantity } of action.entries) {
+        validateQuantity(quantity);
+        // Validate even when the Product already exists; do not trust batch callers.
+        cartReducer([], { type: 'add', product });
+        const existing = next.find((item) => item.productId === product.id);
+        const total = (existing?.quantity ?? 0) + quantity;
+        validateQuantity(total);
+        if (!existing) next = cartReducer(next, { type: 'add', product });
+        next = next.map((item) => item.productId === product.id ? { ...item, quantity: total } : item);
+      }
+      return next;
+    }
+    case 'complete':
+      return items.flatMap((item) => {
+        const purchased = action.snapshot.find((entry) => entry.productId === item.productId);
+        const quantity = item.quantity - (purchased?.quantity ?? 0);
+        return quantity > 0 ? [{ ...item, quantity }] : [];
+      });
     case 'setQuantity': {
       validateQuantity(action.quantity);
       return items.map((item) => item.productId === action.productId

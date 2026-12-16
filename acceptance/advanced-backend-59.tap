@@ -1,0 +1,306 @@
+TAP version 13
+# Subtest: HTTP keyed201/replay200/conflict409, USER statistics authorization, CORS and response-loss retry
+ok 1 - HTTP keyed201/replay200/conflict409, USER statistics authorization, CORS and response-loss retry
+  ---
+  duration_ms: 2259.5346
+  ...
+# Subtest: Canonical checkout fingerprint, UUID validation and Vietnam date boundaries
+ok 2 - Canonical checkout fingerprint, UUID validation and Vietnam date boundaries
+  ---
+  duration_ms: 31.2685
+  ...
+# Subtest: Real Mongo unique idempotency concurrency, replay, legacy and ownership-first analytics
+ok 3 - Real Mongo unique idempotency concurrency, replay, legacy and ownership-first analytics
+  ---
+  duration_ms: 348.212
+  ...
+# Subtest: health là liveness, không cần MongoDB
+ok 4 - health là liveness, không cần MongoDB
+  ---
+  duration_ms: 88.2734
+  ...
+# Subtest: 404 trả JSON thống nhất
+ok 5 - 404 trả JSON thống nhất
+  ---
+  duration_ms: 19.549
+  ...
+# Subtest: JSON lỗi trả 400, không phản chiếu dữ liệu đầu vào
+ok 6 - JSON lỗi trả 400, không phản chiếu dữ liệu đầu vào
+  ---
+  duration_ms: 45.4736
+  ...
+# Subtest: CORS chỉ cho phép origin đã cấu hình và hỗ trợ preflight
+ok 7 - CORS chỉ cho phép origin đã cấu hình và hỗ trợ preflight
+  ---
+  duration_ms: 23.6365
+  ...
+# Subtest: 5xx không rò rỉ thông tin lỗi nội bộ
+ok 8 - 5xx không rò rỉ thông tin lỗi nội bộ
+  ---
+  duration_ms: 0.9263
+  ...
+# Subtest: AppError returns only allowlisted business messages
+ok 9 - AppError returns only allowlisted business messages
+  ---
+  duration_ms: 0.6953
+  ...
+# Subtest: AppError rejects unknown codes and mismatched statuses
+ok 10 - AppError rejects unknown codes and mismatched statuses
+  ---
+  duration_ms: 0.941
+  ...
+# Subtest: HTTP parser errors use a safe allowlisted message
+ok 11 - HTTP parser errors use a safe allowlisted message
+  ---
+  duration_ms: 0.3453
+  ...
+# Subtest: native async route errors reach the sanitized HTTP handler
+ok 12 - native async route errors reach the sanitized HTTP handler
+  ---
+  duration_ms: 14.7388
+  ...
+# Subtest: auth input normalizes identity, preserves password and does not mutate body
+ok 13 - auth input normalizes identity, preserves password and does not mutate body
+  ---
+  duration_ms: 2.022
+  ...
+# Subtest: auth input rejects unknown fields, role injection, missing fields and non-string values
+ok 14 - auth input rejects unknown fields, role injection, missing fields and non-string values
+  ---
+  duration_ms: 1.3395
+  ...
+# Subtest: auth input enforces name and email boundaries
+ok 15 - auth input enforces name and email boundaries
+  ---
+  duration_ms: 0.5557
+  ...
+# Subtest: both auth inputs enforce password characters and UTF-8 bytes without truncation
+ok 16 - both auth inputs enforce password characters and UTF-8 bytes without truncation
+  ---
+  duration_ms: 0.5265
+  ...
+# Subtest: User schema normalizes identity, defaults USER, and defines unique email and private hash
+ok 17 - User schema normalizes identity, defaults USER, and defines unique email and private hash
+  ---
+  duration_ms: 8.9152
+  ...
+# Subtest: User schema rejects missing fields, invalid identity and unsupported roles
+ok 18 - User schema rejects missing fields, invalid identity and unsupported roles
+  ---
+  duration_ms: 6.3317
+  ...
+# Auth test hash/register/login group duration: 2822ms
+# Subtest: Auth service real MongoDB: registration, unique race, hash, login, JWT and DB guard
+ok 19 - Auth service real MongoDB: registration, unique race, hash, login, JWT and DB guard
+  ---
+  duration_ms: 2906.0354
+  ...
+# Subtest: createAdmin actual CLI: private input, hash, refuse duplicates and never upgrade USER
+ok 20 - createAdmin actual CLI: private input, hash, refuse duplicates and never upgrade USER
+  ---
+  duration_ms: 13811.0755
+  ...
+# Subtest: Auth and database error contracts use explicit safe codes over HTTP
+ok 21 - Auth and database error contracts use explicit safe codes over HTTP
+  ---
+  duration_ms: 105.6405
+  ...
+# Subtest: Auth HTTP + guarded real Mongo: contracts, role, optional token and live identity
+ok 22 - Auth HTTP + guarded real Mongo: contracts, role, optional token and live identity
+  ---
+  duration_ms: 2915.7457
+  ...
+# Subtest: config mặc định và MongoDB tùy chọn
+ok 23 - config mặc định và MongoDB tùy chọn
+  ---
+  duration_ms: 3.2292
+  ...
+# Subtest: PORT được kiểm tra nghiêm ngặt
+ok 24 - PORT được kiểm tra nghiêm ngặt
+  ---
+  duration_ms: 0.9868
+  ...
+# Subtest: CLIENT_ORIGIN phải là origin HTTP(S)
+ok 25 - CLIENT_ORIGIN phải là origin HTTP(S)
+  ---
+  duration_ms: 0.7778
+  ...
+# Subtest: MONGODB_URI từ chối scheme khác mà không lộ URI
+ok 26 - MONGODB_URI từ chối scheme khác mà không lộ URI
+  ---
+  duration_ms: 0.7104
+  ...
+# Subtest: business config requires DB and JWT settings without leaking their values
+ok 27 - business config requires DB and JWT settings without leaking their values
+  ---
+  duration_ms: 1.9759
+  ...
+# Subtest: List query strict pagination, scalar types, allowlists and normalized search
+ok 28 - List query strict pagination, scalar types, allowlists and normalized search
+  ---
+  duration_ms: 9.4151
+  ...
+# Subtest: List service authorization cannot be supplied through query strings
+ok 29 - List service authorization cannot be supplied through query strings
+  ---
+  duration_ms: 2.359
+  ...
+# Subtest: Mongo lists: combined filters, exact counts, stable pages, literal search, ownership, snapshots, customers and UTC dates
+ok 30 - Mongo lists: combined filters, exact counts, stable pages, literal search, ownership, snapshots, customers and UTC dates
+  ---
+  duration_ms: 420.3493
+  ...
+# Subtest: Order input validates strict shape, normalizes copies and full replacement
+ok 31 - Order input validates strict shape, normalizes copies and full replacement
+  ---
+  duration_ms: 3.3281
+  ...
+# Subtest: Order input rejects injection, duplicate IDs, bad quantities and limits
+ok 32 - Order input rejects injection, duplicate IDs, bad quantities and limits
+  ---
+  duration_ms: 2.5433
+  ...
+# Subtest: Order schema snapshot, indexes and public version mapping need no database
+ok 33 - Order schema snapshot, indexes and public version mapping need no database
+  ---
+  duration_ms: 25.2938
+  ...
+# Subtest: Order schema rejects duplicate snapshots, inconsistent money and noninteger values
+ok 34 - Order schema rejects duplicate snapshots, inconsistent money and noninteger values
+  ---
+  duration_ms: 25.8506
+  ...
+# Subtest: BE and FE share the approved order status values
+ok 35 - BE and FE share the approved order status values
+  ---
+  duration_ms: 3.2757
+  ...
+# Subtest: order status validation accepts only defined enum values
+ok 36 - order status validation accepts only defined enum values
+  ---
+  duration_ms: 0.6938
+  ...
+# Subtest: status presentation uses the approved labels and palette
+ok 37 - status presentation uses the approved labels and palette
+  ---
+  duration_ms: 0.8393
+  ...
+# Subtest: StatusBadge CSS matches the approved status palette
+ok 38 - StatusBadge CSS matches the approved status palette
+  ---
+  duration_ms: 14.8238
+  ...
+# Subtest: Product schema applies defaults, indexes and safe JSON DTO mapping
+ok 39 - Product schema applies defaults, indexes and safe JSON DTO mapping
+  ---
+  duration_ms: 15.9018
+  ...
+# Subtest: Product schema rejects invalid category, integer price and URL protocol
+ok 40 - Product schema rejects invalid category, integer price and URL protocol
+  ---
+  duration_ms: 7.6901
+  ...
+# Subtest: Product validator normalizes a clone and accepts a strict partial update
+ok 41 - Product validator normalizes a clone and accepts a strict partial update
+  ---
+  duration_ms: 1.1465
+  ...
+# Subtest: Product validator rejects unknown fields, empty patches, invalid values and unsafe URLs
+ok 42 - Product validator rejects unknown fields, empty patches, invalid values and unsafe URLs
+  ---
+  duration_ms: 1.2347
+  ...
+# Subtest: Product service builds allowlisted visibility queries and rejects invalid queries
+ok 43 - Product service builds allowlisted visibility queries and rejects invalid queries
+  ---
+  duration_ms: 2.5023
+  ...
+# Subtest: Product service protects mutations and uses soft delete queries
+ok 44 - Product service protects mutations and uses soft delete queries
+  ---
+  duration_ms: 1.4531
+  ...
+# Subtest: Product service distinguishes missing, inactive and invalid product IDs
+ok 45 - Product service distinguishes missing, inactive and invalid product IDs
+  ---
+  duration_ms: 1.1136
+  ...
+# Subtest: Product service CRUD uses only a guarded test database
+ok 46 - Product service CRUD uses only a guarded test database
+  ---
+  duration_ms: 235.1057
+  ...
+# Subtest: Production mounts: Product and USER Orders HTTP/Mongo contracts, ownership and CAS
+ok 47 - Production mounts: Product and USER Orders HTTP/Mongo contracts, ownership and CAS
+  ---
+  duration_ms: 5094.4355
+  ...
+# Subtest: Demo seed refuses all unapproved database identities before connecting or writing
+ok 48 - Demo seed refuses all unapproved database identities before connecting or writing
+  ---
+  duration_ms: 5.6186
+  ...
+# Subtest: Product image schema and validator accept only safe local SVG assets or approved HTTPS URLs
+ok 49 - Product image schema and validator accept only safe local SVG assets or approved HTTPS URLs
+  ---
+  duration_ms: 84.8613
+  ...
+# Subtest: Seed uses mocked native collections only: idempotent, image-only updates and collision preflight
+ok 50 - Seed uses mocked native collections only: idempotent, image-only updates and collision preflight
+  ---
+  duration_ms: 90.3531
+  ...
+# Subtest: accepts a dedicated test database
+ok 51 - accepts a dedicated test database
+  ---
+  duration_ms: 6.6544
+  ...
+# Subtest: rejects non-approved suffixes and nested database paths
+ok 52 - rejects non-approved suffixes and nested database paths
+  ---
+  duration_ms: 2.4027
+  ...
+# Subtest: rejects every alternate test database, host, credentials and connection options
+ok 53 - rejects every alternate test database, host, credentials and connection options
+  ---
+  duration_ms: 0.9488
+  ...
+# Subtest: rejects a missing test URI
+ok 54 - rejects a missing test URI
+  ---
+  duration_ms: 1.801
+  ...
+# Subtest: rejects a database without the required test suffix
+ok 55 - rejects a database without the required test suffix
+  ---
+  duration_ms: 1.3628
+  ...
+# Subtest: rejects a test database that matches the development database
+ok 56 - rejects a test database that matches the development database
+  ---
+  duration_ms: 1.3222
+  ...
+# Subtest: rejects an invalid MongoDB URI
+ok 57 - rejects an invalid MongoDB URI
+  ---
+  duration_ms: 1.8509
+  ...
+# Subtest: rejects a non-MongoDB protocol
+ok 58 - rejects a non-MongoDB protocol
+  ---
+  duration_ms: 2.0822
+  ...
+# Subtest: cleanup requires explicit record ids and never deletes the whole collection
+ok 59 - cleanup requires explicit record ids and never deletes the whole collection
+  ---
+  duration_ms: 4.0022
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62359.1495

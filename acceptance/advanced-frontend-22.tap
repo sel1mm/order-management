@@ -1,0 +1,120 @@
+TAP version 13
+# Subtest: OrderManagementPage browser fixture: filtering, states, details and responsive table
+ok 1 - OrderManagementPage browser fixture: filtering, states, details and responsive table
+  ---
+  duration_ms: 10325.6078
+  ...
+# Subtest: Persistent cart validates corrupt data, identity isolation and denied/quota storage
+ok 2 - Persistent cart validates corrupt data, identity isolation and denied/quota storage
+  ---
+  duration_ms: 7.3154
+  ...
+# Subtest: Reorder batch is atomic, merges quantities and rejects quantity/distinct/unavailable overflow
+ok 3 - Reorder batch is atomic, merges quantities and rejects quantity/distinct/unavailable overflow
+  ---
+  duration_ms: 2.8306
+  ...
+# Subtest: Checkout recovery is USER scoped and survives read without credentials
+ok 4 - Checkout recovery is USER scoped and survives read without credentials
+  ---
+  duration_ms: 1.9686
+  ...
+# Subtest: App mounts AppRoutes: home and not-found routes render
+ok 5 - App mounts AppRoutes: home and not-found routes render
+  ---
+  duration_ms: 4174.1953
+  ...
+# Subtest: AuthContext real HTTP/Mongo: authApi, bootstrap retry, network and old/current401 lifecycle
+ok 6 - AuthContext real HTTP/Mongo: authApi, bootstrap retry, network and old/current401 lifecycle
+  ---
+  duration_ms: 6908.2083
+  ...
+# Subtest: Auth layouts real HTTP/Mongo: role guard, login navigation, Cart identity, loading/error/retry and logout
+ok 7 - Auth layouts real HTTP/Mongo: role guard, login navigation, Cart identity, loading/error/retry and logout
+  ---
+  duration_ms: 14519.6708
+  ...
+# Subtest: Auth pages callback fixture: validation, draft, submission, navigation and responsive layout
+ok 8 - Auth pages callback fixture: validation, draft, submission, navigation and responsive layout
+  ---
+  duration_ms: 5687.2052
+  ...
+# Subtest: new cart is empty; add copies preview fields without mutating Product
+ok 9 - new cart is empty; add copies preview fields without mutating Product
+  ---
+  duration_ms: 6.1284
+  ...
+# Subtest: duplicate add increments one line and keeps its existing price preview
+ok 10 - duplicate add increments one line and keeps its existing price preview
+  ---
+  duration_ms: 0.8358
+  ...
+# Subtest: quantity accepts 1 and 99; rejects invalid numeric types/limits without clearing draft
+ok 11 - quantity accepts 1 and 99; rejects invalid numeric types/limits without clearing draft
+  ---
+  duration_ms: 1.4148
+  ...
+# Subtest: at most 20 distinct products, duplicate add still allowed at 20 lines
+ok 12 - at most 20 distinct products, duplicate add still allowed at 20 lines
+  ---
+  duration_ms: 1.054
+  ...
+# Subtest: invalid or unavailable Product DTO cannot enter cart
+ok 13 - invalid or unavailable Product DTO cannot enter cart
+  ---
+  duration_ms: 0.9395
+  ...
+# Subtest: remove/clear are immutable; missing product edits do not add a line
+ok 14 - remove/clear are immutable; missing product edits do not add a line
+  ---
+  duration_ms: 0.6233
+  ...
+# Subtest: totals use safe integers including the maximum designed cart value
+ok 15 - totals use safe integers including the maximum designed cart value
+  ---
+  duration_ms: 0.8752
+  ...
+# Subtest: cart identity requires verified USER and changes when account changes
+ok 16 - cart identity requires verified USER and changes when account changes
+  ---
+  duration_ms: 0.5227
+  ...
+# Subtest: VND formatter is shared, exact and rejects implicit coercion/unsafe values
+ok 17 - VND formatter is shared, exact and rejects implicit coercion/unsafe values
+  ---
+  duration_ms: 1.4594
+  ...
+# Subtest: CartProvider browser fixture: actions, identity isolation and persistent remount
+ok 18 - CartProvider browser fixture: actions, identity isolation and persistent remount
+  ---
+  duration_ms: 6556.2856
+  ...
+# Subtest: Extension browser regression: canonical detail cart ID, order page correction, product debounce and pending search
+ok 19 - Extension browser regression: canonical detail cart ID, order page correction, product debounce and pending search
+  ---
+  duration_ms: 4605.5085
+  ...
+# Subtest: MenuPage/ProductCard browser fixture: filtering, roles, image fallback and view states
+ok 20 - MenuPage/ProductCard browser fixture: filtering, roles, image fallback and view states
+  ---
+  duration_ms: 10832.4526
+  ...
+# Subtest: ProductForm browser fixture: validation, edit reuse, failure draft and responsive layout
+ok 21 - ProductForm browser fixture: validation, edit reuse, failure draft and responsive layout
+  ---
+  duration_ms: 6954.8691
+  ...
+# Subtest: Full App browser E2E with production routes/API/Mongo: register, Product CRUD, Cart, edit, cancel, confirm, reject, role and history
+ok 22 - Full App browser E2E with production routes/API/Mongo: register, Product CRUD, Cart, edit, cancel, confirm, reject, role and history
+  ---
+  duration_ms: 56472.8981
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140180.1196

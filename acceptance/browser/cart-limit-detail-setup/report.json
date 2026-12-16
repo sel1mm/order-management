@@ -1,0 +1,109 @@
+{
+  "run": "e79e86d7-4e32-42d7-807e-276112c05a3e",
+  "dir": "APPROVED_TEMP/extension-limit-e79e86d7-4e32-42d7-807e-276112c05a3e",
+  "environment": {
+    "frontend": "http://localhost:5174",
+    "backend": "http://localhost:5001/api",
+    "database": "order_management_test"
+  },
+  "results": [
+    {
+      "name": "20 distinct cart limit rejects detail quantity atomically",
+      "pass": false,
+      "error": "timeout document.querySelector('a[href=\"/cart\"]').innerText.includes(\"20\") Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\nThực đơn\nTìm tên món\nNhóm món\nTất cả\nĐồ ăn\nĐồ uống\nTình trạng bán\nTất cả\nCòn bán\nTạm ngừng bán\nGiá từ (₫)\nGiá đến (₫)\nMón mỗi trang\n10\n20\n50\nXóa bộ lọc\nEXTe79e86d7 65\n\nĐồ ăn\n\nSupplement page fixture\n\n75.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 64\n\nĐồ ăn\n\nSupplement page fixture\n\n74.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 63\n\nĐồ ăn\n\nSupplement page fixture\n\n73.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 62\n\nĐồ ăn\n\nSupplement page fixture\n\n72.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 61\n\nĐồ ăn\n\nSupplement page fixture\n\n71.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 60\n\nĐồ ăn\n\nSupplement page fixture\n\n70.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 59\n\nĐồ ăn\n\nSupplement page fixture\n\n69.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 58\n\nĐồ ăn\n\nSupplement page fixture\n\n68.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 57\n\nĐồ ăn\n\nSupplement page fixture\n\n67.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 56\n\nĐồ ăn\n\nSupplement page fixture\n\n66.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 55\n\nĐồ ăn\n\nSupplement page fixture\n\n65.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 54\n\nĐồ ăn\n\nSupplement page fixture\n\n64.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 53\n\nĐồ ăn\n\nSupplement page fixture\n\n63.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 52\n\nĐồ ăn\n\nSupplement page fixture\n\n62.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 51\n\nĐồ ăn\n\nSupplement page fixture\n\n61.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 50\n\nĐồ ăn\n\nSupplement page fixture\n\n60.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 49\n\nĐồ ăn\n\nSupplement page fixture\n\n59.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 48\n\nĐồ ăn\n\nSupplement page fixture\n\n58.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 47\n\nĐồ ăn\n\nSupplement page fixture\n\n57.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 46\n\nĐồ ăn\n\nSupplement page fixture\n\n56.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 45\n\nĐồ ăn\n\nSupplement page fixture\n\n55.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 44\n\nĐồ ăn\n\nSupplement page fixture\n\n54.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 43\n\nĐồ ăn\n\nSupplement page fixture\n\n53.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 42\n\nĐồ ăn\n\nSupplement page fixture\n\n52.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 41\n\nĐồ ăn\n\nSupplement page fixture\n\n51.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 40\n\nĐồ ăn\n\nSupplement page fixture\n\n50.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 39\n\nĐồ ăn\n\nSupplement page fixture\n\n49.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 38\n\nĐồ ăn\n\nSupplement page fixture\n\n48.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 37\n\nĐồ ăn\n\nSupplement page fixture\n\n47.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 36\n\nĐồ ăn\n\nSupplement page fixture\n\n46.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 35\n\nĐồ ăn\n\nSupplement page fixture\n\n45.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 34\n\nĐồ ăn\n\nSupplement page fixture\n\n44.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 33\n\nĐồ ăn\n\nSupplement page fixture\n\n43.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 32\n\nĐồ ăn\n\nSupplement page fixture\n\n42.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 31\n\nĐồ ăn\n\nSupplement page fixture\n\n41.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 30\n\nĐồ ăn\n\nSupplement page fixture\n\n40.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 29\n\nĐồ ăn\n\nSupplement page fixture\n\n39.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 28\n\nĐồ ăn\n\nSupplement page fixture\n\n38.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 27\n\nĐồ ăn\n\nSupplement page fixture\n\n37.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 26\n\nĐồ ăn\n\nSupplement page fixture\n\n36.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 25\n\nĐồ ăn\n\nSupplement page fixture\n\n35.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 24\n\nĐồ ăn\n\nSupplement page fixture\n\n34.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 23\n\nĐồ ăn\n\nSupplement page fixture\n\n33.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 22\n\nĐồ ăn\n\nSupplement page fixture\n\n32.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 21\n\nĐồ ăn\n\nSupplement page fixture\n\n31.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 20\n\nĐồ ăn\n\nSupplement page fixture\n\n30.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 19\n\nĐồ ăn\n\nSupplement page fixture\n\n29.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 18\n\nĐồ ăn\n\nSupplement page fixture\n\n28.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 17\n\nĐồ ăn\n\nSupplement page fixture\n\n27.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nEXTe79e86d7 16\n\nĐồ ăn\n\nSupplement page fixture\n\n26.000 ₫\n\nCòn bán\n\nThêm vào giỏ\nTrang trước\nTrang 1 / 2 · 64 kết quả\nTrang sau"
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "failed": 1
+  },
+  "cleanup": {
+    "orders": {
+      "ids": [
+        "6b21f46127a5892f1a2f2a31"
+      ],
+      "deleted": 1,
+      "remaining": 0
+    },
+    "products": {
+      "ids": [
+        "6b21f46127a5892f1a2f2a24",
+        "6b21f46127a5892f1a2f2a25",
+        "6b21f46127a5892f1a2f2a26",
+        "6b21f46127a5892f1a2f2a27",
+        "6b21f46127a5892f1a2f2a28",
+        "6b21f46127a5892f1a2f2a29",
+        "6b21f46127a5892f1a2f2a2a",
+        "6b21f46127a5892f1a2f2a2b",
+        "6b21f46127a5892f1a2f2a2c",
+        "6b21f46127a5892f1a2f2a2d",
+        "6b21f46127a5892f1a2f2a2e",
+        "6b21f46127a5892f1a2f2a2f",
+        "6b21f46127a5892f1a2f2a30",
+        "6b21f46527a5892f1a2f2a32",
+        "6b21f46527a5892f1a2f2a33",
+        "6b21f46527a5892f1a2f2a34",
+        "6b21f46527a5892f1a2f2a35",
+        "6b21f46527a5892f1a2f2a36",
+        "6b21f46527a5892f1a2f2a37",
+        "6b21f46527a5892f1a2f2a38",
+        "6b21f46527a5892f1a2f2a39",
+        "6b21f46527a5892f1a2f2a3a",
+        "6b21f46527a5892f1a2f2a3b",
+        "6b21f46527a5892f1a2f2a3c",
+        "6b21f46527a5892f1a2f2a3d",
+        "6b21f46527a5892f1a2f2a3e",
+        "6b21f46527a5892f1a2f2a3f",
+        "6b21f46527a5892f1a2f2a40",
+        "6b21f46527a5892f1a2f2a41",
+        "6b21f46527a5892f1a2f2a42",
+        "6b21f46527a5892f1a2f2a43",
+        "6b21f46527a5892f1a2f2a44",
+        "6b21f46527a5892f1a2f2a45",
+        "6b21f46527a5892f1a2f2a46",
+        "6b21f46527a5892f1a2f2a47",
+        "6b21f46527a5892f1a2f2a48",
+        "6b21f46527a5892f1a2f2a49",
+        "6b21f46527a5892f1a2f2a4a",
+        "6b21f46527a5892f1a2f2a4b",
+        "6b21f46527a5892f1a2f2a4c",
+        "6b21f46527a5892f1a2f2a4d",
+        "6b21f46527a5892f1a2f2a4e",
+        "6b21f46527a5892f1a2f2a4f",
+        "6b21f46527a5892f1a2f2a50",
+        "6b21f46527a5892f1a2f2a51",
+        "6b21f46527a5892f1a2f2a52",
+        "6b21f46527a5892f1a2f2a53",
+        "6b21f46527a5892f1a2f2a54",
+        "6b21f46527a5892f1a2f2a55",
+        "6b21f46527a5892f1a2f2a56",
+        "6b21f46527a5892f1a2f2a57",
+        "6b21f46527a5892f1a2f2a58",
+        "6b21f46527a5892f1a2f2a59",
+        "6b21f46527a5892f1a2f2a5a",
+        "6b21f46527a5892f1a2f2a5b",
+        "6b21f46527a5892f1a2f2a5c",
+        "6b21f46527a5892f1a2f2a5d",
+        "6b21f46527a5892f1a2f2a5e",
+        "6b21f46527a5892f1a2f2a5f",
+        "6b21f46527a5892f1a2f2a60",
+        "6b21f46527a5892f1a2f2a61",
+        "6b21f46527a5892f1a2f2a62",
+        "6b21f46527a5892f1a2f2a63",
+        "6b21f46527a5892f1a2f2a64",
+        "6b21f46527a5892f1a2f2a65",
+        "6b21f46527a5892f1a2f2a66"
+      ],
+      "deleted": 66,
+      "remaining": 0
+    },
+    "users": {
+      "ids": [
+        "6b21f46127a5892f1a2f2a22",
+        "6b21f46127a5892f1a2f2a23"
+      ],
+      "deleted": 2,
+      "remaining": 0
+    }
+  }
+}

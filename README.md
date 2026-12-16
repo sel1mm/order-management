@@ -9,7 +9,19 @@
 - **Quản trị viên:** thêm/sửa món kèm xem trước ảnh, tạm ngừng bán, xóa mềm; tìm/lọc món và đơn, kể cả tên/email khách hàng và khoảng ngày tạo; xác nhận hoặc từ chối đơn.
 - Giá và tổng tiền được tính ở Backend; đơn lưu thông tin món và giá tại thời điểm đặt. Phân quyền, quyền sở hữu và kiểm tra phiên bản bảo vệ thao tác cập nhật đơn.
 
-Đơn có 4 trạng thái: `PENDING`, `CONFIRMED`, `CANCELLED`, `REJECTED`. Giỏ hàng lưu trong bộ nhớ và mất khi tải lại trang hoặc đăng xuất. Ứng dụng không bao gồm thanh toán, giao hàng hoặc quản lý tồn kho.
+Đơn có 4 trạng thái: `PENDING`, `CONFIRMED`, `CANCELLED`, `REJECTED`. Giỏ hàng USER lưu riêng trong localStorage, giữ qua reload/đóng trình duyệt; đăng xuất chủ động xóa đúng giỏ của tài khoản. Giá lưu chỉ là preview, phải đối chiếu giá hiện tại trước khi gửi. Ứng dụng không bao gồm thanh toán, giao hàng hoặc quản lý tồn kho.
+
+## Customer Order Management nâng cao
+
+- **Giỏ bền vững:** localStorage `order-management:cart:v1:<userId>`, chỉ hydrate sau khi xác minh USER. Guest/ADMIN và tài khoản khác không được sử dụng giỏ. Storage hỏng/bị chặn không làm crash; khi không lưu được, hiển thị cảnh báo và chỉ bảo đảm trong phiên. Nhiều tab last-write-wins, không đồng bộ đa thiết bị. Product được đối chiếu bằng detail API, giá thay đổi cần bấm **Áp dụng giá hiện tại**.
+- **Mua lại:** từ Đơn của tôi hoặc chi tiết USER ở cả bốn trạng thái. Preview giá cũ/hiện tại/chênh lệch, loại món không còn cung cấp; xác nhận gộp atomic vào giỏ (20 món khác nhau, 99 mỗi món), không sửa đơn cũ hoặc tự tạo đơn.
+- **Theo dõi gần thời gian thực:** chi tiết USER PENDING poll tuần tự mỗi5s, dừng terminal/ẩn tab/unmount; retry có backoff tối đa30s. Không WebSocket. Polling giữ draft và version sửa độc lập; Backend CAS vẫn trả409 khi stale.
+- **Timeline:** chỉ USER; thể hiện lifecycle hiện tại, createdAt và updatedAt với nhãn “Cập nhật lần cuối”, không phải audit log hoặc xác nhận thanh toán.
+- **Thống kê mua hàng:** `/orders/statistics`, USER-only `GET /api/orders/my-orders/statistics?period=7d|30d|90d|12m` (mặc định30d), hoặc `period=custom&fromDate=YYYY-MM-DD&toDate=YYYY-MM-DD` tối đa366ngày. Ngày cuối được tính trọn, timezone Asia/Ho_Chi_Minh, start inclusive/end exclusive. Mongo aggregation theo ownership/ngày tạo; chỉ CONFIRMED tính giá trị/average/quantity và top5 snapshot, tên snapshot nhỏ nhất theo thứ tự Mongo khi Product đổi tên; tie quantity theo Product ID. Không dùng giá hiện tại. Average hiển thị làm tròn VND; không gọi là tiền thanh toán.
+- **Chống gửi trùng:** POST `/api/orders` nhận UUIDv4 `Idempotency-Key`. Key mới201; cùng key/payload canonical200 cùng Order ID và DTO hiện tại; khác payload409. Partial unique index `user_idempotency_unique` trên `{userId:1,idempotencyKey:1}`; orders cũ không backfill. Fields key/fingerprint nội bộ không xuất DTO. Consumers cũ thiếu key vẫn hoạt động nhưng không được chống trùng.
+- **Recovery checkout:** snapshot payload/key lưu riêng `order-management:checkout:v1:<userId>` trước POST, không credentials. Unknown outcome/F5 chỉ cho retry đúng yêu cầu hoặc kiểm tra Đơn của tôi; bỏ recovery cần xác nhận nguy cơ trùng. Recovery giữ qua logout nhưng chỉ đúng USER hydrate. Nếu storage bị chặn, không reload/đóng trang khi chưa xác định kết quả. Đây không phải exactly-once toàn hệ thống và localStorage không phải kho bí mật. Thành công trừ số lượng đã mua, không xóa món thêm sau đó ở tab khác.
+
+Baseline thực tế gồm PR29 Hồ sơ: **19 business APIs + health, 12 pages**, 3 collections và 4 trạng thái; không thay nghiệp vụ ADMIN/Product/Auth. Backend đợi tạo index Order trước khi listen; không dùng `syncIndexes`, không backfill đơn cũ. Mọi test ghi dữ liệu phải dùng database riêng `order_management_test`, không dùng database demo.
 
 ## Công nghệ
 
