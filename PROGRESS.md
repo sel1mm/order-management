@@ -4,7 +4,9 @@
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
-## Optional order features parked — DONE / merge preparation (16/12/2026)
+## Optional order features parked — MERGED / PR35 (16/12/2026)
+
+PR https://github.com/sel1mm/order-management/pull/35 merged normally as `ccdee68570e3fe9655f3406e8bde55ccd19c0e89`, source `35ad558`; Vũ authorized merge when eligible. GitHub CLEAN/MERGEABLE, unchanged accepted head/base, no configured CI checks or bypass. Post-merge main build168modules PASS; runtime identical to accepted head, full suites not rerun post-merge. Statistics/reorder remain parked until explicit uncomment request.
 
 Vũ requests statistics and reorder be commented out for the standard demo, retained for future explicit uncomment only; authorizes merge when eligible. Branch `fix/park-optional-order-features`; FE imports/nav/routes/actions/state and BE statistics registration commented with `PARKED BY VU`, optional implementation/tests retained. Auth marketing copy updated. FE27/27 PASS0FAIL0SKIP (including full-App HTTP/Mongo E2E and active-source disconnected-feature test); build168modules/diff-check PASS. BE62/62 PASS0FAIL0SKIP, including HTTP parked statistics unavailable with401/403 authorization retained. Demo11/30/61 SHA256 unchanged. No automatic re-enable; restore only on explicit uncomment request.
 
