@@ -4,9 +4,9 @@
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
-## Order action buttons/dialogs — IN_REVIEW / PR37 OPEN (17/12/2026)
+## Order action buttons/dialogs — MERGED / PR37 (17/12/2026)
 
-Implementation `cfaf5b1` pushed on fix/order-actions-dialogs; PR https://github.com/sel1mm/order-management/pull/37 OPEN, not merged; awaiting explicit merge authorization.
+Vũ authorized merge when eligible. Final accepted head `59281e5`: FE27/27 PASS0FAIL0SKIP rerun before merge (`order-dialogs-fe-premerge.txt`,145s), including last route-reset fix. PR https://github.com/sel1mm/order-management/pull/37 merged normally as `62b2a993f7f7f5b532e34eeb2e8f9a64ae334ce4`; implementation `cfaf5b1`. Verified CLEAN/MERGEABLE unchanged base/head, clean tree; no configured CI checks or bypass. Post-merge main build170modules PASS, runtime diff against accepted head empty. Full suites not rerun post-merge; earlier pending/limited last-reset-test notes below superseded.
 
 Vũ requests button presentation for marked navigation/note actions, separated detail toolbar/status, edit/cancel dialogs in USER history/detail. Branch fix/order-actions-dialogs; preserve business APIs/version/owner rules and parked features. Native dialog modal with Escape/focus restoration; edit validation/draft/errors retained, cancel requires explicit confirmation in history/detail. Navigation keeps SPA Link semantics with button classes, summary styled as button. Build170modules PASS; FE27/27 PASS0FAIL0SKIP (`order-dialogs-fe.txt`,143s), including full-App real HTTP/Mongo Chrome E2E360/390/1440 with modal-open/focus/cancel-dismiss/confirm checks. Latest build170modules/diff-check PASS after route-reset cleanup. No five-width visual/full accessibility audit claim; BE unchanged. Commit/PR pending, not merged.
 
