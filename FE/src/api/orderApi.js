@@ -1,7 +1,10 @@
 import axiosClient from './axiosClient.js';
 
-export async function createOrder(input) {
-  return (await axiosClient.post('/orders', input)).data.data;
+export async function createOrder(input, idempotencyKey) {
+  return (await axiosClient.post('/orders', input, { headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {} })).data.data;
+}
+export async function getMyOrderStatistics({ signal, ...params } = {}) {
+  return (await axiosClient.get('/orders/my-orders/statistics', { params, signal })).data.data;
 }
 export async function getMyOrders({ signal, ...params } = {}) {
   return (await axiosClient.get('/orders/my-orders', { params, signal })).data;

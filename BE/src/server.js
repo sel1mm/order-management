@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
+import Order from './models/orderModel.js';
 import { loadBusinessConfig } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 
@@ -37,6 +38,8 @@ process.once('SIGTERM', () => { void shutdown(); });
 try {
   const config = loadBusinessConfig();
   await connectDatabase(config.mongoUri);
+  // Wait for non-destructive index creation before accepting keyed checkout requests.
+  await Order.init();
   if (!stopping) {
     const app = createApp(config);
     server = app.listen(config.port, () => {

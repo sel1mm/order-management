@@ -1,4 +1,7 @@
+import mongoose from 'mongoose';
+import { validateStatisticsQuery } from '../validators/orderStatisticsValidator.js';
 import Order from '../models/orderModel.js';
+import { validateIdempotencyKey, orderFingerprint } from '../utils/orderIdempotency.js';
 import { validateListQuery, escapeSearch } from '../validators/listValidator.js';
 import { paginate } from '../utils/pagination.js';
 import Product from '../models/productModel.js';
@@ -98,10 +101,55 @@ async function priceItems(input) {
   return { items, totalAmount, note: input.note };
 }
 
-export async function createOrder(actor, body) {
+export async function createOrder(actor, body, key) {
   requireUser(actor);
   const input = validateOrderInput(body);
-  return Order.create({ ...await priceItems(input), userId: actor.id, status: 'PENDING' });
+  const idempotencyKey = validateIdempotencyKey(key);
+  if (!idempotencyKey) return Order.create({ ...await priceItems(input), userId: actor.id, status: 'PENDING' });
+  const requestFingerprint = orderFingerprint(input);
+  const replay = async () => {
+    const existing = await Order.findOne({ userId: actor.id, idempotencyKey }).select('+requestFingerprint');
+    if (!existing) return null;
+    if (existing.requestFingerprint !== requestFingerprint) throw appError(409, 'ORDER_CONFLICT');
+    existing.$locals.replayed = true;
+    return existing;
+  };
+  const existing = await replay();
+  if (existing) return existing;
+  try {
+    return await Order.create({ ...await priceItems(input), userId: actor.id, status: 'PENDING', idempotencyKey, requestFingerprint });
+  } catch (error) {
+    if (error.code !== 11000 || error.keyPattern?.userId !== 1 || error.keyPattern?.idempotencyKey !== 1
+      || Object.keys(error.keyPattern).length !== 2) throw error;
+    const winner = await replay();
+    if (!winner) throw error;
+    return winner;
+  }
+}
+
+export async function getMyOrderStatistics(actor, query = {}) {
+  requireUser(actor);
+  const range = validateStatisticsQuery(query);
+  const [result] = await Order.aggregate([
+    { $match: { userId: new mongoose.Types.ObjectId(actor.id), createdAt: { $gte: range.start, $lt: range.end } } },
+    { $facet: {
+      counts: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
+      confirmed: [{ $match: { status: 'CONFIRMED' } }, { $group: { _id: null, total: { $sum: '$totalAmount' }, average: { $avg: '$totalAmount' }, quantity: { $sum: { $sum: '$items.quantity' } } } }],
+      series: [{ $match: { status: 'CONFIRMED' } }, { $group: { _id: { $dateToString: { date: '$createdAt', format: range.granularity === 'month' ? '%Y-%m' : '%Y-%m-%d', timezone: range.timezone } }, confirmedOrders: { $sum: 1 }, confirmedTotalAmount: { $sum: '$totalAmount' } } }, { $sort: { _id: 1 } }],
+      topProducts: [{ $match: { status: 'CONFIRMED' } }, { $unwind: '$items' },
+        { $group: { _id: '$items.productId', productName: { $min: '$items.productName' }, quantity: { $sum: '$items.quantity' } } },
+        { $sort: { quantity: -1, _id: 1 } }, { $limit: 5 }],
+    } },
+  ]);
+  const counts = Object.fromEntries(result.counts.map((row) => [row._id, row.count]));
+  const confirmed = result.confirmed[0];
+  return {
+    range,
+    summary: { totalOrders: result.counts.reduce((sum, row) => sum + row.count, 0), pendingOrders: counts.PENDING ?? 0, confirmedOrders: counts.CONFIRMED ?? 0, cancelledOrders: counts.CANCELLED ?? 0, rejectedOrders: counts.REJECTED ?? 0,
+      confirmedTotalAmount: confirmed?.total ?? 0, averageConfirmedOrderAmount: confirmed?.average ?? 0, confirmedItemQuantity: confirmed?.quantity ?? 0 },
+    series: result.series.map(({ _id, ...row }) => ({ period: _id, ...row })),
+    topProducts: result.topProducts.map(({ _id, ...row }) => ({ productId: String(_id), ...row })),
+  };
 }
 
 export async function getMyOrders(actor, query = {}) {

@@ -7,6 +7,7 @@ const router = Router();
 router.use(requireAuth, requireRole('USER'));
 router.post('/', noQuery, controller.createOrder);
 router.get('/my-orders', noBody, controller.getMyOrders);
+router.get('/my-orders/statistics', noBody, controller.getMyOrderStatistics);
 router.get('/my-orders/:id', noQuery, noBody, controller.getMyOrder);
 router.patch('/my-orders/:id', noQuery, controller.updateMyOrder);
 router.patch('/my-orders/:id/cancel', noQuery, controller.cancelMyOrder);

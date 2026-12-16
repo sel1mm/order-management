@@ -6,10 +6,17 @@ import StatusBadge from '../components/common/StatusBadge.jsx';
 import OrderSummary from '../components/orders/OrderSummary.jsx';
 import OrderItemsForm from '../components/orders/OrderItemsForm.jsx';
 import './OrderDetailPage.css';
+import { useAuth } from '../contexts/AuthContext.jsx';
+import useOrderPolling from '../hooks/useOrderPolling.js';
+import OrderTimeline from '../components/orders/OrderTimeline.jsx';
+import ReorderPreview from '../components/orders/ReorderPreview.jsx';
 
 export default function OrderDetailPage({ mode }) {
   const { id } = useParams();
   const admin = mode === 'admin';
+  const { user, status } = useAuth();
+  const [reordering, setReordering] = useState(false);
+  const [trackingMessage, setTrackingMessage] = useState('');
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -22,13 +29,25 @@ export default function OrderDetailPage({ mode }) {
   const [productId, setProductId] = useState('');
   const [revision, setRevision] = useState(0);
   const lock = useRef(false);
+  const requestScope = useRef('');
+  requestScope.current = `${user?.id}:${id}:${admin}`;
+  useEffect(() => () => { requestScope.current = ''; }, []);
+  const tracking = useOrderPolling({ enabled: !admin && !loading && status === 'authenticated' && order?.id === id && order?.status === 'PENDING', id, identity: user?.id,
+    onOrder: (next) => {
+      if (next.status !== order?.status) setTrackingMessage(next.status === 'CONFIRMED' ? 'Đơn hàng của bạn đã được cửa hàng xác nhận.' : next.status === 'REJECTED' ? 'Đơn hàng của bạn đã bị từ chối.' : 'Trạng thái đơn hàng đã thay đổi.');
+      setOrder(next);
+    },
+  });
   useEffect(() => {
     const controller = new AbortController(); setLoading(true);
-    (admin ? orders.getAdminOrder : orders.getMyOrder)(id, { signal: controller.signal }).then(setOrder)
+    (admin ? orders.getAdminOrder : orders.getMyOrder)(id, { signal: controller.signal }).then((next) => { if (!controller.signal.aborted) setOrder(next); })
       .catch((failure) => { if (!controller.signal.aborted) setError(failure.response?.data?.message || 'Không thể tải đơn.'); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [id, admin, revision]);
+  }, [id, admin, revision, user?.id]);
+  useEffect(() => {
+    if (!admin) { setOrder(null); setEditing(false); setReordering(false); setTrackingMessage(''); }
+  }, [id, user?.id, admin]);
   useEffect(() => {
     if (!editing) return undefined;
     const controller = new AbortController(); setProducts(null);
@@ -39,8 +58,14 @@ export default function OrderDetailPage({ mode }) {
   async function mutate(action) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError('');
-    try { setOrder(await action()); setEditing(false); }
+    const scope = requestScope.current;
+    try {
+      const updated = await action();
+      if (scope !== requestScope.current) return;
+      setOrder(updated); setEditing(false);
+    }
     catch (failure) {
+      if (scope !== requestScope.current) return;
       setError(failure.response?.data?.message || 'Không thể lưu thay đổi. Bản nháp được giữ nguyên.');
       if (failure.response?.status === 409) setRevision((value) => value + 1);
     } finally { lock.current = false; setBusy(false); }
@@ -65,6 +90,14 @@ export default function OrderDetailPage({ mode }) {
       <StatusBadge status={order.status} /><p>Ngày tạo: {new Date(order.createdAt).toLocaleString('vi-VN')} · Phiên bản {order.version}</p>
       {admin && <p>Khách: {order.customer?.name} · {order.customer?.email}</p>}
       <OrderSummary items={order.items} totalAmount={order.totalAmount} note={order.note} />
+      {!admin && order.id === id && <>
+        <p role="status">{order.status === 'PENDING' ? 'Đang tự động theo dõi mỗi 5 giây khi tab hiển thị.' : 'Đã dừng tự động theo dõi.'} {tracking.updatedAt && `Dữ liệu cập nhật: ${new Date(tracking.updatedAt).toLocaleTimeString('vi-VN')}`}</p>
+        {tracking.error && <p role="status">{tracking.error}</p>}
+        {trackingMessage && <p role="status">{trackingMessage}</p>}
+        <OrderTimeline order={order} />
+        <button className="ui-button" onClick={() => setReordering(true)}>Mua lại</button>
+        {reordering && <ReorderPreview orderId={id} onClose={() => setReordering(false)} />}
+      </>}
       {order.status === 'PENDING' && !editing && <div className="order-detail__actions">
         {admin ? ['CONFIRMED', 'REJECTED'].map((status) => <button key={status} className={`ui-button ${status === 'CONFIRMED' ? 'ui-button--primary' : 'ui-button--danger'}`} disabled={busy} onClick={() => {
           if (window.confirm(status === 'CONFIRMED' ? 'Xác nhận đơn này?' : 'Từ chối đơn này?')) void mutate(() => orders.updateOrderStatus(id, { status, version: order.version }));

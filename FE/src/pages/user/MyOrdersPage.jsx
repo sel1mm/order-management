@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import useOrderList from '../../hooks/useOrderList.js';
+import ReorderPreview from '../../components/orders/ReorderPreview.jsx';
 import OrderListFilters from '../../components/common/OrderListFilters.jsx';
 import Pagination from '../../components/common/Pagination.jsx';
 import { Link } from 'react-router-dom';
@@ -13,6 +14,7 @@ export default function MyOrdersPage() {
   const list = useOrderList(getMyOrders);
   const { orders, loading, error, setError, reload } = list;
   const [busy, setBusy] = useState(false);
+  const [reorderId, setReorderId] = useState(null);
   const lock = useRef(false);
   async function cancel(order) {
     if (lock.current || !window.confirm(`Hủy đơn ${order.id}? Không thể khôi phục.`)) return;
@@ -23,12 +25,13 @@ export default function MyOrdersPage() {
   }
   return <main className="my-orders"><h1>Đơn của tôi</h1>
     <button className="ui-button" disabled={busy || loading} onClick={() => { setError(''); reload(); }}>Làm mới</button>
+    {reorderId && <ReorderPreview key={reorderId} orderId={reorderId} onClose={() => setReorderId(null)} />}
     <OrderListFilters id="my-orders" {...list} />
     {error && <ErrorMessage message={error} onRetry={reload} />}
     {loading ? <p role="status">Đang tải...</p> : error ? null : !orders.length ? <p>Không có đơn phù hợp. <Link to="/">Chọn món</Link></p>
       : <div className="ui-table-scroll" tabIndex={0} role="region" aria-label="Đơn của tôi"><table className="ui-table"><thead><tr>{['ID đơn', 'Ngày tạo', 'Tổng', 'Trạng thái', 'Thao tác'].map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody>{orders.map((order) => <tr key={order.id}><td>{order.id}</td><td>{new Date(order.createdAt).toLocaleString('vi-VN')}</td><td>{formatCurrency(order.totalAmount)}</td><td><StatusBadge status={order.status} /></td>
-          <td><Link to={`/orders/${order.id}`}>Chi tiết</Link>{order.status === 'PENDING' && <button className="ui-button ui-button--danger" disabled={busy} onClick={() => cancel(order)}>Hủy đơn</button>}</td></tr>)}</tbody></table></div>}
+          <td><Link to={`/orders/${order.id}`}>Chi tiết</Link><button className="ui-button" onClick={() => setReorderId(order.id)}>Mua lại</button>{order.status === 'PENDING' && <button className="ui-button ui-button--danger" disabled={busy} onClick={() => cancel(order)}>Hủy đơn</button>}</td></tr>)}</tbody></table></div>}
     {!loading && !error && list.pagination && <Pagination pagination={list.pagination} onPageChange={list.setPage} />}
   </main>;
 }

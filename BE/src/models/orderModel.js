@@ -17,6 +17,8 @@ const itemSchema = new mongoose.Schema({
 
 const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  idempotencyKey: { type: String, select: false, match: /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/ },
+  requestFingerprint: { type: String, select: false, match: /^[a-f\d]{64}$/ },
   items: {
     type: [itemSchema], required: true, validate: {
       validator(items) {
@@ -41,6 +43,10 @@ const orderSchema = new mongoose.Schema({
   note: { type: String, trim: true, maxlength: 500, default: '' },
 }, { timestamps: true, versionKey: '__v' });
 
+orderSchema.index({ userId: 1, idempotencyKey: 1 }, {
+  name: 'user_idempotency_unique', unique: true,
+  partialFilterExpression: { idempotencyKey: { $type: 'string' } },
+});
 orderSchema.index({ userId: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 // Map the internal version key at serialization; never persist a duplicate version field.
@@ -52,6 +58,8 @@ orderSchema.set('toJSON', {
     result.version = result.__v ?? 0;
     delete result._id;
     delete result.__v;
+    delete result.idempotencyKey;
+    delete result.requestFingerprint;
     return result;
   },
 });

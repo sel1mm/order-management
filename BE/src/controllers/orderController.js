@@ -1,7 +1,12 @@
 import * as orders from '../services/orderService.js';
 
 export async function createOrder(req, res) {
-  res.status(201).json({ success: true, data: await orders.createOrder(req.actor, req.body) });
+  const order = await orders.createOrder(req.actor, req.body, req.get('Idempotency-Key'));
+  res.status(order.$locals.replayed ? 200 : 201).json({ success: true, data: order });
+}
+
+export async function getMyOrderStatistics(req, res) {
+  res.json({ success: true, data: await orders.getMyOrderStatistics(req.actor, req.query) });
 }
 
 export async function getMyOrders(req, res) {
