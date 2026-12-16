@@ -1,6 +1,6 @@
 {
   "scope": "Product/Order feature extension",
-  "status": "IN_PROGRESS_NOT_READY",
+  "status": "PRE_CLEANUP_ACCEPTANCE_PASS",
   "historicalRecovery": "c81a490c8508e1908561188e1a93c772327464ca",
   "baseMain": "790b5059e14b9d36ccfd985940e41dff39f26cf9",
   "backendRegression": { "passed": 56, "failed": 0, "skipped": 0, "database": "order_management_test", "execution": "node --test --test-concurrency=1" },
@@ -19,7 +19,9 @@
   "realBrowserAcceptance": {
     "supplement": { "passed": 9, "failed": 0, "coverage": "actual >50-product aggregation, >10-order pagination, customer/date/status search, persisted repricing" },
     "distinctCartLimit": { "passed": 1, "failed": 0, "coverage": "20 verified distinct products; 21st rejection leaves cart unchanged" },
-    "fullViewportMatrix": "final rerun pending; earlier failures preserved, not counted as acceptance PASS"
+    "fullViewportMatrix": { "passed": 93, "failed": 0, "skipped": 0, "widths": [360, 390, 1440] },
+    "totalFinalChecks": 103,
+    "disclosure": "Earlier runtime debounce race, harness readiness/setup errors and isolated blank-navigation timeout preserved; final run103/0/0, all fixture remaining counts zero."
   },
   "cleanup": "pending recoverable test archive checkpoint"
 }

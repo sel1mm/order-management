@@ -170,8 +170,8 @@
   {
     "label": "post-fix",
     "summary": {
-      "passed": 92,
-      "failed": 1
+      "passed": 93,
+      "failed": 0
     },
     "cleanup": {
       "orders": {

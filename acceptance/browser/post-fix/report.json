@@ -1,6 +1,6 @@
 {
-  "run": "46fbfaa7-399b-4876-8d1f-fe74a8446b23",
-  "dir": "APPROVED_TEMP/extension-46fbfaa7-399b-4876-8d1f-fe74a8446b23",
+  "run": "75c6a2b1-5298-4cdc-8db5-8c1974b09816",
+  "dir": "APPROVED_TEMP/extension-75c6a2b1-5298-4cdc-8db5-8c1974b09816",
   "environment": {
     "frontend": "http://localhost:5174",
     "backend": "http://localhost:5001/api",
@@ -12,18 +12,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
-        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
+        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
       }
     },
     {
@@ -31,18 +31,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
-        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán"
+        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán"
       }
     },
     {
@@ -50,13 +50,13 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
@@ -176,26 +176,40 @@
     },
     {
       "name": "360 USER detail available",
-      "pass": false,
-      "error": "timeout document.querySelector(\"h1\") || document.body.innerText.includes(\"Bạn không có quyền\") "
+      "pass": true,
+      "detail": {
+        "direct": {
+          "url": "/products/6b21f7ed8261e0c92207ee86",
+          "title": "Chi tiết món",
+          "width": 360,
+          "scroll": 345
+        },
+        "reload": {
+          "url": "/products/6b21f7ed8261e0c92207ee86",
+          "title": "Chi tiết món",
+          "width": 360,
+          "scroll": 345
+        },
+        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
+      }
     },
     {
       "name": "360 USER detail unavailable",
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 345
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 345
         },
-        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
+        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
       }
     },
     {
@@ -203,13 +217,13 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
@@ -292,17 +306,17 @@
       }
     },
     {
-      "name": "360 USER direct+F5 /orders/6b21f51935a072c11982a795",
+      "name": "360 USER direct+F5 /orders/6b21f7ed8261e0c92207ee93",
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/orders/6b21f51935a072c11982a795",
+          "url": "/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/orders/6b21f51935a072c11982a795",
+          "url": "/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 360,
           "scroll": 360
@@ -330,18 +344,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nQuản lý món"
       }
     },
     {
@@ -349,18 +363,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nQuản lý món"
       }
     },
     {
@@ -368,18 +382,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 360,
           "scroll": 360
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 12\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n22.000 ₫\n\nĐã ngừng kinh doanh\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 12\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n22.000 ₫\n\nĐã ngừng kinh doanh\n\nQuản lý món"
       }
     },
     {
@@ -457,17 +471,17 @@
       }
     },
     {
-      "name": "360 ADMIN direct+F5 /admin/orders/6b21f51935a072c11982a795",
+      "name": "360 ADMIN direct+F5 /admin/orders/6b21f7ed8261e0c92207ee93",
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/admin/orders/6b21f51935a072c11982a795",
+          "url": "/admin/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 360,
           "scroll": 360
         },
         "reload": {
-          "url": "/admin/orders/6b21f51935a072c11982a795",
+          "url": "/admin/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 360,
           "scroll": 360
@@ -495,18 +509,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
-        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
+        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
       }
     },
     {
@@ -514,18 +528,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
-        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán"
+        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán"
       }
     },
     {
@@ -533,13 +547,13 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
@@ -662,18 +676,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 375
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 375
         },
-        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
+        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
       }
     },
     {
@@ -681,18 +695,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 375
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 375
         },
-        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
+        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
       }
     },
     {
@@ -700,13 +714,13 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
@@ -789,17 +803,17 @@
       }
     },
     {
-      "name": "390 USER direct+F5 /orders/6b21f51935a072c11982a795",
+      "name": "390 USER direct+F5 /orders/6b21f7ed8261e0c92207ee93",
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/orders/6b21f51935a072c11982a795",
+          "url": "/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/orders/6b21f51935a072c11982a795",
+          "url": "/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 390,
           "scroll": 390
@@ -827,18 +841,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nQuản lý món"
       }
     },
     {
@@ -846,18 +860,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nQuản lý món"
       }
     },
     {
@@ -865,18 +879,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 390,
           "scroll": 390
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 12\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n22.000 ₫\n\nĐã ngừng kinh doanh\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 12\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n22.000 ₫\n\nĐã ngừng kinh doanh\n\nQuản lý món"
       }
     },
     {
@@ -954,17 +968,17 @@
       }
     },
     {
-      "name": "390 ADMIN direct+F5 /admin/orders/6b21f51935a072c11982a795",
+      "name": "390 ADMIN direct+F5 /admin/orders/6b21f7ed8261e0c92207ee93",
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/admin/orders/6b21f51935a072c11982a795",
+          "url": "/admin/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 390,
           "scroll": 390
         },
         "reload": {
-          "url": "/admin/orders/6b21f51935a072c11982a795",
+          "url": "/admin/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 390,
           "scroll": 390
@@ -992,18 +1006,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
-        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
+        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
       }
     },
     {
@@ -1011,18 +1025,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
-        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán"
+        "text": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán"
       }
     },
     {
@@ -1030,13 +1044,13 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1440
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1440
@@ -1159,18 +1173,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
-        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
+        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
       }
     },
     {
@@ -1178,18 +1192,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
-        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
+        "text": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nSố lượng\n\nTrong giỏ: 0 · Tối đa 99 phần/món và 20 món khác nhau.\n\nThêm vào giỏ"
       }
     },
     {
@@ -1197,13 +1211,13 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1440
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1440
@@ -1286,17 +1300,17 @@
       }
     },
     {
-      "name": "1440 USER direct+F5 /orders/6b21f51935a072c11982a795",
+      "name": "1440 USER direct+F5 /orders/6b21f7ed8261e0c92207ee93",
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/orders/6b21f51935a072c11982a795",
+          "url": "/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 1440,
           "scroll": 1440
         },
         "reload": {
-          "url": "/orders/6b21f51935a072c11982a795",
+          "url": "/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 1440,
           "scroll": 1440
@@ -1324,18 +1338,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a788",
+          "url": "/products/6b21f7ed8261e0c92207ee86",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nQuản lý món"
       }
     },
     {
@@ -1343,18 +1357,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a793",
+          "url": "/products/6b21f7ed8261e0c92207ee91",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 11\n\nĐồ uống\n\nDedicated CDP test fixture\n\n21.000 ₫\n\nTạm ngừng bán\n\nQuản lý món"
       }
     },
     {
@@ -1362,18 +1376,18 @@
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
         "reload": {
-          "url": "/products/6b21f51935a072c11982a794",
+          "url": "/products/6b21f7ed8261e0c92207ee92",
           "title": "Chi tiết món",
           "width": 1440,
           "scroll": 1425
         },
-        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT46fbfaa7 12\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n22.000 ₫\n\nĐã ngừng kinh doanh\n\nQuản lý món"
+        "text": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\n← Về thực đơn\nChi tiết món\nEXT75c6a2b1 12\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n22.000 ₫\n\nĐã ngừng kinh doanh\n\nQuản lý món"
       }
     },
     {
@@ -1451,17 +1465,17 @@
       }
     },
     {
-      "name": "1440 ADMIN direct+F5 /admin/orders/6b21f51935a072c11982a795",
+      "name": "1440 ADMIN direct+F5 /admin/orders/6b21f7ed8261e0c92207ee93",
       "pass": true,
       "detail": {
         "direct": {
-          "url": "/admin/orders/6b21f51935a072c11982a795",
+          "url": "/admin/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 1440,
           "scroll": 1440
         },
         "reload": {
-          "url": "/admin/orders/6b21f51935a072c11982a795",
+          "url": "/admin/orders/6b21f7ed8261e0c92207ee93",
           "title": "Chi tiết đơn",
           "width": 1440,
           "scroll": 1440
@@ -1489,7 +1503,7 @@
       "pass": true,
       "detail": {
         "debouncedRequests": [
-          "http://localhost:5001/api/products?search=EXT46fbfaa7zzz&page=1&limit=10"
+          "http://localhost:5001/api/products?search=EXT75c6a2b1zzz&page=1&limit=10"
         ]
       }
     },
@@ -1497,29 +1511,29 @@
       "name": "combined category availability price filters",
       "pass": true,
       "detail": [
-        "EXT46fbfaa7 08\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n18.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món",
-        "EXT46fbfaa7 06\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n16.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món",
-        "EXT46fbfaa7 04\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n14.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
+        "EXT75c6a2b1 08\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n18.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món",
+        "EXT75c6a2b1 06\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n16.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món",
+        "EXT75c6a2b1 04\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n14.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
       ]
     },
     {
       "name": "public pagination >10 counts bounds reset",
       "pass": true,
-      "detail": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\nThực đơn\nTìm tên món\nNhóm món\nTất cả\nĐồ ăn\nĐồ uống\nTình trạng bán\nTất cả\nCòn bán\nTạm ngừng bán\nGiá từ (₫)\nGiá đến (₫)\nMón mỗi trang\n10\n20\n50\nXóa bộ lọc\nEXT46fbfaa7 10\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n20.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT46fbfaa7 08\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n18.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT46fbfaa7 06\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n16.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT46fbfaa7 04\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n14.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT46fbfaa7 02\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n12.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT46fbfaa7 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
+      "detail": "Đặt món tại quầy\nThực đơn\nĐăng nhập\nĐăng ký\nThực đơn\nTìm tên món\nNhóm món\nTất cả\nĐồ ăn\nĐồ uống\nTình trạng bán\nTất cả\nCòn bán\nTạm ngừng bán\nGiá từ (₫)\nGiá đến (₫)\nMón mỗi trang\n10\n20\n50\nXóa bộ lọc\nEXT75c6a2b1 10\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n20.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT75c6a2b1 08\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n18.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT75c6a2b1 06\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n16.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT75c6a2b1 04\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n14.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT75c6a2b1 02\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n12.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món\nEXT75c6a2b1 00 [a+b].*\n\nĐồ ăn\n\nDedicated CDP test fixture\n\n10.000 ₫\n\nCòn bán\n\nĐăng nhập để đặt món"
     },
     {
       "name": "cross-page cart reconciles products using real SPA links",
       "pass": true,
       "detail": [
-        "EXT46fbfaa7 10\t20.000 ₫\tSố lượng EXT46fbfaa7 10\n\nSố nguyên từ 1 đến 99; dùng nút Bỏ để xóa dòng.\n\n\tBỏ",
-        "EXT46fbfaa7 01\t11.000 ₫\tSố lượng EXT46fbfaa7 01\n\nSố nguyên từ 1 đến 99; dùng nút Bỏ để xóa dòng.\n\n\tBỏ"
+        "EXT75c6a2b1 10\t20.000 ₫\tSố lượng EXT75c6a2b1 10\n\nSố nguyên từ 1 đến 99; dùng nút Bỏ để xóa dòng.\n\n\tBỏ",
+        "EXT75c6a2b1 01\t11.000 ₫\tSố lượng EXT75c6a2b1 01\n\nSố nguyên từ 1 đến 99; dùng nút Bỏ để xóa dòng.\n\n\tBỏ"
       ]
     },
     {
       "name": "real order create+edit+cancel persisted",
       "pass": true,
       "detail": {
-        "oid": "6b21f5bf09e7802eb63d877d",
+        "oid": "6b21f88711aa2035f92023b8",
         "status": "CANCELLED"
       }
     },
@@ -1531,23 +1545,23 @@
     {
       "name": "USER order escaped search status none reset",
       "pass": true,
-      "detail": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\nĐơn của tôi\nLàm mới\nTìm kiếm\nTrạng thái\nTất cả trạng thái\nChờ xác nhận\nĐã xác nhận\nKhách đã hủy\nĐã từ chối\nSố đơn mỗi trang\n10\n20\n50\nXóa bộ lọc\nID đơn\tNgày tạo\tTổng\tTrạng thái\tThao tác\n6b21f5bf09e7802eb63d877d\t09:21:51 16/12/2026\t51.000 ₫\tKhách đã hủy\tChi tiết\n6b21f51935a072c11982a795\t09:19:05 16/12/2026\t10.000 ₫\tChờ xác nhận\tChi tiếtHủy đơn"
+      "detail": "Đặt món tại quầy\nThực đơn\nGiỏ (0)\nĐơn của tôi\nExtension User\nĐăng xuất\nĐơn của tôi\nLàm mới\nTìm kiếm\nTrạng thái\nTất cả trạng thái\nChờ xác nhận\nĐã xác nhận\nKhách đã hủy\nĐã từ chối\nSố đơn mỗi trang\n10\n20\n50\nXóa bộ lọc\nID đơn\tNgày tạo\tTổng\tTrạng thái\tThao tác\n6b21f88711aa2035f92023b8\t09:33:43 16/12/2026\t51.000 ₫\tKhách đã hủy\tChi tiết\n6b21f7ed8261e0c92207ee93\t09:31:09 16/12/2026\t10.000 ₫\tChờ xác nhận\tChi tiếtHủy đơn"
     },
     {
       "name": "ADMIN order search status date combined and reset",
       "pass": true,
-      "detail": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\nQuản lý đơn hàng\n\nTìm đơn theo mã, tên món, khách hàng, trạng thái và ngày tạo.\n\nLàm mới\nTìm kiếm\nTrạng thái\nTất cả trạng thái\nChờ xác nhận\nĐã xác nhận\nKhách đã hủy\nĐã từ chối\nTừ ngày\nĐến ngày\nSố đơn mỗi trang\n10\n20\n50\nXóa bộ lọc\nĐơn hàng được sắp xếp từ mới nhất\nMã đơn\tThời gian\tKhách hàng\tSố dòng món\tTổng tiền\tTrạng thái\tChi tiết\n6b21f5bf09e7802eb63d877d\t09:21 16/12/26\t\nExtension User\next-user-46fbfaa7-399b-4876-8d1f-fe74a8446b23@example.test\n\t2\t51.000 ₫\tKhách đã hủy\tXem chi tiết\n6b21f51935a072c11982a795\t09:19 16/12/26\t\nExtension User\next-user-46fbfaa7-399b-4876-8d1f-fe74a8446b23@example.test\n\t1\t10.000 ₫\tChờ xác nhận\tXem chi tiết"
+      "detail": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\nQuản lý đơn hàng\n\nTìm đơn theo mã, tên món, khách hàng, trạng thái và ngày tạo.\n\nLàm mới\nTìm kiếm\nTrạng thái\nTất cả trạng thái\nChờ xác nhận\nĐã xác nhận\nKhách đã hủy\nĐã từ chối\nTừ ngày\nĐến ngày\nSố đơn mỗi trang\n10\n20\n50\nXóa bộ lọc\nĐơn hàng được sắp xếp từ mới nhất\nMã đơn\tThời gian\tKhách hàng\tSố dòng món\tTổng tiền\tTrạng thái\tChi tiết\n6b21f88711aa2035f92023b8\t09:33 16/12/26\t\nExtension User\next-user-75c6a2b1-5298-4cdc-8db5-8c1974b09816@example.test\n\t2\t51.000 ₫\tKhách đã hủy\tXem chi tiết\n6b21f7ed8261e0c92207ee93\t09:31 16/12/26\t\nExtension User\next-user-75c6a2b1-5298-4cdc-8db5-8c1974b09816@example.test\n\t1\t10.000 ₫\tChờ xác nhận\tXem chi tiết"
     },
     {
       "name": "admin pagination active filter delete-last-row",
       "pass": true,
-      "detail": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\nQuản lý món\n\nĐã xóa món khỏi menu.\n\nThêm món\nTên món\nNhóm món\nChọn nhóm món\nĐồ ăn\nĐồ uống\nGiá (₫)\nẢnh HTTPS hoặc /images/products/ten-anh.svg (không bắt buộc)\nMô tả (không bắt buộc)\nCòn bán\nThêm món\nHủy\nDanh sách món\nLàm mới\nTìm tên món\nNhóm món\nTất cả\nĐồ ăn\nĐồ uống\nTình trạng bán\nTất cả\nCòn bán\nTạm ngừng bán\nTrạng thái menu\nTất cả\nĐang trên menu\nĐã xóa\nGiá từ (₫)\nGiá đến (₫)\nMón mỗi trang\n10\n20\n50\nXóa bộ lọc\nTên món\tNhóm\tGiá\tTình trạng\tThao tác\n EXT46fbfaa7 10\tĐồ ăn\t20.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 09\tĐồ uống\t19.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 08\tĐồ ăn\t18.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 07\tĐồ uống\t17.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 06\tĐồ ăn\t16.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 05\tĐồ uống\t15.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 04\tĐồ ăn\t14.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 03\tĐồ uống\t13.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 02\tĐồ ăn\t12.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT46fbfaa7 01\tĐồ uống\t11.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu"
+      "detail": "Đặt món tại quầy\nQuản lý đơn\nQuản lý món\nExtension Admin\nĐăng xuất\nQuản lý món\n\nĐã xóa món khỏi menu.\n\nThêm món\nTên món\nNhóm món\nChọn nhóm món\nĐồ ăn\nĐồ uống\nGiá (₫)\nẢnh HTTPS hoặc /images/products/ten-anh.svg (không bắt buộc)\nMô tả (không bắt buộc)\nCòn bán\nThêm món\nHủy\nDanh sách món\nLàm mới\nTìm tên món\nNhóm món\nTất cả\nĐồ ăn\nĐồ uống\nTình trạng bán\nTất cả\nCòn bán\nTạm ngừng bán\nTrạng thái menu\nTất cả\nĐang trên menu\nĐã xóa\nGiá từ (₫)\nGiá đến (₫)\nMón mỗi trang\n10\n20\n50\nXóa bộ lọc\nTên món\tNhóm\tGiá\tTình trạng\tThao tác\n EXT75c6a2b1 10\tĐồ ăn\t20.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 09\tĐồ uống\t19.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 08\tĐồ ăn\t18.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 07\tĐồ uống\t17.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 06\tĐồ ăn\t16.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 05\tĐồ uống\t15.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 04\tĐồ ăn\t14.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 03\tĐồ uống\t13.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 02\tĐồ ăn\t12.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu\n\n EXT75c6a2b1 01\tĐồ uống\t11.000 ₫\tĐang bán\t\nSửa\nTạm ngừng bán\nXóa khỏi menu"
     },
     {
       "name": "real admin confirm persisted",
       "pass": true,
       "detail": {
-        "order": "6b21f51935a072c11982a795",
+        "order": "6b21f7ed8261e0c92207ee93",
         "status": "CONFIRMED"
       }
     },
@@ -1559,47 +1573,47 @@
       "name": "product create+edit image validation preview fallback persisted",
       "pass": true,
       "detail": {
-        "product": "6b21f5d109e7802eb63d877e"
+        "product": "6b21f89311aa2035f92023b9"
       }
     }
   ],
   "summary": {
-    "passed": 92,
-    "failed": 1
+    "passed": 93,
+    "failed": 0
   },
   "cleanup": {
     "orders": {
       "ids": [
-        "6b21f51935a072c11982a795",
-        "6b21f5bf09e7802eb63d877d"
+        "6b21f7ed8261e0c92207ee93",
+        "6b21f88711aa2035f92023b8"
       ],
       "deleted": 2,
       "remaining": 0
     },
     "products": {
       "ids": [
-        "6b21f51935a072c11982a788",
-        "6b21f51935a072c11982a789",
-        "6b21f51935a072c11982a78a",
-        "6b21f51935a072c11982a78b",
-        "6b21f51935a072c11982a78c",
-        "6b21f51935a072c11982a78d",
-        "6b21f51935a072c11982a78e",
-        "6b21f51935a072c11982a78f",
-        "6b21f51935a072c11982a790",
-        "6b21f51935a072c11982a791",
-        "6b21f51935a072c11982a792",
-        "6b21f51935a072c11982a793",
-        "6b21f51935a072c11982a794",
-        "6b21f5d109e7802eb63d877e"
+        "6b21f7ed8261e0c92207ee86",
+        "6b21f7ed8261e0c92207ee87",
+        "6b21f7ed8261e0c92207ee88",
+        "6b21f7ed8261e0c92207ee89",
+        "6b21f7ed8261e0c92207ee8a",
+        "6b21f7ed8261e0c92207ee8b",
+        "6b21f7ed8261e0c92207ee8c",
+        "6b21f7ed8261e0c92207ee8d",
+        "6b21f7ed8261e0c92207ee8e",
+        "6b21f7ed8261e0c92207ee8f",
+        "6b21f7ed8261e0c92207ee90",
+        "6b21f7ed8261e0c92207ee91",
+        "6b21f7ed8261e0c92207ee92",
+        "6b21f89311aa2035f92023b9"
       ],
       "deleted": 14,
       "remaining": 0
     },
     "users": {
       "ids": [
-        "6b21f51935a072c11982a786",
-        "6b21f51935a072c11982a787"
+        "6b21f7ed8261e0c92207ee84",
+        "6b21f7ed8261e0c92207ee85"
       ],
       "deleted": 2,
       "remaining": 0
