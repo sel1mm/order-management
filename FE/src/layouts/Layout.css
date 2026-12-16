@@ -1,8 +1,43 @@
 .auth-layout {
   min-width: 0;
+  max-width: 1240px;
 }
-
 .auth-layout__content {
-  padding: var(--spacing-lg) 0;
+  padding: var(--spacing-xl) 0 var(--spacing-2xl);
   overflow-wrap: anywhere;
+  min-width: 0;
+}
+.auth-layout__content > .app-container {
+  padding: 0;
+  max-width: none;
+}
+.auth-layout__footer {
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  padding-block: var(--spacing-lg);
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  justify-content: space-between;
+}
+.ui-card, .product-management__form, .order-detail form {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+.ui-table-scroll, .admin-orders__table-scroll {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+}
+.product-list-toolbar, .order-list-filters, .order-statistics__filters {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+}
+@media (max-width: 640px) {
+  .auth-layout__content { padding-top: var(--spacing-lg); }
+  .ui-card, .product-management__form, .order-detail form,
+  .product-list-toolbar, .order-list-filters, .order-statistics__filters { padding: 16px; }
 }

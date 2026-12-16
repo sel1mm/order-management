@@ -70,16 +70,17 @@ export async function checkKeyboardAndScreenshots(chrome, directory, html, evide
       assert.ok(await evaluate('document.activeElement.matches("[role=region]")'), 'Tab reaches table scroll region');
       assert.equal(await evaluate('getComputedStyle(document.activeElement).outlineStyle'), 'solid');
       if (width < 600) {
-        assert.ok(await evaluate('document.activeElement.scrollWidth > document.activeElement.clientWidth'), 'mobile table scrolls internally');
-        await key('ArrowRight', 'ArrowRight', 39);
-        await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
-        assert.ok(await evaluate('document.activeElement.scrollLeft > 0'), 'ArrowRight scrolls focused table');
+        assert.ok(await evaluate('document.activeElement.scrollWidth <= document.activeElement.clientWidth'), 'mobile cart rows fit without horizontal scrolling');
       }
+      await key('Tab', 'Tab', 9);
+      assert.ok(await evaluate('document.activeElement.matches("summary")'), 'Tab reaches optional item note disclosure');
       await key('Tab', 'Tab', 9);
       assert.ok(await evaluate('document.activeElement.matches("input")'), 'Tab reaches quantity');
       await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 });
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 });
       await send('Input.insertText', { text: '4' });
+      await key('Tab', 'Tab', 9);
+      assert.ok(await evaluate('document.activeElement.getAttribute("aria-label").startsWith("Tăng")'), 'Tab reaches increase quantity');
       await key('Tab', 'Tab', 9);
       assert.ok(await evaluate('document.activeElement.matches("button[aria-label]")'), 'Tab reaches remove');
       await key('Tab', 'Tab', 9);

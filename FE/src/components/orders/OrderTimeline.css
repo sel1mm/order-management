@@ -1,4 +1,8 @@
-.order-timeline { margin-block: 1.5rem; }
-.order-timeline ol { border-left: 3px solid var(--color-primary, #26734d); padding-left: 1.5rem; }
-.order-timeline li { padding-block: .65rem; overflow-wrap: anywhere; }
-.order-timeline time { display: inline-block; }
+.order-timeline { margin-block: var(--spacing-lg); }
+.order-timeline ol { list-style: none; border-left: 2px solid var(--color-border); padding-left: var(--spacing-lg); margin-left: var(--spacing-sm); }
+.order-timeline li { position: relative; padding: var(--spacing-md) 0; overflow-wrap: anywhere; color: var(--color-text-secondary); }
+.order-timeline li::before { content: ''; position: absolute; left: -31px; top: 20px; width: 12px; height: 12px; border: 2px solid var(--color-primary); border-radius: 50%; background: var(--color-surface); }
+.order-timeline li[aria-current='step'] { color: var(--color-primary); font-weight: 700; }
+.order-timeline li[aria-current='step']::before { background: var(--color-primary); }
+.order-timeline time { display: inline-block; font-weight: 400; }
+.order-timeline small, .order-timeline > p { color: var(--color-text-secondary); }

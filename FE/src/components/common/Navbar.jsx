@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { useCart } from '../../contexts/CartContext.jsx';
 import './Navbar.css';
 
 export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user, status, logout } = useAuth();
   const { itemCount } = useCart();
   const navigate = useNavigate();
@@ -17,7 +19,9 @@ export default function Navbar() {
   return (
     <header className="auth-navbar">
       <Link className="auth-navbar__brand" to="/">Đặt món tại quầy</Link>
-      <nav aria-label="Điều hướng chính" className="auth-navbar__links">
+      {(!authenticated || user.role !== 'ADMIN') && <Link className="ui-button auth-navbar__cart" to="/cart" aria-label={`Giỏ hàng, ${itemCount} món`}>Giỏ ({itemCount})</Link>}
+      <button type="button" className="ui-button auth-navbar__toggle" aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? 'Đóng menu' : 'Menu'}</button>
+      <nav id="main-navigation" aria-label="Điều hướng chính" className={`auth-navbar__links${menuOpen ? ' auth-navbar__links--open' : ''}`} onClick={(event) => { if (event.target.closest('a, button')) setMenuOpen(false); }} onKeyDown={(event) => { if (event.key === 'Escape') { setMenuOpen(false); document.querySelector('.auth-navbar__toggle')?.focus(); } }}>
         {authenticated && user.role === 'ADMIN' ? <>
           <NavLink to="/admin/orders">Quản lý đơn</NavLink>
           <NavLink to="/admin/products">Quản lý món</NavLink>
@@ -30,7 +34,7 @@ export default function Navbar() {
           </>}
         </>}
         {authenticated ? <>
-          <NavLink className="auth-navbar__name" to="/profile">{user.name} · Hồ sơ</NavLink>
+          <NavLink className="auth-navbar__name" to="/profile" title={`${user.name} · Hồ sơ`}>{user.name} · Hồ sơ</NavLink>
           <button className="ui-button ui-button--secondary" type="button" onClick={handleLogout}>Đăng xuất</button>
         </> : status === 'anonymous' ? <>
           <NavLink to="/login">Đăng nhập</NavLink>

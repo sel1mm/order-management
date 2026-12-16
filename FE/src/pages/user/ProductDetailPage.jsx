@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import { useCart } from '../../contexts/CartContext.jsx';
 import ProductCard from '../../components/products/ProductCard.jsx';
 import ErrorMessage from '../../components/common/ErrorMessage.jsx';
+import './ProductDetailPage.css';
 import { cartReducer } from '../../contexts/cartState.js';
 
 export default function ProductDetailPage() {
@@ -33,12 +34,12 @@ export default function ProductDetailPage() {
     });
     return () => controller.abort();
   }, [id, revision, user?.role]);
-  return <main className="app-container">
+  return <main className="app-container product-detail">
     <Link to="/">← Về thực đơn</Link><h1>Chi tiết món</h1>
     {state.loading && <p role="status">Đang tải món…</p>}
     {state.error && <ErrorMessage message={state.error} onRetry={() => setRevision((value) => value + 1)} />}
     {actionMessage && <p role="status">{actionMessage}</p>}
-    {state.product && <div style={{ maxWidth: '640px' }}><ProductCard hideActions product={state.product} role={user?.role ?? 'PUBLIC'}
+    {state.product && <div className="product-detail__body"><ProductCard hideActions product={state.product} role={user?.role ?? 'PUBLIC'}
       quantity={items.find((item) => item.productId === state.product.id)?.quantity ?? 0}
       onLogin={() => navigate('/login', { state: { returnTo: `/products/${id}` } })}
       onManage={() => navigate('/admin/products')}

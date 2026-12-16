@@ -3,6 +3,7 @@ import useOrderPolling from '../../hooks/useOrderPolling.js';
 import { Link, useParams } from 'react-router-dom';
 import { getGuestOrder } from '../../api/orderApi.js';
 import { readGuestToken } from '../../contexts/guestOrderStorage.js';
+import OrderCode from '../../components/common/OrderCode.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import OrderSummary from '../../components/orders/OrderSummary.jsx';
 import OrderTimeline from '../../components/orders/OrderTimeline.jsx';
@@ -33,12 +34,12 @@ export default function GuestOrderPage() {
   }, [id, revision]);
   return <main className="app-container">
     <h1>Đơn hàng của bạn</h1>
-    <p>Giữ trang này để xem cửa hàng xác nhận đơn. Chỉ trình duyệt đã đặt món mới có thể mở lại đơn. Nếu trình duyệt không cho lưu dữ liệu, đừng đóng trang trước khi cửa hàng xác nhận.</p>
+    <p>Đơn của bạn đã được gửi đến cửa hàng. Giữ trang này để theo dõi xác nhận.</p>
     {error && <p role="alert">{error}</p>}
     {tracking.error && <p role="status">{tracking.error}</p>}
     {!order && !error && <p role="status">Đang tải đơn...</p>}
     <button type="button" className="ui-button" onClick={() => setRevision((value) => value + 1)}>Cập nhật trạng thái</button>
-    {order && <><h2>{order.orderCode}</h2><StatusBadge status={order.status} />
+    {order && <><OrderCode code={order.orderCode} /><StatusBadge status={order.status} />
       <p>Ngày đặt: {new Date(order.createdAt).toLocaleString('vi-VN')}</p>
       <OrderSummary items={order.items} totalAmount={order.totalAmount} note={order.note} />
       <OrderTimeline order={order} />

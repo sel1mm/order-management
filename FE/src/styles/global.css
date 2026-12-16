@@ -1,7 +1,7 @@
 :root {
   font-family: var(--font-family);
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--color-canvas);
   font-size: var(--font-size-base);
   line-height: var(--line-height);
 }
@@ -11,10 +11,23 @@
 }
 
 body {
+  min-height: 100vh;
   margin: 0;
-  background: var(--color-background);
+  background: var(--color-canvas);
   color: var(--color-text);
 }
+
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+img { max-width: 100%; }
+a { text-underline-offset: 4px; }
+p { line-height: 1.65; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+::selection { background: var(--color-selected); }
+.ui-eyebrow { color: var(--color-primary); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.ui-lead { color: var(--color-text-secondary); margin: var(--spacing-sm) 0 var(--spacing-lg); }
+.ui-skip-link { position: fixed; top: -100px; left: 16px; z-index: 20; background: var(--color-surface); padding: 12px; }
+.ui-skip-link:focus { top: 8px; }
 
 .app-container {
   max-width: 1100px;

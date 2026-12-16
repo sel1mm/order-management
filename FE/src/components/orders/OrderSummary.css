@@ -1,9 +1,18 @@
 .order-summary {
-  margin-block: var(--spacing-section, 28px);
+  margin-block: var(--spacing-section);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--color-border);
 }
-
-.order-summary li,
-.order-summary__note {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
+.order-summary h2 { margin-top: 0; }
+.order-summary ul { list-style: none; padding: 0; }
+.order-summary li { padding-block: var(--spacing-md); border-bottom: 1px solid var(--color-border); }
+.order-summary li p { color: var(--color-warning); margin-bottom: 0; }
+.order-summary li, .order-summary__note { overflow-wrap: anywhere; white-space: pre-wrap; }
+.order-summary > p > strong { display: block; font-size: 22px; color: var(--color-primary); }
+.order-summary__note { color: var(--color-text-secondary); }
+.order-code { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-md); margin-block: var(--spacing-lg); }
+.order-code small { display: block; color: var(--color-text-secondary); }
+.order-code strong { display: block; font-size: clamp(20px, 4vw, 28px); letter-spacing: .04em; color: var(--color-primary); user-select: all; overflow-wrap: anywhere; }
+.order-code [role='status'] { flex-basis: 100%; color: var(--color-success); }

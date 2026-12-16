@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import * as orders from '../api/orderApi.js';
 import { listProducts } from '../api/productApi.js';
+import OrderCode from '../components/common/OrderCode.jsx';
 import StatusBadge from '../components/common/StatusBadge.jsx';
 import OrderSummary from '../components/orders/OrderSummary.jsx';
 import OrderItemsForm from '../components/orders/OrderItemsForm.jsx';
@@ -82,7 +83,7 @@ export default function OrderDetailPage({ mode }) {
     && draft.every((item) => (item.note ?? '').trim().length <= 200 && /^\d+$/.test(item.quantity) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99
       && products.some((product) => product.id === item.productId && product.isActive && product.isAvailable));
   const total = valid ? currentItems.reduce((sum, item) => sum + item.subtotal, 0) : 0;
-  return <main className="order-detail"><h1>Chi tiết đơn</h1><p className="order-detail__id" data-order-id={order?.id}>{order?.orderCode ?? `CU-${id.toUpperCase()}`}</p>
+  return <main className="order-detail"><h1>Chi tiết đơn</h1><div className="order-detail__id" data-order-id={order?.id}><OrderCode code={order?.orderCode} /></div>
     <Link to={admin ? '/admin/orders' : '/orders'}>Quay lại danh sách</Link>
     {error && <p role="alert">{error}</p>}
     <button className="ui-button" disabled={busy || loading} onClick={() => { setError(''); setRevision((value) => value + 1); }}>Tải lại</button>
@@ -111,7 +112,7 @@ export default function OrderDetailPage({ mode }) {
         event.preventDefault(); if (!valid || order.status !== 'PENDING') return;
         void mutate(() => orders.updateMyOrder(id, { items: draft.map((item) => ({ productId: item.productId, quantity: Number(item.quantity), note: item.note?.trim() ?? '' })), note, version: editVersion, expectedTotalAmount: total }));
       }}>
-        <h2>Chỉnh sửa toàn bộ đơn</h2><p>Mọi món, kể cả chỉ sửa ghi chú, được định giá lại theo giá hiện tại. Kiểm tra tổng trước khi lưu. Khi xung đột bản nháp được giữ để đối chiếu, không tự gửi lại.</p>
+        <h2>Chỉnh sửa toàn bộ đơn</h2><p>Giá món được cập nhật theo thực đơn hiện tại, kể cả khi chỉ sửa ghi chú. Hãy kiểm tra tổng tiền trước khi lưu. Nếu đơn vừa thay đổi, nội dung bạn nhập vẫn được giữ lại.</p>
         {editVersion !== order.version && <p role="alert">Đơn đã được cập nhật. Hãy đối chiếu thông tin mới phía trên trước khi tiếp tục. <button type="button" className="ui-button" disabled={busy || order.status !== 'PENDING'} onClick={() => setEditVersion(order.version)}>Đã kiểm tra, tiếp tục chỉnh sửa</button></p>}
         {!products && <p role="status">Đang tải giá hiện tại...</p>}
         <OrderItemsForm draftItems={draft} products={products} disabled={busy} onChange={setDraft} onRemove={(removed) => { if (window.confirm('Bỏ món khỏi bản nháp?')) setDraft(draft.filter((item) => item.productId !== removed)); }} />

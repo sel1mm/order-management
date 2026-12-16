@@ -47,7 +47,7 @@ export default function ProductCard({
           ? <button className="ui-button ui-button--secondary" type="button" onClick={() => onManage(product)}>
             Quản lý món
           </button>
-          : <a className="ui-button ui-button--secondary product-card__link" href="/admin/products">Quản lý món</a>)}
+          : <Link className="ui-button ui-button--secondary product-card__link" to="/admin/products">Quản lý món</Link>)}
 
 
       </div>
