@@ -8,6 +8,10 @@ Theo yêu cầu tiếp theo của Vũ, IMAGE_CREDITS.md và IMPLEMENTATION_REPOR
 
 Theo yêu cầu mới nhất của Vũ, các tài liệu AGENTS.md, DESIGN.md, TASK_ASSIGNMENT.md, PROGRESS.md và IMPLEMENTATION_REPORT_VU_LATEST.md được chuyển về project root và được commit/push. Quy định này thay thế các yêu cầu lịch sử bên dưới về giữ tài liệu/báo cáo ngoài repository. README chỉ tập trung mô tả dự án, cấu hình và cách chạy; ghi công ảnh nằm trong IMAGE_CREDITS.md. Giữ main và bốn branch gốc của nhóm; chỉ xóa branch phụ khi toàn bộ commit đã được tích hợp vào main.
 
+## Tính năng demo tùy chọn đang tắt — theo yêu cầu Vũ 16/12/2026
+
+Thống kê mua hàng và Mua lại được comment tại các điểm tích hợp FE và route statistics BE, giữ implementation/tests để dự phòng. Không tự uncomment, nối lại route/nav/action hoặc quảng bá hai tính năng này; chỉ khôi phục khi Vũ yêu cầu rõ ràng. Không ảnh hưởng lịch sử/chi tiết/theo dõi đơn, Cart persistence hoặc checkout recovery. Tìm `PARKED BY VU` để khôi phục, bỏ route FE NotFound dành cho statistics khi bật lại và khôi phục assertions HTTP tương ứng.
+
 ## 1. Approval gate và phạm vi
 
 - Bài tập nhóm 4 người, một cửa hàng, USER/ADMIN; ưu tiên KISS, dễ đọc, bảo trì và giải thích. Không tự mở rộng scope.

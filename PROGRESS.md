@@ -4,6 +4,10 @@
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).
 
+## Optional order features parked — DONE / merge preparation (16/12/2026)
+
+Vũ requests statistics and reorder be commented out for the standard demo, retained for future explicit uncomment only; authorizes merge when eligible. Branch `fix/park-optional-order-features`; FE imports/nav/routes/actions/state and BE statistics registration commented with `PARKED BY VU`, optional implementation/tests retained. Auth marketing copy updated. FE27/27 PASS0FAIL0SKIP (including full-App HTTP/Mongo E2E and active-source disconnected-feature test); build168modules/diff-check PASS. BE62/62 PASS0FAIL0SKIP, including HTTP parked statistics unavailable with401/403 authorization retained. Demo11/30/61 SHA256 unchanged. No automatic re-enable; restore only on explicit uncomment request.
+
 ## FULL SYSTEM UI/UX REDESIGN — MERGED / PR34 (16/12/2026)
 
 Vũ authorized merge after acceptance. PR https://github.com/sel1mm/order-management/pull/34 merged normally into main as `62e38043afe1bcd81d0f033b68aad8e7acff9229`; verified CLEAN/MERGEABLE and unchanged base/head before merge, no bypass/squash/force. Implementation `bd2beae`, handover `46b4fb6`. No configured GitHub CI checks; local evidence below. Post-merge main production build171modules PASS; runtime diff against accepted PR head empty. Full suites not rerun after merge (same accepted runtime). Earlier review/pending notes below are historical and superseded by this merged state.

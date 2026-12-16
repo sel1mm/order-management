@@ -10,13 +10,14 @@ import './OrderDetailPage.css';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import useOrderPolling from '../hooks/useOrderPolling.js';
 import OrderTimeline from '../components/orders/OrderTimeline.jsx';
-import ReorderPreview from '../components/orders/ReorderPreview.jsx';
+// PARKED BY VU: restore reorder only on explicit uncomment request.
+// import ReorderPreview from '../components/orders/ReorderPreview.jsx';
 
 export default function OrderDetailPage({ mode }) {
   const { id } = useParams();
   const admin = mode === 'admin';
   const { user, status } = useAuth();
-  const [reordering, setReordering] = useState(false);
+  // PARKED BY VU: const [reordering, setReordering] = useState(false);
   const [trackingMessage, setTrackingMessage] = useState('');
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -47,7 +48,7 @@ export default function OrderDetailPage({ mode }) {
     return () => controller.abort();
   }, [id, admin, revision, user?.id]);
   useEffect(() => {
-    if (!admin) { setOrder(null); setEditing(false); setReordering(false); setTrackingMessage(''); }
+    if (!admin) { setOrder(null); setEditing(false); /* PARKED BY VU: setReordering(false); */ setTrackingMessage(''); }
   }, [id, user?.id, admin]);
   useEffect(() => {
     if (!editing) return undefined;
@@ -96,8 +97,10 @@ export default function OrderDetailPage({ mode }) {
         {tracking.error && <p role="status">{tracking.error}</p>}
         {trackingMessage && <p role="status">{trackingMessage}</p>}
         <OrderTimeline order={order} />
+        {/* PARKED BY VU:
         <button className="ui-button" onClick={() => setReordering(true)}>Mua lại</button>
         {reordering && <ReorderPreview orderId={id} onClose={() => setReordering(false)} />}
+        */}
       </>}
       {order.status === 'PENDING' && !editing && <div className="order-detail__actions">
         {admin ? ['CONFIRMED', 'REJECTED'].map((status) => <button key={status} className={`ui-button ${status === 'CONFIRMED' ? 'ui-button--primary' : 'ui-button--danger'}`} disabled={busy} onClick={() => {

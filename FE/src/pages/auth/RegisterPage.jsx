@@ -56,7 +56,7 @@ export default function RegisterPage({ onSubmit, user = null }) {
   return (
     <main className="auth-page" aria-labelledby="register-title">
       <p className="ui-eyebrow">Gắn kết cùng món ngon</p><h1 id="register-title">Đăng ký</h1>
-      <p className="ui-lead">Lưu lịch sử đơn và dễ dàng đặt lại món yêu thích.</p>
+      <p className="ui-lead">Lưu lịch sử đơn và theo dõi đơn hàng của bạn.</p>
       <form className="auth-page__form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         {fields.map(([name, label, type, autoComplete]) => (
           <div className="ui-field" key={name}>

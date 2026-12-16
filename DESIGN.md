@@ -4,6 +4,10 @@
 
 > Kiến trúc, stack và phạm vi được giữ nguyên theo review. Vũ đã phê duyệt toàn bộ thiết kế, scope, schema, API Contract, UI Design System, business rules và mặc định/trade-offs (§15) ngày 10/12/2026. Các từ “đề xuất/dự kiến” trong mô tả là phương án thiết kế đã duyệt, không phải implementation hiện hữu. Nghiệp vụ chưa triển khai. Phân công và shared ownership chỉ tham chiếu [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md); setup hiện tại xem [README.md](README.md). Phê duyệt tài liệu không tự động cho phép code: cần task triển khai cụ thể.
 
+## Demo scope override — statistics/reorder parked (16/12/2026)
+
+Vũ requests Thống kê mua hàng and Mua lại be absent from the standard demo. Integration imports/state/nav/actions and statistics HTTP registration are commented with `PARKED BY VU`; optional source and service/unit tests retained, not deleted. `/orders/statistics` renders NotFound rather than matching an order ID. Restore only on explicit Vũ uncomment request, including the original HTTP assertions. Historical approved advanced scope below remains implementation history, not permission to re-enable.
+
 ## UI/UX redesign — approved presentation scope (16/12/2026)
 
 Latest Vũ request permits cross-module presentation updates only, based on merged PR30/31/33 implementation. Preserve §10–11 blue/white primary palette, font stack, status colors and native controls; extend shared tokens with canvas, spacing, radii and restrained shadows consistently. Responsive navigation, optional collapsed item-note editor, quantity controls, backend-code copy and clearer layouts are presentation interactions; no new business routes/API/schema/security/cart persistence/tracking/reorder/calculation changes. Verify actual interactions and visual evidence at360/390/768/1024/1440; no full WCAG claim without audit. Keep real product image URLs/fallback and original owners. Prepare review before merge.
