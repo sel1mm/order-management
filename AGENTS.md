@@ -1,5 +1,9 @@
 # AGENTS — Quy định phát triển
 
+## Cập nhật mới nhất — loại hai file khỏi project
+
+Theo yêu cầu tiếp theo của Vũ, IMAGE_CREDITS.md và IMPLEMENTATION_REPORT_VU_LATEST.md được chuyển ra thư mục cha, không còn trong repository. Báo cáo duy nhất được duy trì ngoài project. Thông tin tác giả/nguồn/giấy phép ảnh được giữ trong FE/public/images/products/ATTRIBUTION.txt; README trỏ tới file này. Quy định này ưu tiên hơn ghi chú lịch sử về hai file bên dưới.
+
 ## Cập nhật vị trí tài liệu — 16/12/2026
 
 Theo yêu cầu mới nhất của Vũ, các tài liệu AGENTS.md, DESIGN.md, TASK_ASSIGNMENT.md, PROGRESS.md và IMPLEMENTATION_REPORT_VU_LATEST.md được chuyển về project root và được commit/push. Quy định này thay thế các yêu cầu lịch sử bên dưới về giữ tài liệu/báo cáo ngoài repository. README chỉ tập trung mô tả dự án, cấu hình và cách chạy; ghi công ảnh nằm trong IMAGE_CREDITS.md. Giữ main và bốn branch gốc của nhóm; chỉ xóa branch phụ khi toàn bộ commit đã được tích hợp vào main.

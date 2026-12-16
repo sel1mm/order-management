@@ -85,4 +85,4 @@ Seed chỉ dành cho database local `order_management`, bổ sung dữ liệu c�
 
 Không dùng tài khoản và mật khẩu DEMO cho production.
 
-Nguồn ảnh và giấy phép sử dụng: [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
+Nguồn ảnh và giấy phép sử dụng: [ATTRIBUTION.txt](FE/public/images/products/ATTRIBUTION.txt).
