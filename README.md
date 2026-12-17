@@ -14,6 +14,10 @@
 
 Dự án không bao gồm thanh toán trực tuyến, giao hàng hoặc quản lý tồn kho.
 
+## Bàn và QR gọi món
+
+ADMIN mở **Bàn & QR** để tạo/sửa bàn, tạo/tải/in QR và quản lý phiên. Hướng dẫn chạy trên máy tính hoặc điện thoại cùng Wi-Fi, cấu hình origin/host và các giới hạn: [TABLE_QR_SETUP.md](TABLE_QR_SETUP.md).
+
 ## Công nghệ
 
 - **Frontend:** React, React Router, Axios, Vite.

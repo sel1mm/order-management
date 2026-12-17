@@ -1,0 +1,8 @@
+.table-detail__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 16px; }
+.table-qr-print { text-align: center; padding: 24px; background: white; color: black; }
+.table-qr-print img { display: block; width: min(100%, 320px); height: auto; margin: 16px auto; }
+@media print {
+  body * { visibility: hidden; }
+  .table-qr-print, .table-qr-print * { visibility: visible; }
+  .table-qr-print { position: absolute; left: 0; top: 0; width: 100%; }
+}

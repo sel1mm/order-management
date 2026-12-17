@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { cartKey, readCart, writeCart } from './cartStorage.js';
+import { readAttempt } from './checkoutAttemptStorage.js';
 import { useAuth } from './AuthContext.jsx';
 import { cartReducer, getCartIdentity, getCartTotals } from './cartState.js';
 
 const CartContext = createContext(null);
 
-function SessionCartProvider({ identity, children }) {
+function SessionCartProvider({ identity, baseIdentity, tableContext, selectTable, children }) {
   const [restored] = useState(() => readCart(identity));
   const [items, setItems] = useState(restored.items);
   const [storageWarning, setStorageWarning] = useState(restored.warning);
@@ -39,7 +40,14 @@ function SessionCartProvider({ identity, children }) {
   }
 
   const value = {
-    items, storageWarning, identity,
+    items, storageWarning, identity, baseIdentity, tableContext,
+    selectTable: (next) => {
+      if (next?.token === tableContext?.token && next?.visitKey === tableContext?.visitKey) return true;
+      if (readAttempt(identity)) throw new Error('Hãy xử lý lần đặt chưa rõ kết quả trước khi đổi bàn.');
+      if (itemsRef.current.length && !window.confirm('Giỏ hiện tại sẽ được giữ riêng. Chuyển sang giỏ của bàn mới?')) return false;
+      selectTable(next);
+      return true;
+    },
     setItemNote: (productId, note) => updateCart({ type: 'setNote', productId, note }),
     mergeItems: (entries) => updateCart({ type: 'merge', entries }),
     completeCheckout: (snapshot) => updateCart({ type: 'complete', snapshot }),
@@ -55,12 +63,34 @@ function SessionCartProvider({ identity, children }) {
 
 export default function CartProvider({ children }) {
   const { user, status } = useAuth();
-  const identity = getCartIdentity(user, status);
+  const baseIdentity = getCartIdentity(user, status);
+  return <ScopedCart key={baseIdentity ?? 'unverified'} baseIdentity={baseIdentity}>{children}</ScopedCart>;
+}
+
+function ScopedCart({ baseIdentity, children }) {
+  const storageKey = `order-management:table:v1:${baseIdentity}`;
+  const [tableContext, setTableContext] = useState(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return null;
+      const value = JSON.parse(raw);
+      return value && /^[a-f\d]{64}$/.test(value.token) && typeof value.visitKey === 'string' ? value
+        : { token: 'invalid', visitKey: 'invalid', name: 'Bàn chưa xác minh', code: '—' };
+    } catch { return { token: 'invalid', visitKey: 'invalid', name: 'Bàn chưa xác minh', code: '—' }; }
+  });
+  function selectTable(next) {
+    try {
+      if (next) localStorage.setItem(storageKey, JSON.stringify(next));
+      else localStorage.removeItem(storageKey);
+    } catch { throw new Error('Không thể lưu bàn trên trình duyệt. Hãy cho phép lưu dữ liệu trước khi gọi món.'); }
+    setTableContext(next);
+  }
+  const identity = baseIdentity ? `${baseIdentity}${tableContext ? `:table:${tableContext.token}:${tableContext.visitKey}` : ''}` : null;
 
   // Remount before rendering a different identity, including unverified bootstrap.
   // No effect-delay window can expose the previous customer's items.
   return (
-    <SessionCartProvider key={identity ?? 'unverified'} identity={identity}>
+    <SessionCartProvider key={identity ?? 'unverified'} identity={identity} baseIdentity={baseIdentity} tableContext={tableContext} selectTable={selectTable}>
       {children}
     </SessionCartProvider>
   );

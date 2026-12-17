@@ -8,7 +8,8 @@ export function createApp(config) {
   app.disable('x-powered-by');
   app.use(cors({
     origin(origin, callback) {
-      callback(null, origin === config.clientOrigin);
+      const allowed = [config.clientOrigin, ...(process.env.ADDITIONAL_CLIENT_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean)];
+      callback(null, allowed.includes(origin));
     },
   }));
   app.use(express.json({ limit: '100kb' }));

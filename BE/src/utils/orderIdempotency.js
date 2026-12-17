@@ -11,5 +11,6 @@ export function orderFingerprint(input) {
   const items = input.items.map(({ productId, quantity, note }) => ({ productId: productId.toLowerCase(), quantity, ...(note?.trim() ? { note: note.trim() } : {}) }))
     .sort((a, b) => a.productId.localeCompare(b.productId));
   return createHash('sha256').update(JSON.stringify({ items, note: input.note.trim(),
-    ...(input.voucherCode ? { voucherCode: input.voucherCode } : {}), expectedTotalAmount: input.expectedTotalAmount })).digest('hex');
+    ...(input.voucherCode ? { voucherCode: input.voucherCode } : {}),
+    ...(input.tableContext ? { tableContext: input.tableContext } : {}), expectedTotalAmount: input.expectedTotalAmount })).digest('hex');
 }

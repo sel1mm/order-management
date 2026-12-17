@@ -19,6 +19,11 @@ const itemSchema = new mongoose.Schema({
 const orderSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required() { return this.customerType !== 'GUEST'; } },
   customerType: { type: String, enum: ['USER', 'GUEST'], default: 'USER' },
+  tableId: { type: mongoose.Schema.Types.ObjectId, ref: 'Table' },
+  tableSessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'TableSession' },
+  tableName: { type: String, maxlength: 100 },
+  tableCode: { type: String, maxlength: 30 },
+  tableVisitKey: { type: String, maxlength: 64 },
   orderCode: { type: String, match: /^DH-[A-F\d]{12}$/ },
   guestTokenHash: { type: String, select: false, match: /^[a-f\d]{64}$/ },
   guestIdempotencyKey: { type: String, select: false },
@@ -70,6 +75,8 @@ orderSchema.index({ guestTokenHash: 1, guestIdempotencyKey: 1 }, {
 });
 orderSchema.index({ userId: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ tableId: 1, createdAt: -1 });
+orderSchema.index({ tableSessionId: 1, createdAt: -1 });
 // Map the internal version key at serialization; never persist a duplicate version field.
 orderSchema.set('toJSON', {
   transform(document, result) {

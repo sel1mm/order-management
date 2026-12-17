@@ -1,4 +1,8 @@
 const SAFE_ERRORS = Object.freeze({
+  TABLE_UNAVAILABLE: Object.freeze({ status: 409, message: 'Bàn hiện không nhận gọi món. Vui lòng nhờ nhân viên hỗ trợ.' }),
+  TABLE_BUSY: Object.freeze({ status: 409, message: 'Bàn đang được xử lý. Vui lòng thử lại hoặc nhờ nhân viên hỗ trợ.' }),
+  TABLE_CODE_EXISTS: Object.freeze({ status: 409, message: 'Mã bàn đã được sử dụng.' }),
+  TABLE_PENDING_ORDERS: Object.freeze({ status: 409, message: 'Cần xử lý các đơn đang chờ trước khi đóng phiên.' }),
   CURRENT_PASSWORD_INVALID: Object.freeze({ status: 400, message: 'Mật khẩu hiện tại không đúng hoặc đã thay đổi. Vui lòng thử lại.' }),
   INVALID_INPUT: Object.freeze({ status: 400, message: 'Yêu cầu không hợp lệ.' }),
   UNAUTHENTICATED: Object.freeze({ status: 401, message: 'Vui lòng đăng nhập.' }),

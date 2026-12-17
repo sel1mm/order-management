@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getGuestOrder } from '../../api/orderApi.js';
 import { readGuestToken } from '../../contexts/guestOrderStorage.js';
 import OrderCode from '../../components/common/OrderCode.jsx';
+import AddMoreButton from '../../components/orders/AddMoreButton.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import OrderSummary from '../../components/orders/OrderSummary.jsx';
 import OrderTimeline from '../../components/orders/OrderTimeline.jsx';
@@ -44,6 +45,6 @@ export default function GuestOrderPage() {
       <OrderSummary items={order.items} totalAmount={order.totalAmount} note={order.note} />
       <OrderTimeline order={order} />
     </>}
-    <Link className="ui-button" to="/">Thêm món</Link>
+    {order?.tableId ? <AddMoreButton order={order} /> : <Link className="ui-button" to="/">Thêm món</Link>}
   </main>;
 }
