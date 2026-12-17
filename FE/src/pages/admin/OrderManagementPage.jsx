@@ -1,7 +1,8 @@
 import useOrderList from '../../hooks/useOrderList.js';
 import OrderListFilters from '../../components/common/OrderListFilters.jsx';
 import Pagination from '../../components/common/Pagination.jsx';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback } from 'react';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import ErrorMessage from '../../components/common/ErrorMessage.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
@@ -23,7 +24,10 @@ function formatOrderDate(value) {
 
 // The injected loader returns the API's { data, pagination } envelope.
 export default function OrderManagementPage({ loadOrders }) {
-  const list = useOrderList(loadOrders);
+  const [searchParams] = useSearchParams();
+  const tableId = searchParams.get('tableId');
+  const scopedLoader = useCallback((query) => loadOrders({ ...query, ...(tableId ? { tableId } : {}) }), [loadOrders, tableId]);
+  const list = useOrderList(scopedLoader);
   const { orders, loading, error, reload: reloadOrders } = list;
   const emptyMessage = Object.values(list.filters).some(Boolean)
     ? 'Không có đơn hàng phù hợp với bộ lọc.'

@@ -24,6 +24,7 @@ export default function Navbar() {
       <nav id="main-navigation" aria-label="Điều hướng chính" className={`auth-navbar__links${menuOpen ? ' auth-navbar__links--open' : ''}`} onClick={(event) => { if (event.target.closest('a, button')) setMenuOpen(false); }} onKeyDown={(event) => { if (event.key === 'Escape') { setMenuOpen(false); document.querySelector('.auth-navbar__toggle')?.focus(); } }}>
         {authenticated && user.role === 'ADMIN' ? <>
           <NavLink to="/admin/orders">Quản lý đơn</NavLink>
+          <NavLink to="/admin/tables">Bàn & QR</NavLink>
           <NavLink to="/admin/products">Quản lý món</NavLink>
           <NavLink to="/admin/vouchers">Voucher</NavLink>
         </> : <>
@@ -31,7 +32,7 @@ export default function Navbar() {
           <NavLink to="/cart">Giỏ ({itemCount})</NavLink>
           {authenticated && user.role === 'USER' && <>
             <NavLink to="/orders" end>Đơn của tôi</NavLink>
-            {/* PARKED BY VU: <NavLink to="/orders/statistics">Thống kê mua hàng</NavLink> */}
+            <NavLink to="/orders/statistics">Thống kê mua hàng</NavLink>
           </>}
         </>}
         {authenticated ? <>

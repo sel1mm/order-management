@@ -19,6 +19,15 @@ import OrderSummary from "../../components/orders/OrderSummary.jsx";
 import { formatCurrency } from "../../utils/formatCurrency.js";
 import "./CartPage.css";
 
+// getRandomValues is available on plain HTTP LAN; randomUUID may require HTTPS.
+function createCheckoutKey() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 function messageIsPriceConflict(failure) {
   return (
     failure.response?.data?.message ===
@@ -33,9 +42,11 @@ function CartDraft({
   removeItem,
   completeCheckout,
   identity,
+  baseIdentity,
+  tableContext,
 }) {
   const navigate = useNavigate();
-  const guest = identity === "guest";
+  const guest = (baseIdentity ?? identity) === "guest";
   const [attempt, setAttempt] = useState(() => readAttempt(identity));
   const [storageUnavailable] = useState(() => {
     try {
@@ -339,7 +350,7 @@ function CartDraft({
     }
     const next = {
       version: 1,
-      idempotencyKey: crypto.randomUUID(),
+      idempotencyKey: createCheckoutKey(),
       createdAt: Date.now(),
       ...(guest ? { guestToken: createGuestToken() } : {}),
       payload: {
@@ -350,6 +361,7 @@ function CartDraft({
         })),
         note: note.trim(),
         expectedTotalAmount: totalAmount,
+        ...(tableContext ? { tableContext: { token: tableContext.token, visitKey: tableContext.visitKey } } : {}),
         ...(voucherPreview ? { voucherCode: voucherPreview.code } : {}),
       },
     };

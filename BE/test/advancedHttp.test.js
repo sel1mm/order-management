@@ -33,12 +33,8 @@ test('HTTP keyed201/replay200/conflict409, USER statistics authorization, CORS a
     const stats = '/orders/my-orders/statistics';
     assert.equal((await fetch(base + stats)).status, 401);
     assert.equal((await fetch(base + stats, { headers: { Authorization: `Bearer ${adminToken}` } })).status, 403);
-    /* PARKED BY VU: restore these active-feature assertions with the statistics route.
     const response = await fetch(base + stats, { headers: { Authorization: `Bearer ${token}` } }); assert.equal(response.status, 200); assert.equal((await response.json()).data.summary.totalOrders, 1);
     assert.equal((await fetch(base + stats + '?userId=' + admin.id, { headers: { Authorization: `Bearer ${token}` } })).status, 400);
-    */
-    // The parked URL falls through to the existing invalid-order-id validation.
-    assert.equal((await fetch(base + stats, { headers: { Authorization: `Bearer ${token}` } })).status, 400);
     const preflight = await fetch(base + '/orders', { method: 'OPTIONS', headers: { Origin: loadConfig().clientOrigin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'Authorization,Content-Type,Idempotency-Key' } });
     assert.match(preflight.headers.get('access-control-allow-headers'), /Idempotency-Key/i);
     // Deliberately discard the successful body (unknown outcome to consumer), retry exact intent.

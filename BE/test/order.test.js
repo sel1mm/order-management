@@ -53,7 +53,7 @@ test('Order schema snapshot, indexes and public version mapping need no database
   assert.equal(json._id, undefined);
   assert.equal(json.items[0].productId, productId);
   assert.equal(Order.schema.path('version'), undefined);
-  assert.deepEqual(Order.schema.indexes().map(([fields]) => fields), [{ userId: 1, idempotencyKey: 1 }, { orderCode: 1 }, { guestTokenHash: 1, guestIdempotencyKey: 1 }, { userId: 1, createdAt: -1 }, { status: 1, createdAt: -1 }]);
+  assert.deepEqual(Order.schema.indexes().map(([fields]) => fields), [{ userId: 1, idempotencyKey: 1 }, { orderCode: 1 }, { guestTokenHash: 1, guestIdempotencyKey: 1 }, { userId: 1, createdAt: -1 }, { status: 1, createdAt: -1 }, { tableId: 1, createdAt: -1 }, { tableSessionId: 1, createdAt: -1 }]);
 });
 
 test('Order schema rejects duplicate snapshots, inconsistent money and noninteger values', async () => {

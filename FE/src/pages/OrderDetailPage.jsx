@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import * as orders from '../api/orderApi.js';
 import { listProducts } from '../api/productApi.js';
 import OrderCode from '../components/common/OrderCode.jsx';
+import AddMoreButton from '../components/orders/AddMoreButton.jsx';
 import ActionDialog from '../components/common/ActionDialog.jsx';
 import StatusBadge from '../components/common/StatusBadge.jsx';
 import OrderSummary from '../components/orders/OrderSummary.jsx';
@@ -11,14 +12,13 @@ import './OrderDetailPage.css';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import useOrderPolling from '../hooks/useOrderPolling.js';
 import OrderTimeline from '../components/orders/OrderTimeline.jsx';
-// PARKED BY VU: restore reorder only on explicit uncomment request.
-// import ReorderPreview from '../components/orders/ReorderPreview.jsx';
+import ReorderPreview from '../components/orders/ReorderPreview.jsx';
 
 export default function OrderDetailPage({ mode }) {
   const { id } = useParams();
   const admin = mode === 'admin';
   const { user, status } = useAuth();
-  // PARKED BY VU: const [reordering, setReordering] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const [trackingMessage, setTrackingMessage] = useState('');
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -50,7 +50,7 @@ export default function OrderDetailPage({ mode }) {
     return () => controller.abort();
   }, [id, admin, revision, user?.id]);
   useEffect(() => {
-    if (!admin) { setOrder(null); setEditing(false); setCancelling(false); /* PARKED BY VU: setReordering(false); */ setTrackingMessage(''); }
+    if (!admin) { setOrder(null); setEditing(false); setCancelling(false); setReordering(false); setTrackingMessage(''); }
   }, [id, user?.id, admin]);
   useEffect(() => {
     if (!editing) return undefined;
@@ -86,7 +86,8 @@ export default function OrderDetailPage({ mode }) {
     && draft.every((item) => (item.note ?? '').trim().length <= 200 && /^\d+$/.test(item.quantity) && Number(item.quantity) >= 1 && Number(item.quantity) <= 99
       && products.some((product) => product.id === item.productId && product.isActive && product.isAvailable));
   const total = valid ? currentItems.reduce((sum, item) => sum + item.subtotal, 0) : 0;
-  return <main className="order-detail"><h1>Chi tiết đơn</h1><div className="order-detail__id" data-order-id={order?.id}><OrderCode code={order?.orderCode} /></div>
+  return <main className="order-detail"><h1>Chi tiết đơn</h1>
+    {order?.tableName && <p>Bàn: {order.tableName} · {order.tableCode} {!admin && <AddMoreButton order={order} />}{admin && <Link className="ui-button" to={`/admin/tables/${order.tableId}`}>Xem bàn và phiên</Link>}</p>}<div className="order-detail__id" data-order-id={order?.id}><OrderCode code={order?.orderCode} /></div>
     <div className="order-detail__toolbar">
       <Link className="ui-button ui-button--secondary" to={admin ? '/admin/orders' : '/orders'}>Quay lại danh sách</Link>
       <button className="ui-button" disabled={busy || loading} onClick={() => { setError(''); setRevision((value) => value + 1); }}>Tải lại</button>
@@ -101,10 +102,8 @@ export default function OrderDetailPage({ mode }) {
         {tracking.error && <p role="status">{tracking.error}</p>}
         {trackingMessage && <p role="status">{trackingMessage}</p>}
         <OrderTimeline order={order} />
-        {/* PARKED BY VU:
         <button className="ui-button" onClick={() => setReordering(true)}>Mua lại</button>
         {reordering && <ReorderPreview orderId={id} onClose={() => setReordering(false)} />}
-        */}
       </>}
       {order.status === 'PENDING' && !editing && <div className="order-detail__actions">
         {admin ? ['CONFIRMED', 'REJECTED'].map((status) => <button key={status} className={`ui-button ${status === 'CONFIRMED' ? 'ui-button--primary' : 'ui-button--danger'}`} disabled={busy} onClick={() => {

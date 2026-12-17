@@ -1,5 +1,21 @@
 # PROGRESS — Tiến độ, dependencies và bàn giao
 
+## TABLE-QR — 17/12/2026 — IMPLEMENTED / validation in progress
+
+Vũ approved Table/QR extension in chat. Branch feature/vu-table-qr-ordering from origin/main f161df3; 8 existing uncommitted reorder/statistics restoration files retained; latest user requests completion/push/merge, including restored features. User waives exhaustive testing; essential acceptance retained. ADMIN only; existing Guest/USER/Voucher and lifecycle preserved. Read-only runtime baseline: order_management standalone (no transactions), users11 SHA256 33c9d54e8fa69946ed6b3c452c4994c0872551250354d7f5441111555ac2393a; products30 83aab46bfce76b657d00a943f988464d92d57672374fec2a78a559858860f82a; orders61 1206e74b0d69f70cd62d88dcc561c1cbda8aa891423373cdca667190ac596ebf. Historical checksums not used as current baseline. Phone camera/LAN not tested. No runtime writes/seed/reset performed.
+
+Implementation: Table/Session models and indexes; ADMIN CRUD/deactivate/readiness/current-session/orders, QR SHA256 256-bit rotate/one-time URL, browser-local qrcode1.5.4 SVG/download/print; persistent per-table writer lock for standalone Mongo (fail-closed on unknown outcome), session close/PENDING guard; optional Order table references/snapshots/visit key; existing Guest/USER checkout and replay extended, ADMIN table filters; scoped cart/recovery + explicit context switching and add-more guard. PUBLIC_APP_URL/HOST/extra exact CORS origins and TABLE_QR_SETUP.md. Existing restored statistics/reorder retained; Voucher recovery now preserves voucher code across reload.
+
+Evidence so far: new Mongo foundation/checkout + existing advanced HTTP3/3 PASS; FE existing full27/27 PASS incl actual HTTP/Mongo E2E; added recovery1/1 and browser context fixture at360/390/768/1024/1440 PASS (fixture only, not full Table E2E). Build231modules PASS. First fullBE63PASS1FAIL due exact old index assertion; assertion updated for new required indexes, full rerun64/64 PASS0FAIL0SKIP. Runtime read-only audit repeated matches all three hashes above exactly. No physical phone/camera/LAN/print or full Table ADMIN/customer browser E2E claim. Persistent crash locks need operator investigation; not automatic crash recovery or exactly-once multi-document transactions. Final verification blocker: later browser fixture rerun1PASS1FAIL (CDP keyboard timeout); earlier five-width fixture PASS retained, not all-green final claim. Later read-only audit could not reconnect: MongoDB service now Stopped, Start-Service denied by Windows permissions; prior successful post-audit hashes match baseline, but newest audit unavailable. No service/db configuration changed. Commit/push/PR permitted by user; merge held until final blockers resolved.
+
+## Local-only restore Statistics — 17/12/2026
+
+Vũ explicitly requests restoring statistics too, local-only with no commit/push/merge. Restored FE import/USER route/nav and BE route before dynamic ID route; original HTTP assertions restored. Existing local reorder restoration retained; voucher/Cart/other modules unchanged. Targeted FE4/4 PASS, BE HTTP/Mongo1/1 PASS (statistics200, anonymous401, ADMIN403, query400), build175modules PASS. Full regression/browser E2E not rerun.
+
+## Local-only restore Mua lại — 17/12/2026
+
+Theo yêu cầu Vũ, chỉ uncomment ReorderPreview/import/state/reset/actions trong MyOrders và USER OrderDetail. Statistics FE/BE vẫn tắt, voucher/Cart và chức năng khác giữ nguyên. Cập nhật test integration để xác nhận reorder bật và statistics tắt. Không commit/push/merge. Targeted FE tests4/4 PASS0FAIL0SKIP (integration gate + reorder/state); production build173modules PASS. Chưa chạy full regression/browser E2E cho thay đổi local này.
+
 **Nguồn trạng thái thực tế duy nhất · Cập nhật: 13/12/2026**
 
 Phân công/owners/interfaces: [TASK_ASSIGNMENT.md](TASK_ASSIGNMENT.md). Contract và acceptance: [DESIGN.md](DESIGN.md). Quy trình bắt buộc: [AGENTS.md](AGENTS.md). Setup: [README.md](README.md).

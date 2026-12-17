@@ -10,8 +10,7 @@ import MenuPage from '../pages/user/MenuPage.jsx';
 import CartPage from '../pages/user/CartPage.jsx';
 import GuestOrderPage from '../pages/user/GuestOrderPage.jsx';
 import MyOrdersPage from '../pages/user/MyOrdersPage.jsx';
-// PARKED BY VU: restore statistics only on explicit uncomment request.
-// import OrderStatisticsPage from '../pages/user/OrderStatisticsPage.jsx';
+import OrderStatisticsPage from '../pages/user/OrderStatisticsPage.jsx';
 import OrderDetailPage from '../pages/OrderDetailPage.jsx';
 import OrderManagementPage from '../pages/admin/OrderManagementPage.jsx';
 import { getAdminOrders } from '../api/orderApi.js';
@@ -22,6 +21,9 @@ import UserLayout from '../layouts/UserLayout.jsx';
 import AdminLayout from '../layouts/AdminLayout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import ProfilePage from '../pages/auth/ProfilePage.jsx';
+import QrEntryPage from '../pages/user/QrEntryPage.jsx';
+import TablesPage from '../pages/admin/TablesPage.jsx';
+import TableDetailPage from '../pages/admin/TableDetailPage.jsx';
 
 function MenuRoute() {
   const { user } = useAuth();
@@ -50,17 +52,19 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
+      <Route path="/qr/:token" element={<QrEntryPage />} />
       <Route path="/cart" element={<CartPage />} />
       <Route path="/guest/orders/:id" element={<GuestOrderPage />} />
       <Route element={<ProtectedRoute role="USER" />}>
         <Route path="/orders" element={<MyOrdersPage />} />
-        {/* PARKED BY VU: <Route path="/orders/statistics" element={<OrderStatisticsPage />} /> */}
-        <Route path="/orders/statistics" element={<NotFoundPage />} />
+        <Route path="/orders/statistics" element={<OrderStatisticsPage />} />
         <Route path="/orders/:id" element={<OrderDetailPage key="user" mode="user" />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Route>
     <Route element={<ProtectedRoute role="ADMIN" />}><Route element={<AdminLayout />}>
+      <Route path="/admin/tables" element={<TablesPage />} />
+      <Route path="/admin/tables/:id" element={<TableDetailPage />} />
       <Route path="/admin/products" element={<ProductManagementPage />} />
       <Route path="/admin/vouchers" element={<VoucherManagementPage />} />
       <Route path="/admin/orders" element={<OrderManagementPage loadOrders={getAdminOrders} />} />

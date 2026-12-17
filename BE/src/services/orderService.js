@@ -1,4 +1,7 @@
 import mongoose from 'mongoose';
+import Table from '../models/tableModel.js';
+import TableSession from '../models/tableSessionModel.js';
+import { resolveQrTable, withTableLock } from './tableService.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { validateStatisticsQuery } from '../validators/orderStatisticsValidator.js';
 import Order from '../models/orderModel.js';
@@ -22,8 +25,13 @@ async function adminDto(order) {
 }
 
 async function orderList(actor, query, admin) {
-  const input = validateListQuery(query, 'orders');
+  const { tableId, tableSessionId, ...listQuery } = query;
+  if (!admin && (tableId !== undefined || tableSessionId !== undefined)) throw appError(400, 'INVALID_INPUT');
+  const input = validateListQuery(listQuery, 'orders');
   const filter = admin ? {} : { userId: actor.id };
+  for (const [key, value] of Object.entries({ tableId, tableSessionId })) {
+    if (value !== undefined) { validateId(value); filter[key] = value; }
+  }
   if (input.status) filter.status = input.status;
   if (input.fromDate || input.toDate) {
     filter.createdAt = {};
@@ -130,17 +138,62 @@ async function insertOrder(values) {
   }
 }
 
+async function createInTableContext(body, create) {
+  if (!body || !Object.hasOwn(body, 'tableContext')) return create(body, {});
+  const { tableContext, ...payload } = body;
+  if (!tableContext || typeof tableContext !== 'object' || Array.isArray(tableContext)
+    || Object.keys(tableContext).some((key) => !['token', 'visitKey'].includes(key))
+    || typeof tableContext.visitKey !== 'string' || tableContext.visitKey.length > 64) throw appError(400, 'INVALID_INPUT');
+  const resolved = await resolveQrTable(tableContext.token);
+  return withTableLock(resolved.id, async (table) => {
+    // Validate QR again under the writer lock so rotation cannot race checkout.
+    await resolveQrTable(tableContext.token);
+    let opened;
+    const context = {
+      fingerprint: { tableContext: { tableId: table.id, visitKey: tableContext.visitKey } },
+      check: () => {
+        if (!['AVAILABLE', 'OCCUPIED'].includes(table.status) || table.visitKey !== tableContext.visitKey) throw appError(409, 'TABLE_UNAVAILABLE');
+      },
+      attach: async () => {
+        if (!['AVAILABLE', 'OCCUPIED'].includes(table.status) || table.visitKey !== tableContext.visitKey) throw appError(409, 'TABLE_UNAVAILABLE');
+        let session = await TableSession.findOne({ tableId: table._id, status: 'ACTIVE' });
+        if (!session) {
+          if (table.status !== 'AVAILABLE') throw appError(409, 'TABLE_UNAVAILABLE');
+          session = await TableSession.create({ tableId: table._id });
+          opened = session;
+          await Table.updateOne({ _id: table._id }, { $set: { status: 'OCCUPIED', currentSessionId: session._id } });
+        }
+        return { tableId: table._id, tableSessionId: session._id, tableName: table.name, tableCode: table.code, tableVisitKey: table.visitKey };
+      },
+    };
+    try { return await create(payload, context); }
+    catch (error) {
+      if (opened && (error.name === 'AppError' || error.name === 'ValidationError' || error.code === 11000)) {
+        if (!await Order.exists({ tableSessionId: opened._id })) {
+          await TableSession.deleteOne({ _id: opened._id, status: 'ACTIVE' });
+          await Table.updateOne({ _id: table._id }, { $set: { status: 'AVAILABLE' }, $unset: { currentSessionId: 1 } });
+        }
+      }
+      throw error;
+    }
+  });
+}
+
 function guestHash(token) {
   if (typeof token !== 'string' || !/^[a-f\d]{64}$/.test(token)) throw appError(404, 'ORDER_NOT_FOUND');
   return createHash('sha256').update(token).digest('hex');
 }
 
 export async function createGuestOrder(body, key, token) {
+  return createInTableContext(body, (payload, context) => createGuestOrderCore(payload, key, token, context));
+}
+
+async function createGuestOrderCore(body, key, token, context = {}) {
   const guestTokenHash = guestHash(token);
   const input = validateOrderInput(body);
   const guestIdempotencyKey = validateIdempotencyKey(key);
   if (!guestIdempotencyKey) throw appError(400, 'INVALID_INPUT');
-  const requestFingerprint = orderFingerprint(input);
+  const requestFingerprint = orderFingerprint({ ...input, ...context.fingerprint });
   const replay = async () => {
     const existing = await Order.findOne({ customerType: 'GUEST', guestTokenHash, guestIdempotencyKey }).select('+requestFingerprint');
     if (!existing) return null;
@@ -150,8 +203,9 @@ export async function createGuestOrder(body, key, token) {
   };
   const existing = await replay();
   if (existing) return existing;
+  context.check?.();
   try {
-    return await createPricedOrder({ ...await priceOrder(input), customerType: 'GUEST', guestTokenHash, guestIdempotencyKey, requestFingerprint, status: 'PENDING' });
+    return await createPricedOrder({ ...await priceOrder(input), ...await context.attach?.(), customerType: 'GUEST', guestTokenHash, guestIdempotencyKey, requestFingerprint, status: 'PENDING' });
   } catch (error) {
     if (error.code !== 11000 || error.keyPattern?.guestTokenHash !== 1 || error.keyPattern?.guestIdempotencyKey !== 1) throw error;
     const winner = await replay();
@@ -169,10 +223,16 @@ export async function getGuestOrder(id, token) {
 
 export async function createOrder(actor, body, key) {
   requireUser(actor);
+  return createInTableContext(body, (payload, context) => createOrderCore(actor, payload, key, context));
+}
+
+async function createOrderCore(actor, body, key, context = {}) {
+  requireUser(actor);
   const input = validateOrderInput(body);
   const idempotencyKey = validateIdempotencyKey(key);
-  if (!idempotencyKey) return createPricedOrder({ ...await priceOrder(input), userId: actor.id, status: 'PENDING' });
-  const requestFingerprint = orderFingerprint(input);
+  if (!idempotencyKey && context.attach) throw appError(400, 'INVALID_INPUT');
+  if (!idempotencyKey) return createPricedOrder({ ...await priceOrder(input), ...await context.attach?.(), userId: actor.id, status: 'PENDING' });
+  const requestFingerprint = orderFingerprint({ ...input, ...context.fingerprint });
   const replay = async () => {
     const existing = await Order.findOne({ userId: actor.id, idempotencyKey }).select('+requestFingerprint');
     if (!existing) return null;
@@ -182,8 +242,9 @@ export async function createOrder(actor, body, key) {
   };
   const existing = await replay();
   if (existing) return existing;
+  context.check?.();
   try {
-    return await createPricedOrder({ ...await priceOrder(input), userId: actor.id, status: 'PENDING', idempotencyKey, requestFingerprint });
+    return await createPricedOrder({ ...await priceOrder(input), ...await context.attach?.(), userId: actor.id, status: 'PENDING', idempotencyKey, requestFingerprint });
   } catch (error) {
     if (error.code !== 11000 || error.keyPattern?.userId !== 1 || error.keyPattern?.idempotencyKey !== 1
       || Object.keys(error.keyPattern).length !== 2) throw error;

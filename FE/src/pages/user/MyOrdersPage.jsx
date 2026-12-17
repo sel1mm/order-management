@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import useOrderList from '../../hooks/useOrderList.js';
-// PARKED BY VU: restore reorder only on explicit uncomment request.
-// import ReorderPreview from '../../components/orders/ReorderPreview.jsx';
+import ReorderPreview from '../../components/orders/ReorderPreview.jsx';
 import OrderListFilters from '../../components/common/OrderListFilters.jsx';
 import Pagination from '../../components/common/Pagination.jsx';
 import ActionDialog from '../../components/common/ActionDialog.jsx';
@@ -17,7 +16,7 @@ export default function MyOrdersPage() {
   const { orders, loading, error, setError, reload } = list;
   const [busy, setBusy] = useState(false);
   const [cancelTarget, setCancelTarget] = useState(null);
-  // PARKED BY VU: const [reorderId, setReorderId] = useState(null);
+  const [reorderId, setReorderId] = useState(null);
   const lock = useRef(false);
   async function cancel(order) {
     if (lock.current) return;
@@ -28,7 +27,7 @@ export default function MyOrdersPage() {
   }
   return <main className="my-orders"><h1>Đơn của tôi</h1>
     <button className="ui-button" disabled={busy || loading} onClick={() => { setError(''); reload(); }}>Làm mới</button>
-    {/* PARKED BY VU: {reorderId && <ReorderPreview key={reorderId} orderId={reorderId} onClose={() => setReorderId(null)} />} */}
+    {reorderId && <ReorderPreview key={reorderId} orderId={reorderId} onClose={() => setReorderId(null)} />}
     {cancelTarget && <ActionDialog title="Hủy đơn hàng" busy={busy} onClose={() => setCancelTarget(null)}>
       <p>Bạn muốn hủy đơn {cancelTarget.orderCode}? Thao tác này không thể khôi phục.</p>
       {error && <p role="alert">{error}</p>}
@@ -40,7 +39,7 @@ export default function MyOrdersPage() {
     {loading ? <p role="status">Đang tải...</p> : error ? null : !orders.length ? <p>Không có đơn phù hợp. <Link to="/">Chọn món</Link></p>
       : <div className="ui-table-scroll" tabIndex={0} role="region" aria-label="Đơn của tôi"><table className="ui-table"><thead><tr>{['Mã đơn', 'Ngày tạo', 'Tổng', 'Trạng thái', 'Thao tác'].map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody>{orders.map((order) => <tr key={order.id}><td>{order.orderCode ?? `CU-${order.id.toUpperCase()}`}</td><td>{new Date(order.createdAt).toLocaleString('vi-VN')}</td><td>{formatCurrency(order.totalAmount)}</td><td><StatusBadge status={order.status} /></td>
-          <td><Link className="ui-button ui-button--secondary" to={`/orders/${order.id}`}>Chi tiết</Link>{/* PARKED BY VU: <button className="ui-button" onClick={() => setReorderId(order.id)}>Mua lại</button> */}{order.status === 'PENDING' && <button className="ui-button ui-button--danger" disabled={busy} onClick={() => { setError(''); setCancelTarget(order); }}>Hủy đơn</button>}</td></tr>)}</tbody></table></div>}
+          <td><Link className="ui-button ui-button--secondary" to={`/orders/${order.id}`}>Chi tiết</Link><button className="ui-button" onClick={() => setReorderId(order.id)}>Mua lại</button>{order.status === 'PENDING' && <button className="ui-button ui-button--danger" disabled={busy} onClick={() => { setError(''); setCancelTarget(order); }}>Hủy đơn</button>}</td></tr>)}</tbody></table></div>}
     {!loading && !error && list.pagination && <Pagination pagination={list.pagination} onPageChange={list.setPage} />}
   </main>;
 }

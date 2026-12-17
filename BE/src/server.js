@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
 import Order from './models/orderModel.js';
+import Table from './models/tableModel.js';
+import TableSession from './models/tableSessionModel.js';
 import { loadBusinessConfig } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 
@@ -39,10 +41,10 @@ try {
   const config = loadBusinessConfig();
   await connectDatabase(config.mongoUri);
   // Wait for non-destructive index creation before accepting keyed checkout requests.
-  await Order.init();
+  await Promise.all([Order.init(), Table.init(), TableSession.init()]);
   if (!stopping) {
     const app = createApp(config);
-    server = app.listen(config.port, () => {
+    server = app.listen(config.port, process.env.HOST || '127.0.0.1', () => {
       console.log(`API đang chạy tại http://localhost:${config.port}`);
     });
     server.on('error', () => {
