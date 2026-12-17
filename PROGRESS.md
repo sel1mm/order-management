@@ -1,6 +1,8 @@
 # PROGRESS — Tiến độ, dependencies và bàn giao
 
-## TABLE-QR — 17/12/2026 — IMPLEMENTED / validation in progress
+## TABLE-QR — 17/12/2026 — MERGED / PR38 (acceptance limitations retained)
+
+Vũ explicitly directed immediate merge despite disclosed final blockers. PR38 merged normally (no bypass) as eade3644809fd2b58635dd24b9064be408d6d3fc, source0729cf1; GitHub MERGED verified and local main fast-forward synchronized. No configured CI checks. Latest browser rerun1PASS1FAIL (Chrome DevTools fetch failed); build231modules PASS. MongoDB remains Stopped, latest audit unavailable; earlier successful matching audit retained only for its timestamp. Phone/LAN/physical print untested. Merge is not full original DoD/acceptance PASS. Earlier pending/held notes below are historical.
 
 Vũ approved Table/QR extension in chat. Branch feature/vu-table-qr-ordering from origin/main f161df3; 8 existing uncommitted reorder/statistics restoration files retained; latest user requests completion/push/merge, including restored features. User waives exhaustive testing; essential acceptance retained. ADMIN only; existing Guest/USER/Voucher and lifecycle preserved. Read-only runtime baseline: order_management standalone (no transactions), users11 SHA256 33c9d54e8fa69946ed6b3c452c4994c0872551250354d7f5441111555ac2393a; products30 83aab46bfce76b657d00a943f988464d92d57672374fec2a78a559858860f82a; orders61 1206e74b0d69f70cd62d88dcc561c1cbda8aa891423373cdca667190ac596ebf. Historical checksums not used as current baseline. Phone camera/LAN not tested. No runtime writes/seed/reset performed.
 
